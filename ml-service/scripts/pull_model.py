@@ -7,11 +7,8 @@ MODEL = "codellama:7b-python"
 OLLAMA_URL = "http://localhost:11434"
 MIN_PYTHON = (3, 8)
 
-def log(msg: str) -> None: print(f"  [ok] {msg}")
-def warn(msg: str) -> None: print(f"  [!!] {msg}")
 def error(msg: str) -> None: print(f"  [xx] {msg}"); sys.exit(1)
 def header(msg: str) -> None: print(f"\n{msg}")
-
 
 def check_python_version() -> None:
     if sys.version_info < MIN_PYTHON:
@@ -36,7 +33,6 @@ def get_ollama_version(ollama_bin: str) -> str:
     except Exception:
         return "unknown"
 
-
 def is_server_running() -> bool:
     try:
         urllib.request.urlopen(OLLAMA_URL, timeout=3)
@@ -51,7 +47,6 @@ def is_model_pulled(ollama_bin: str) -> bool:
     except Exception:
         return False
 
-
 def pull_model(ollama_bin: str) -> None:
     try:
         process = subprocess.Popen([ollama_bin, "pull", MODEL], stdout=sys.stdout, stderr=sys.stderr)
@@ -64,17 +59,17 @@ def pull_model(ollama_bin: str) -> None:
 def main() -> None:
     header("Checking python version...")
     check_python_version()
-    log(f"Python {sys.version_info.major}.{sys.version_info.minor} — ok")
+    print(f"Python {sys.version_info.major}.{sys.version_info.minor} — ok")
 
     header("Checking if ollama already installed...")
     ollama_bin = check_ollama_installed()
     version = get_ollama_version(ollama_bin)
-    log(f"Ollama {version} found at path: {ollama_bin}")
+    print(f"Ollama {version} found at path: {ollama_bin}")
 
     header("Checking if model is already pulled...")
     if is_model_pulled(ollama_bin):
-        log(f"Model '{MODEL}' already present.")
-        log("To re-pull model: ollama rm " + MODEL + " && python scripts/pull_model.py")
+        print(f"Model '{MODEL}' already present.")
+        print("To re-pull model: ollama rm " + MODEL + " && python scripts/pull_model.py")
         print()
         return
 
@@ -87,13 +82,13 @@ def main() -> None:
             f"Pull seemed to complete but '{MODEL}' not found in 'ollama list'.\n"
             f"     Try manually: ollama pull {MODEL}"
         )
-    log(f"Model '{MODEL}' listed — ok")
+    print(f"Model '{MODEL}' listed — ok")
 
     print()
     print("=" * 52)
-    log("Done.")
-    log(f"Model stored in Ollama's data directory (outside this repo).")
-    log(f"Start using it: ollama run {MODEL}")
+    print("Done.")
+    print(f"Model stored in Ollama's data directory (outside this repo).")
+    print(f"Start using it: ollama run {MODEL}")
     print("=" * 52)
     print()
 
