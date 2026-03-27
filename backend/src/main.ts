@@ -1,27 +1,20 @@
 import 'dotenv/config';
 import 'reflect-metadata';
-import express from 'express';
-import { AppDataSource } from './config/database.config.js';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
 
-const app = express();
-const port = Number(process.env.PORT ?? 3000);
+// main function to start the system
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
 
-app.use(express.json());
+  app.setGlobalPrefix('api');
 
-app.get("/health", (_request, response) => {
-  response.json({ status: "ok", service: "backend" });
-});
-
-async function startServer() {
-  await AppDataSource.initialize();
-  console.log('PostgreSQL connected');
-
-  app.listen(port, () => {
-    console.log(`Backend listening on port ${port}`);
-  });
+  const port = Number(process.env.PORT ?? 3000);
+  await app.listen(port);
+  console.log(`Backend listening on port ${port}`);
 }
 
-startServer().catch((error: unknown) => {
-  console.error('Failed to start backend', error);
+bootstrap().catch((error: unknown) => {
+  console.error('Error: ', error);
   process.exit(1);
 });

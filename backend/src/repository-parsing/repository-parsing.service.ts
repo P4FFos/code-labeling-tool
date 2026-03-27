@@ -1,0 +1,149 @@
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { promises as fs } from 'fs';
+import { spawn } from 'child_process';
+import * as os from 'os';
+import * as path from 'path';
+import { Repository } from 'typeorm';
+
+import { RepositoryFile } from '../common/database/file.entity';
+import { RepositoryEntity } from '../common/database/repository.entity';
+
+// service for repository parsing
+@Injectable()
+export class RepositoryParsingService {
+  constructor(
+    @InjectRepository(RepositoryFile)
+    private readonly repositoryFile: Repository<RepositoryFile>,
+    @InjectRepository(RepositoryEntity)
+    private readonly repository: Repository<RepositoryEntity>,
+  ) { }
+  // function to parse repository with URL
+  async parseRepository(url: string) {
+    // URL and Name variables
+    const repoUrl = url;
+    const repoName = this.getRepoName(repoUrl);
+
+    // create a repo entity and save it to the DB
+    let repo = this.repository.create({
+      name: repoName,
+      url: repoUrl,
+      status: 'parsing', // starting status while parsing
+    });
+
+    // save the repo 
+    repo = await this.repository.save(repo);
+
+    // create temp folder for cloning
+    const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-parse-'));
+    const cloneFolder = await path.join(folder, repoName);
+
+    try {
+      // clone the repo to the temp folder
+      await this.cloneRepository(repoUrl, cloneFolder);
+
+      // get all files from the repo
+      const files = await this.getAllFiles(cloneFolder);
+
+      // save each file in the DB
+      for (const file of files) {
+        const content = await fs.readFile(file.fullPath, 'utf-8');
+
+        const fileEntity = this.repositoryFile.create({
+          repositoryId: repo.id,
+          path: file.relativePath,
+          filename: file.filename,
+          content: content,
+        });
+
+        await this.repositoryFile.save(fileEntity);
+      }
+
+      // update status
+      repo.status = 'parsed';
+      await this.repository.save(repo);
+
+      // return the result
+      return {
+        repositoryId: repo.id,
+        name: repo.name,
+        status: repo.status,
+        importedFiles: files.length,
+      };
+    } catch (error) {
+      repo.status = 'fail';
+      await this.repository.save(repo);
+      throw new InternalServerErrorException('Failed to parse repository');
+    } finally {
+      await fs.rm(folder, { recursive: true, force: true });
+    }
+  }
+
+  // get the name of the repo from the URL by splitting it and taking the last part
+  private getRepoName(url: string): string {
+    const parts = url.split('/');
+    const repoName = parts[parts.length - 1].replace('.git', '');
+    return repoName;
+  }
+
+  // clone the git repo
+  private async cloneRepository(url: string, folder: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const process = spawn('git', ['clone', url, folder]);
+
+      process.on('close', (code) => {
+        if (code === 0) {
+          resolve();
+        } else {
+          reject(new Error('Clone failed'));
+        }
+      });
+    });
+  }
+
+  // read all files and return the full path of them
+  private async getAllFiles(folder: string): Promise<{ fullPath: string; relativePath: string; filename: string }[]> {
+    const files: { fullPath: string; relativePath: string; filename: string }[] = [];
+    await this.readFolder(folder, folder, files);
+    return files;
+  }
+
+  // read all files and store full path of them in the array
+  private async readFolder(
+    root: string,
+    current: string,
+    result: { fullPath: string; relativePath: string, filename: string }[],
+  ) {
+    const files = await fs.readdir(current, { withFileTypes: true });
+
+    // check each file in the folder
+    for (const file of files) {
+      const fullPath = path.join(current, file.name);
+
+      if (file.isDirectory()) {
+        if (file.name === '.git') {
+          continue;
+        }
+        await this.readFolder(root, fullPath, result);
+        continue;
+      }
+
+      if (!file.isFile()){
+        continue;
+      }
+
+      const pyFile = file.name.endsWith('.py');
+      const ipnybFile = file.name.endsWith('.ipynb');
+
+      if (!pyFile && !ipnybFile) {
+        continue;
+      }
+
+      result.push({
+        fullPath,
+        relativePath: path.relative(root, fullPath),
+        filename: file.name,
+      });
+    }
+  }
+}
