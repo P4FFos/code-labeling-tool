@@ -1,0 +1,300 @@
+/* Repository Input View */
+.repo-input-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+}
+
+.repo-input-container form {
+  display: flex;
+  gap: 10px;
+  width: 600px;
+}
+
+.repo-input-container input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+}
+
+.repo-input-container button {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+/* Main App Container */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: 1px solid #ccc;
+  background-color: #f5f5f5;
+  height: 50px;
+}
+
+.app-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.app-header button {
+  padding: 6px 12px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+/* Workspace - 3 Panel Layout */
+.workspace {
+  display: grid;
+  grid-template-columns: 200px 1fr 250px;
+  height: calc(100vh - 50px);
+  overflow: hidden;
+}
+
+/* File Explorer - Left Panel */
+.file-explorer {
+  border-right: 1px solid #ccc;
+  padding: 15px;
+  overflow-y: auto;
+  background-color: #fafafa;
+}
+
+.file-explorer h3 {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+}
+
+.file-explorer ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.file-explorer li {
+  padding: 6px 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.file-explorer li:hover {
+  background-color: #e0e0e0;
+}
+
+.file-explorer li.selected {
+  background-color: #007bff;
+  color: white;
+}
+
+/* Code Viewer - Center Panel */
+.code-viewer {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: white;
+}
+
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  border-bottom: 1px solid #ccc;
+  background-color: #f9f9f9;
+  height: 40px;
+}
+
+.code-header span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.code-header button {
+  padding: 6px 12px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.code-content {
+  flex: 1;
+  overflow: auto;
+  padding: 15px;
+  margin: 0;
+  background-color: white;
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+/* Label Panel - Right Panel */
+.label-panel {
+  border-left: 1px solid #ccc;
+  padding: 15px;
+  overflow-y: auto;
+  background-color: #fafafa;
+}
+
+.label-panel h3 {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+}
+
+.label-panel p {
+  font-size: 13px;
+}
+
+/* Label List */
+.labels-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.labels-list .hint {
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.label-item {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.label-item:hover {
+  background-color: #f0f0f0;
+}
+
+.label-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.label-item-header strong {
+  font-size: 14px;
+}
+
+.confidence-badge {
+  background-color: #007bff;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.label-item-lines {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+}
+
+/* Label Details */
+.label-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.label-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.label-header strong {
+  font-size: 16px;
+}
+
+.confidence {
+  background-color: #28a745;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.label-description {
+  font-size: 13px;
+  color: #333;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.label-lines {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+}
+
+/* Label Actions */
+.label-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.label-actions button {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.btn-confirm {
+  background-color: #28a745;
+  color: white;
+}
+
+.btn-confirm:hover {
+  background-color: #218838;
+}
+
+.btn-reject {
+  background-color: #dc3545;
+  color: white;
+}
+
+.btn-reject:hover {
+  background-color: #c82333;
+}
+
+.btn-edit {
+  background-color: #ffc107;
+  color: #333;
+}
+
+.btn-edit:hover {
+  background-color: #e0a800;
+}
