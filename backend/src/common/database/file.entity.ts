@@ -23,7 +23,7 @@ export class RepositoryFile {
   filename!: string;
 
   @Column({ type: 'text' })
-  rawContent!: string;
+  content!: string;
 
   // Segments of this file after segmentation process
   @OneToMany(() => CodeSegment, (segment) => segment.file)

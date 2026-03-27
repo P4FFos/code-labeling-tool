@@ -1,0 +1,38 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { RepositoryEntity } from './common/database/repository.entity';
+import { LabelSuggestion } from './common/database/label-suggestion.entity';
+import { FinalLabel } from './common/database/final-label.entity';
+import { RepositoryFile } from './common/database/file.entity';
+import { CodeSegment } from './common/database/segment.entity';
+import { StaticAnalysis } from './common/database/static-analysis.entity';
+import { User } from './common/database/user.entity';
+import { RepositoryParsingModule } from './repository-parsing/repository-parsing.module';
+
+// app module used to import all modules 
+@Module({
+  imports: [
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT ?? 5432),
+      username: process.env.DB_USERNAME,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME,
+      synchronize: true,
+      logging: false,
+      entities: [
+        RepositoryEntity,
+        RepositoryFile,
+        CodeSegment,
+        StaticAnalysis,
+        LabelSuggestion,
+        FinalLabel,
+        User,
+      ],
+    }),
+    RepositoryParsingModule,
+  ],
+})
+
+export class AppModule { }
