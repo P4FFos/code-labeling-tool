@@ -8,6 +8,7 @@ import { CodeSegment } from './common/database/segment.entity';
 import { StaticAnalysis } from './common/database/static-analysis.entity';
 import { User } from './common/database/user.entity';
 import { RepositoryParsingModule } from './repository-parsing/repository-parsing.module';
+import { StaticAnalysisModule } from './static-analysis/static-analysis.module';
 
 // app module used to import all modules 
 @Module({
@@ -32,6 +33,7 @@ import { RepositoryParsingModule } from './repository-parsing/repository-parsing
       ],
     }),
     RepositoryParsingModule,
+    StaticAnalysisModule,
   ],
 })
 
