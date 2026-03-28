@@ -1,6 +1,7 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
 import { CodeSegment } from './segment.entity.js';
 import { RepositoryEntity } from './repository.entity.js';
+import { StaticAnalysis } from './static-analysis.entity.js';
 
 // A file in the repository used for segmentation or label
 @Entity('files')
@@ -24,6 +25,9 @@ export class RepositoryFile {
 
   @Column({ type: 'text' })
   content!: string;
+
+  @OneToMany(() => StaticAnalysis, (analysis) => analysis.file)
+  staticAnalysisResults!: StaticAnalysis[];
 
   // Segments of this file after segmentation process
   @OneToMany(() => CodeSegment, (segment) => segment.file)

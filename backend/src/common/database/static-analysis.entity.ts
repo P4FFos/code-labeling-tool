@@ -1,5 +1,5 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { CodeSegment } from './segment.entity.js';
+import { RepositoryFile } from './file.entity';
 
 // Static analysis results
 @Entity('static_analysis')
@@ -8,10 +8,13 @@ export class StaticAnalysis {
   id!: string;
 
   @Column({ type: 'uuid' })
-  segmentId!: string;
+  fileId!: string;
 
-  @ManyToOne(() => CodeSegment, (segment) => segment.staticAnalysisResults, {
+  @ManyToOne(() => RepositoryFile, (file) => file.staticAnalysisResults, {
     onDelete: 'CASCADE',
   })
-  segment!: CodeSegment;
+  file!: RepositoryFile;
+
+  @Column({ type: 'simple-array' })
+  context!: string[];
 }

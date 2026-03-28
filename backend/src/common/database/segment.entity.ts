@@ -30,10 +30,6 @@ export class CodeSegment {
   @Column({ type: 'text' })
   content!: string;
 
-  // Static analysis output
-  @OneToMany(() => StaticAnalysis, (result) => result.segment)
-  staticAnalysisResults!: StaticAnalysis[];
-
   // An LLM generated label
   @OneToMany(() => LabelSuggestion, (suggestion) => suggestion.segment)
   autoLabelSuggestions!: LabelSuggestion[];
