@@ -1,7 +1,7 @@
 stages:
-  - test
-  - build
-  - deploy
+- test
+- build
+- deploy
 
 image: alpine:latest
 
@@ -10,6 +10,8 @@ run_tests:
   script:
     - echo "Running unit tests..."
     - echo "All tests passed!"
+
+
 
 build_artifact:
   stage: build
@@ -20,6 +22,7 @@ build_artifact:
   artifacts:
     paths:
       - build/
+
 
 deploy_to_production:
   stage: deploy
