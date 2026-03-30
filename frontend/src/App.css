@@ -103,6 +103,17 @@
   color: white;
 }
 
+.file-explorer li.active {
+  background-color: #007bff;
+  color: white;
+}
+
+.error {
+  color: #dc3545;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
 /* Code Viewer - Center Panel */
 .code-viewer {
   display: flex;
@@ -138,13 +149,55 @@
 .code-content {
   flex: 1;
   overflow: auto;
-  padding: 15px;
+  padding: 0;
   margin: 0;
   background-color: white;
   font-family: monospace;
   font-size: 13px;
   line-height: 1.5;
   white-space: pre;
+}
+
+/* Code lines container */
+.code-lines {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Individual line */
+.code-line {
+  display: flex;
+  min-height: 19.5px;
+  cursor: pointer;
+}
+
+.code-line:hover {
+  background-color: #f0f0f0;
+}
+
+/* Selected line highlighting */
+.code-line.selected {
+  background-color: #cce5ff !important;
+}
+
+/* Line number */
+.line-number {
+  display: inline-block;
+  width: 50px;
+  padding-right: 15px;
+  text-align: right;
+  color: #858585;
+  user-select: none;
+  flex-shrink: 0;
+  border-right: 1px solid #e0e0e0;
+  margin-right: 15px;
+}
+
+/* Line content */
+.line-content {
+  white-space: pre;
+  flex: 1;
 }
 
 /* Label Panel - Right Panel */

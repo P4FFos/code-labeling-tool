@@ -7,6 +7,13 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // Enable CORS to allow frontend requests from different origin
+  app.enableCors({
+    origin: /^http:\/\/localhost(:\d+)?$/, // Accept localhost on any port
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    credentials: true,
+  });
+
   app.setGlobalPrefix('api');
 
   const port = Number(process.env.PORT ?? 3000);
