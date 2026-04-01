@@ -9,6 +9,7 @@ import { StaticAnalysis } from './common/database/static-analysis.entity';
 import { User } from './common/database/user.entity';
 import { RepositoryParsingModule } from './repository-parsing/repository-parsing.module';
 import { StaticAnalysisModule } from './static-analysis/static-analysis.module';
+import { LabelsModule } from './labels/labels.module';
 
 // app module used to import all modules 
 @Module({
@@ -34,6 +35,7 @@ import { StaticAnalysisModule } from './static-analysis/static-analysis.module';
     }),
     RepositoryParsingModule,
     StaticAnalysisModule,
+    LabelsModule,
   ],
 })
 
