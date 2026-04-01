@@ -28,6 +28,7 @@ export class SegmentationService {
       startLine: segment.startLine,
       endLine: segment.endLine,
       content: segment.content,
+      humanCreated: false,
     }));
 
     // delete existing segments of this file in the DB

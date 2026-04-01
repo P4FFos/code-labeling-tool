@@ -30,6 +30,9 @@ export class CodeSegment {
   @Column({ type: 'text' })
   content!: string;
 
+  @Column({ type: 'bool'})
+  humanCreated: boolean;
+
   // An LLM generated label
   @OneToMany(() => LabelSuggestion, (suggestion) => suggestion.segment)
   autoLabelSuggestions!: LabelSuggestion[];
