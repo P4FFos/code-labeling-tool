@@ -20,7 +20,7 @@
 
 6. Run the service:
 
-    ```uvicorn app.main:app --reload```
+    ```uvicorn app.main:app --reload --port 8001```
 
 7. Test it:
 
