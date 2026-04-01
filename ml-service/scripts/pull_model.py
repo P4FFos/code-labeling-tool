@@ -3,7 +3,8 @@ import subprocess # run bash operations
 import sys
 import urllib.request # python pre-installed URL handling
 
-MODEL = "codellama:7b-python"
+#MODEL = "codellama:7b-python"
+MODEL = "codellama:7b-instruct"
 OLLAMA_URL = "http://localhost:11434"
 MIN_PYTHON = (3, 8)
 
