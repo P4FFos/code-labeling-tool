@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { promises as fs } from 'fs';
 import { spawn } from 'child_process';
@@ -128,7 +128,7 @@ export class RepositoryParsingService {
         continue;
       }
 
-      if (!file.isFile()){
+      if (!file.isFile()) {
         continue;
       }
 
@@ -145,5 +145,33 @@ export class RepositoryParsingService {
         filename: file.name,
       });
     }
+  }
+
+  // get all files for a repository
+  async getRepositoryFiles(repositoryId: string) {
+    const files = await this.repositoryFile.find({
+      where: { repositoryId },
+      select: ['id', 'path', 'filename'],
+      order: { path: 'ASC' },
+    });
+
+    if (!files || files.length === 0) {
+      throw new NotFoundException('No files found for this repository');
+    }
+
+    return files;
+  }
+
+  // get a specific file by ID with content
+  async getFileById(fileId: string) {
+    const file = await this.repositoryFile.findOne({
+      where: { id: fileId },
+    });
+
+    if (!file) {
+      throw new NotFoundException('File not found');
+    }
+
+    return file;
   }
 }

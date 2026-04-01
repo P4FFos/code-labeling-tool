@@ -20,8 +20,8 @@
 
 6. Run the service:
 
-    ```uvicorn app.main:app --reload```
+    ```uvicorn app.main:app --reload --port 8001```
 
 7. Test it:
 
-    ```curl http://localhost:8000/health```
+    ```curl http://localhost:8001/health```
