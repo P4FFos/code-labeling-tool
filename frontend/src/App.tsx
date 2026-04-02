@@ -24,6 +24,8 @@ function App() {
   const [selectedLines, setSelectedLines] = useState<number[]>([])
   // State for selective lines
   const [lastClickedLine, setLastClickedLine] = useState<number | null>(null)
+  // State for labels
+  const [labels, setLabels] = useState<any[]>([])
 
   const handleLineClick = (lineNumber: number, event: React.MouseEvent) => {
     if (event.shiftKey && lastClickedLine !== null) {
@@ -79,6 +81,15 @@ function App() {
     setSelectedFile(data)
   }
 
+  // Analyze file and create mock labels
+  const handleAnalyze = () => {
+    const mockLabels = [
+      { label: "Import Statements", description: "Module imports", startLine: 1, endLine: 7 },
+      { label: "State Management", description: "React state hooks", startLine: 10, endLine: 27 }
+    ]
+    setLabels(mockLabels)
+  }
+
   // Render repository input form if no repository is loaded
   if (!repositoryId) {
     return <RepositoryInput onSubmit={handleSubmit} loading={loading} repoUrl={repoUrl} setRepoUrl={setRepoUrl} />
@@ -90,7 +101,7 @@ function App() {
       <Header repoName={repoName} setRepositoryId={setRepositoryId} />
       <div className="workspace">
         <FileExplorer files={files} selectedFile={selectedFile} loadFile={loadFile} />
-        <CodeViewer selectedFile={selectedFile} selectedLines={selectedLines} handleLineClick={handleLineClick} />
+        <CodeViewer selectedFile={selectedFile} selectedLines={selectedLines} handleLineClick={handleLineClick} handleLabelCreation={handleAnalyze} labels={labels} />
         <LabelInfo selectedLines={selectedLines} />
       </div>
     </div>
