@@ -81,8 +81,8 @@ function App() {
     setSelectedFile(data)
   }
 
-  // Analyze file and create mock labels
-  const handleAnalyze = () => {
+  // Create mock labels
+  const handleLabelCreation = () => {
     const mockLabels = [
       { label: "Label 1", description: "description 1", startLine: 1, endLine: 7 },
       { label: "Label 2", description: "description 2", startLine: 8, endLine: 11 },
@@ -90,19 +90,57 @@ function App() {
     ]
     setLabels(mockLabels)
   }
+  const handleSegmentLabelCreation = () => {
+    if (selectedLines.length === 0) {
+      alert('Please select lines first')
+      return
+    }
 
+    const startLine = Math.min(...selectedLines)
+    const endLine = Math.max(...selectedLines)
+
+    // Check if lines are consecutive
+    if (endLine - startLine + 1 !== selectedLines.length) {
+      alert('Please select consecutive lines only')
+      return
+    }
+
+    // Check for overlapping labels
+    const hasOverlap = labels.some(label =>
+      !(endLine < label.startLine || startLine > label.endLine)
+    )
+
+    if (hasOverlap) {
+      alert('The selected segment overlaps with an existing label')
+      return
+    }
+
+    setLabels([...labels, {
+      label: "Segment Label",
+      description: "Mock description for selected segment",
+      startLine,
+      endLine,
+      isSegment: true
+    }])
+    handleDeselectAll()
+  }
+
+  const handleDeselectAll = () => {
+    setSelectedLines([])
+    setLastClickedLine(null)
+  }
   // Render repository input form if no repository is loaded
   if (!repositoryId) {
     return <RepositoryInput onSubmit={handleSubmit} loading={loading} repoUrl={repoUrl} setRepoUrl={setRepoUrl} />
   }
 
   // Render main workspace with file explorer, code viewer, and label panel
-  return ( 
+  return (
     <div className="app-container">
       <Header repoName={repoName} setRepositoryId={setRepositoryId} />
       <div className="workspace">
         <FileExplorer files={files} selectedFile={selectedFile} loadFile={loadFile} />
-        <CodeViewer selectedFile={selectedFile} selectedLines={selectedLines} handleLineClick={handleLineClick} handleLabelCreation={handleAnalyze} labels={labels} />
+        <CodeViewer selectedFile={selectedFile} selectedLines={selectedLines} handleLineClick={handleLineClick} handleLabelCreation={handleLabelCreation} handleSegmentLabelCreation={handleSegmentLabelCreation} handleDeselectAll={handleDeselectAll} labels={labels} />
         <LabelInfo selectedLines={selectedLines} />
       </div>
     </div>
