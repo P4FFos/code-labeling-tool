@@ -130,11 +130,13 @@
   border-bottom: 1px solid #ccc;
   background-color: #f9f9f9;
   height: 40px;
+  gap: 10px;
 }
 
 .code-header span {
   font-size: 13px;
   font-weight: 600;
+  flex: 1;
 }
 
 .code-header button {
@@ -142,8 +144,30 @@
   background-color: #28a745;
   color: white;
   border: none;
+  border-radius: 4px;
   cursor: pointer;
   font-size: 12px;
+  transition: background-color 0.2s;
+}
+
+.code-header button:hover {
+  background-color: #218838;
+}
+
+.code-header button:nth-child(3) {
+  background-color: #007bff;
+}
+
+.code-header button:nth-child(3):hover {
+  background-color: #0056b3;
+}
+
+.code-header button:nth-child(4) {
+  background-color: #6c757d;
+}
+
+.code-header button:nth-child(4):hover {
+  background-color: #5a6268;
 }
 
 .code-content {
@@ -185,6 +209,11 @@
 .code-line.labeled {
   background-color: #fff3cd;
   position: relative;
+}
+
+/* Segment labeled line highlighting - different color */
+.code-line.segment-labeled {
+  background-color: #d1ecf1;
 }
 
 /* Border between different labeled segments */

@@ -81,8 +81,8 @@ function App() {
     setSelectedFile(data)
   }
 
-  // Analyze file and create mock labels
-  const handleAnalyze = () => {
+  // Create mock labels
+  const handleLabelCreation = () => {
     const mockLabels = [
       { label: "Label 1", description: "description 1", startLine: 1, endLine: 7 },
       { label: "Label 2", description: "description 2", startLine: 8, endLine: 11 },
@@ -90,7 +90,51 @@ function App() {
     ]
     setLabels(mockLabels)
   }
+  const handleSegmentLabelCreation = () => {
+    if (selectedLines.length === 0) {
+      alert('Please select lines first')
+      return
+    }
 
+    // Check if lines are consecutive
+    const sortedLines = [...selectedLines].sort((a, b) => a - b)
+    for (let i = 1; i < sortedLines.length; i++) {
+      if (sortedLines[i] !== sortedLines[i - 1] + 1) {
+        alert('Please select consecutive lines only')
+        return
+      }
+    }
+
+    const startLine = Math.min(...selectedLines)
+    const endLine = Math.max(...selectedLines)
+
+    // Check for overlapping labels
+    const hasOverlap = labels.some(label => {
+      return (startLine >= label.startLine && startLine <= label.endLine) ||
+             (endLine >= label.startLine && endLine <= label.endLine) ||
+             (startLine <= label.startLine && endLine >= label.endLine)
+    })
+
+    if (hasOverlap) {
+      alert('The selected segment overlaps with an existing label')
+      return
+    }
+
+    const newLabel = {
+      label: "Segment Label",
+      description: "Mock description for selected segment",
+      startLine,
+      endLine,
+      isSegment: true
+    }
+    setLabels([...labels, newLabel])
+    handleDeselectAll()
+  }
+
+  const handleDeselectAll = () => {
+    setSelectedLines([])
+    setLastClickedLine(null)
+  }
   // Render repository input form if no repository is loaded
   if (!repositoryId) {
     return <RepositoryInput onSubmit={handleSubmit} loading={loading} repoUrl={repoUrl} setRepoUrl={setRepoUrl} />
@@ -102,7 +146,7 @@ function App() {
       <Header repoName={repoName} setRepositoryId={setRepositoryId} />
       <div className="workspace">
         <FileExplorer files={files} selectedFile={selectedFile} loadFile={loadFile} />
-        <CodeViewer selectedFile={selectedFile} selectedLines={selectedLines} handleLineClick={handleLineClick} handleLabelCreation={handleAnalyze} labels={labels} />
+        <CodeViewer selectedFile={selectedFile} selectedLines={selectedLines} handleLineClick={handleLineClick} handleLabelCreation={handleLabelCreation} handleSegmentLabelCreation={handleSegmentLabelCreation} handleDeselectAll={handleDeselectAll} labels={labels} />
         <LabelInfo selectedLines={selectedLines} />
       </div>
     </div>

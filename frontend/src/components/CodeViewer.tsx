@@ -3,10 +3,12 @@ interface CodeViewerProps {
   selectedLines: number[]
   handleLineClick: (lineNumber: number, event: React.MouseEvent) => void
   handleLabelCreation: () => void
+  handleSegmentLabelCreation: () => void
+  handleDeselectAll: () => void
   labels: any[]
 }
 
-function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelCreation, labels }: CodeViewerProps) {
+function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelCreation, handleSegmentLabelCreation, handleDeselectAll, labels }: CodeViewerProps) {
   const getLabelForLine = (lineNumber: number) => {
     return labels.find(label => lineNumber >= label.startLine && lineNumber <= label.endLine)
   }
@@ -15,7 +17,9 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
     <main className="code-viewer">
       <div className="code-header">
         <span>{selectedFile?.filename || 'Select a file'}</span>
-        {selectedFile && <button onClick={handleLabelCreation}>Analyze</button>}
+        {selectedFile && <button onClick={handleLabelCreation}>Analyze Whole File</button>}
+        <button onClick={handleSegmentLabelCreation}>Analyze Segment</button>
+        {selectedLines.length > 0 && <button onClick={handleDeselectAll}>Deselect All</button>}
       </div>
       <div className="code-content">
         {selectedFile ? (
@@ -30,7 +34,7 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
               return (
                 <div
                   key={index}
-                  className={`code-line ${selectedLines.includes(lineNumber) ? 'selected' : ''} ${currentLabel ? 'labeled' : ''} ${isLabelBoundary ? 'label-boundary' : ''}`}
+                  className={`code-line ${selectedLines.includes(lineNumber) ? 'selected' : ''} ${currentLabel ? 'labeled' : ''} ${currentLabel?.isSegment ? 'segment-labeled' : ''} ${isLabelBoundary ? 'label-boundary' : ''}`}
                   onClick={(e) => handleLineClick(lineNumber, e)}
                 >
                   <span className="line-number">{lineNumber}</span>
