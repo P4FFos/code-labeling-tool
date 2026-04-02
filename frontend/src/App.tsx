@@ -96,38 +96,32 @@ function App() {
       return
     }
 
-    // Check if lines are consecutive
-    const sortedLines = [...selectedLines].sort((a, b) => a - b)
-    for (let i = 1; i < sortedLines.length; i++) {
-      if (sortedLines[i] !== sortedLines[i - 1] + 1) {
-        alert('Please select consecutive lines only')
-        return
-      }
-    }
-
     const startLine = Math.min(...selectedLines)
     const endLine = Math.max(...selectedLines)
 
+    // Check if lines are consecutive
+    if (endLine - startLine + 1 !== selectedLines.length) {
+      alert('Please select consecutive lines only')
+      return
+    }
+
     // Check for overlapping labels
-    const hasOverlap = labels.some(label => {
-      return (startLine >= label.startLine && startLine <= label.endLine) ||
-             (endLine >= label.startLine && endLine <= label.endLine) ||
-             (startLine <= label.startLine && endLine >= label.endLine)
-    })
+    const hasOverlap = labels.some(label =>
+      !(endLine < label.startLine || startLine > label.endLine)
+    )
 
     if (hasOverlap) {
       alert('The selected segment overlaps with an existing label')
       return
     }
 
-    const newLabel = {
+    setLabels([...labels, {
       label: "Segment Label",
       description: "Mock description for selected segment",
       startLine,
       endLine,
       isSegment: true
-    }
-    setLabels([...labels, newLabel])
+    }])
     handleDeselectAll()
   }
 
@@ -141,7 +135,7 @@ function App() {
   }
 
   // Render main workspace with file explorer, code viewer, and label panel
-  return ( 
+  return (
     <div className="app-container">
       <Header repoName={repoName} setRepositoryId={setRepositoryId} />
       <div className="workspace">

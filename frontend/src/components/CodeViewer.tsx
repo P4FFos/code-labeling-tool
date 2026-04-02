@@ -26,22 +26,24 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
           <div className="code-lines">
             {selectedFile.content.split('\n').map((line: string, index: number) => {
               const lineNumber = index + 1
-              const currentLabel = getLabelForLine(lineNumber)
-              const previousLabel = getLabelForLine(lineNumber - 1)
-              const isLabelStart = currentLabel && lineNumber === currentLabel.startLine
-              const isLabelBoundary = currentLabel && previousLabel && currentLabel !== previousLabel
+              const label = getLabelForLine(lineNumber)
+              const prevLabel = getLabelForLine(lineNumber - 1)
 
               return (
                 <div
                   key={index}
-                  className={`code-line ${selectedLines.includes(lineNumber) ? 'selected' : ''} ${currentLabel ? 'labeled' : ''} ${currentLabel?.isSegment ? 'segment-labeled' : ''} ${isLabelBoundary ? 'label-boundary' : ''}`}
+                  className={`code-line 
+                    ${selectedLines.includes(lineNumber) ? 'selected' : ''} 
+                    ${label ? 'labeled' : ''} 
+                    ${label?.isSegment ? 'segment-labeled' : ''}
+                    ${label && prevLabel && label !== prevLabel ? 'label-boundary' : ''}`}
                   onClick={(e) => handleLineClick(lineNumber, e)}
                 >
                   <span className="line-number">{lineNumber}</span>
                   <span className="line-content">{line}</span>
-                  {isLabelStart && (
+                  {label && lineNumber === label.startLine && (
                     <span className="label">
-                      <button className="label-button">{currentLabel.label}</button>
+                      <button className="label-button">{label.label}</button>
                     </span>
                   )}
                 </div>
