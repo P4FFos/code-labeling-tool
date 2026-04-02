@@ -84,8 +84,9 @@ function App() {
   // Analyze file and create mock labels
   const handleAnalyze = () => {
     const mockLabels = [
-      { label: "Import Statements", description: "Module imports", startLine: 1, endLine: 7 },
-      { label: "State Management", description: "React state hooks", startLine: 10, endLine: 27 }
+      { label: "Label 1", description: "description 1", startLine: 1, endLine: 7 },
+      { label: "Label 2", description: "description 2", startLine: 8, endLine: 11 },
+      { label: "Label 3", description: "description 3", startLine: 12, endLine: 27 }
     ]
     setLabels(mockLabels)
   }
