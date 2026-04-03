@@ -1,6 +1,5 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { CodeSegment } from './segment.entity.js';
-import { User } from './user.entity.js';
 
 // Final version of the label
 @Entity('final_labels')
@@ -18,14 +17,4 @@ export class FinalLabel {
 
   @Column({ type: 'varchar' })
   label!: string;
-
-  @Column({ type: 'varchar' })
-  decisionType!: string;
-
-  @Column({ type: 'uuid' })
-  userId!: string;
-
-  // The user who made the decision
-  @ManyToOne(() => User, (user) => user.finalLabels)
-  user!: User;
 }
