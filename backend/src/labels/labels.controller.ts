@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { LabelsService } from './labels.service';
-import { CreateLabelDto } from './dto/labelsCreate.dto';
-import { UpdateLabelDto } from './dto/labelsUpdate.dto';
+import { CreateLabelDto } from './dto/labels-create.dto';
+import { UpdateLabelDto } from './dto/labels-update.dto';
 
 @Controller('labels')
 export class LabelsController {
