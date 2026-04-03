@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react'
 import './App.css'
+import RepositoryInput from './components/RepositoryInput'
+import FileExplorer from './components/FileExplorer'
+import CodeViewer from './components/CodeViewer'
+import LabelInfo from './components/DetailedLabelInfo'
+import Header from './components/Header'
 
 // Main application component for the code labeling tool
 function App() {
@@ -19,6 +24,8 @@ function App() {
   const [selectedLines, setSelectedLines] = useState<number[]>([])
   // State for selective lines
   const [lastClickedLine, setLastClickedLine] = useState<number | null>(null)
+  // State for labels
+  const [labels, setLabels] = useState<any[]>([])
 
   const handleLineClick = (lineNumber: number, event: React.MouseEvent) => {
     if (event.shiftKey && lastClickedLine !== null) {
@@ -74,85 +81,67 @@ function App() {
     setSelectedFile(data)
   }
 
+  // Create mock labels
+  const handleLabelCreation = () => {
+    const mockLabels = [
+      { label: "Label 1", description: "description 1", startLine: 1, endLine: 7 },
+      { label: "Label 2", description: "description 2", startLine: 8, endLine: 11 },
+      { label: "Label 3", description: "description 3", startLine: 12, endLine: 27 }
+    ]
+    setLabels(mockLabels)
+  }
+  const handleSegmentLabelCreation = () => {
+    if (selectedLines.length === 0) {
+      alert('Please select lines first')
+      return
+    }
+
+    const startLine = Math.min(...selectedLines)
+    const endLine = Math.max(...selectedLines)
+
+    // Check if lines are consecutive
+    if (endLine - startLine + 1 !== selectedLines.length) {
+      alert('Please select consecutive lines only')
+      return
+    }
+
+    // Check for overlapping labels
+    const hasOverlap = labels.some(label =>
+      !(endLine < label.startLine || startLine > label.endLine)
+    )
+
+    if (hasOverlap) {
+      alert('The selected segment overlaps with an existing label')
+      return
+    }
+
+    setLabels([...labels, {
+      label: "Segment Label",
+      description: "Mock description for selected segment",
+      startLine,
+      endLine,
+      isSegment: true
+    }])
+    handleDeselectAll()
+  }
+
+  const handleDeselectAll = () => {
+    setSelectedLines([])
+    setLastClickedLine(null)
+  }
   // Render repository input form if no repository is loaded
   if (!repositoryId) {
-    return (
-      <div className="repo-input-container">
-        <h1>Code Labeling Tool</h1>
-        <form onSubmit={handleSubmit}>
-          <input
-            id="repoUrl"
-            type="url"
-            value={repoUrl}
-            onChange={(e) => setRepoUrl(e.target.value)}
-            placeholder="https://github.com/username/repository"
-            required
-          />
-          <button type="submit" disabled={loading}>
-            {loading ? 'Loading...' : 'Load Repository'}
-          </button>
-        </form>
-      </div>
-    )
+    return <RepositoryInput onSubmit={handleSubmit} loading={loading} repoUrl={repoUrl} setRepoUrl={setRepoUrl} />
   }
 
   // Render main workspace with file explorer, code viewer, and label panel
   return (
     <div className="app-container">
-      {/* Header with repository name and change repository button */}
-      <header className="app-header">
-        <h2>{repoName}</h2>
-        <button onClick={() => setRepositoryId('')}>Change Repository</button>
-      </header>
-
+      <Header repoName={repoName} setRepositoryId={setRepositoryId} />
       <div className="workspace">
-        {/* Left sidebar: File explorer */}
-        <aside className="file-explorer">
-          <h3>Files</h3>
-          <ul>
-            {files.map((file) => (
-              <li
-                key={file.id}
-                onClick={() => loadFile(file.id)}
-                className={selectedFile?.id === file.id ? 'active' : ''}
-              >
-                {file.path}
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        {/* Center: Code viewer */}
-        <main className="code-viewer">
-          <div className="code-header">
-            <span>{selectedFile?.filename || 'Select a file'}</span>
-            {selectedFile && <button>Analyze</button>}
-          </div>
-          <div className="code-content">
-            {selectedFile ? (
-              <div className="code-lines">
-                {selectedFile.content.split('\n').map((line: string, index: number) => (
-                  <div
-                    key={index}
-                    className={`code-line ${selectedLines.includes(index + 1) ? 'selected' : ''}`}
-                    onClick={(e) => handleLineClick(index + 1, e)}
-                  >
-                    <span className="line-number">{index + 1}</span>
-                    <span className="line-content">{line}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p>Select a file to view its content</p>
-            )}
-          </div>
-        </main>
-
-        {/* Right sidebar: Label panel */}
-        <aside className="label-panel">
-          <h3>Labels</h3>
-          <p>Label details here</p>
-        </aside>
+        <FileExplorer files={files} selectedFile={selectedFile} loadFile={loadFile} />
+        <CodeViewer selectedFile={selectedFile} selectedLines={selectedLines} handleLineClick={handleLineClick} handleLabelCreation={handleLabelCreation} handleSegmentLabelCreation={handleSegmentLabelCreation} handleDeselectAll={handleDeselectAll} labels={labels} />
+        <LabelInfo selectedLines={selectedLines} />
       </div>
     </div>
   )
