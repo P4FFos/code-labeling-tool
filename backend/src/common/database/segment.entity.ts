@@ -24,11 +24,14 @@ export class CodeSegment {
   @Column({ type: 'int' })
   startLine!: number;
 
-  @Column({ type: 'int' })
+@Column({ type: 'int' })
   endLine!: number;
 
   @Column({ type: 'text' })
   content!: string;
+
+  @Column({ type: 'bool', default: false, nullable: false })
+  humanCreated: boolean;
 
   // An LLM generated label
   @OneToMany(() => LabelSuggestion, (suggestion) => suggestion.segment)

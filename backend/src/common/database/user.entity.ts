@@ -12,8 +12,4 @@ export class User {
 
   @Column({ type: 'varchar', unique: true })
   email!: string;
-
-  // Labels user made
-  @OneToMany(() => FinalLabel, (label) => label.user)
-  finalLabels!: FinalLabel[];
 }

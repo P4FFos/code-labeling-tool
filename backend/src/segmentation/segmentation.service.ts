@@ -28,10 +28,9 @@ export class SegmentationService {
       startLine: segment.startLine,
       endLine: segment.endLine,
       content: segment.content,
+      humanCreated: false,
     }));
 
-    // delete existing segments of this file in the DB
-    await this.codeSegment.delete({ fileId: file.id });
     // save new segments to the DB
     return this.codeSegment.save(segment);
   }
