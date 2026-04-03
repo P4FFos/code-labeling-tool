@@ -22,7 +22,7 @@ export class LabelsService {
 
   // Create human label
   async create(dto: CreateLabelDto): Promise<FinalLabel> {
-    const file = await this.fileRepository.findOne({ where: { id: dto.fileId } });
+    const file = await this.fileRepository.findOne({ where:   id: dto.fileId } });
 
     const lines = file.content.split('\n');
     const { startLine, endLine, label: labelText } = dto;

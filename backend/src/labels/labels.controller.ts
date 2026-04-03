@@ -3,7 +3,7 @@ import { LabelsService } from './labels.service';
 import { CreateLabelDto } from './dto/labelsCreate.dto';
 import { UpdateLabelDto } from './dto/labelsUpdate.dto';
 
-@Controller('labels') // All these URLs start with /labels
+@Controller('labels')
 export class LabelsController {
   constructor(private readonly labelsService: LabelsService) {}
 
