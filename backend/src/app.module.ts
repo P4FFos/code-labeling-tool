@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { RepositoryEntity } from './common/database/repository.entity';
-import { LabelSuggestion } from './common/database/label-suggestion.entity';
-import { FinalLabel } from './common/database/final-label.entity';
 import { RepositoryFile } from './common/database/file.entity';
 import { CodeSegment } from './common/database/segment.entity';
 import { StaticAnalysis } from './common/database/static-analysis.entity';
@@ -11,6 +9,8 @@ import { RepositoryParsingModule } from './repository-parsing/repository-parsing
 import { StaticAnalysisModule } from './static-analysis/static-analysis.module';
 import { LabelsModule } from './labels/labels.module';
 import { SegmentationModule } from './segmentation/segmentation.module';
+import { LlmIntegrationModule } from './llm-integration/llm-integration.module';
+import { Label } from './common/database/label.entity.js';
 
 // app module used to import all modules 
 @Module({
@@ -29,8 +29,7 @@ import { SegmentationModule } from './segmentation/segmentation.module';
         RepositoryFile,
         CodeSegment,
         StaticAnalysis,
-        LabelSuggestion,
-        FinalLabel,
+        Label,
         User,
       ],
     }),
@@ -38,6 +37,7 @@ import { SegmentationModule } from './segmentation/segmentation.module';
     StaticAnalysisModule,
     SegmentationModule,
     LabelsModule,
+    LlmIntegrationModule
   ],
 })
 

@@ -6,13 +6,13 @@ import { UpdateLabelDto } from './dto/labels-update.dto';
 import { DataSource, Repository } from 'typeorm';
 import { CodeSegment } from '../common/database/segment.entity';
 import { RepositoryFile } from '../common/database/file.entity';
-import { FinalLabel } from '../common/database/final-label.entity';
+import { Label } from '../common/database/label.entity';
 
 @Injectable()
 export class LabelsService {
   constructor(
-    @InjectRepository(FinalLabel)
-    private readonly labelRepository: Repository<FinalLabel>,
+    @InjectRepository(Label)
+    private readonly labelRepository: Repository<Label>,
     @InjectRepository(RepositoryFile)
     private readonly fileRepository: Repository<RepositoryFile>,
     @InjectRepository(CodeSegment)
@@ -21,7 +21,7 @@ export class LabelsService {
   ) {}
 
   // Create manual-label
-  async create(dto: CreateLabelDto): Promise<FinalLabel> {
+  async create(dto: CreateLabelDto): Promise<Label> {
     const file = await this.fileRepository.findOne({ where: {id: dto.fileId } });
 
     const lines = file.content.split('\n');
@@ -44,29 +44,31 @@ export class LabelsService {
 
       const savedSegment = await manager.save(CodeSegment, segment);
 
-      const label = manager.create(FinalLabel, {
-        segmentId: savedSegment.id,
+      const label = manager.create(Label, {
+        segment: savedSegment,
         label: labelText,
+        created: 'human',
+        approved: false,
       });
 
-      return manager.save(FinalLabel, label);
+      return manager.save(Label, label);
     });
   }
 
   // Get a list of every label in the database
-  async findAll(): Promise<FinalLabel[]> {
+  async findAll(): Promise<Label[]> {
     return await this.labelRepository.find({ relations: ['segment'] });
   }
 
   // Find label by ID
-  async findOne(id: string): Promise<FinalLabel> {
+  async findOne(id: string): Promise<Label> {
     const label = await this.labelRepository.findOne({ where: { id } });
     if (!label) throw new NotFoundException(`Label ${id} not found!`);
     return label;
   }
 
   // Update label
-  async update(id: string, dto: UpdateLabelDto): Promise<FinalLabel> {
+  async update(id: string, dto: UpdateLabelDto): Promise<Label> {
     await this.labelRepository.update(id, dto);
     return this.findOne(id); // Return the fresh version
   }

@@ -1,19 +1,17 @@
 import { DataSource, type DataSourceOptions } from 'typeorm';
-import { LabelSuggestion } from '../common/database/label-suggestion.entity.js';
 import { CodeSegment } from '../common/database/segment.entity.js';
-import { FinalLabel } from '../common/database/final-label.entity.js';
 import { RepositoryFile } from '../common/database/file.entity.js';
 import { RepositoryEntity } from '../common/database/repository.entity.js';
 import { StaticAnalysis } from '../common/database/static-analysis.entity.js';
 import { User } from '../common/database/user.entity.js';
+import { Label } from '../common/database/label.entity.js';
 
 const entities = [
   RepositoryEntity,
   RepositoryFile,
   CodeSegment,
   StaticAnalysis,
-  LabelSuggestion,
-  FinalLabel,
+  Label,
   User,
 ];
 

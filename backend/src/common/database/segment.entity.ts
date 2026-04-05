@@ -1,8 +1,6 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
-import { LabelSuggestion } from './label-suggestion.entity.js';
-import { FinalLabel } from './final-label.entity.js';
 import { RepositoryFile } from './file.entity.js';
-import { StaticAnalysis } from './static-analysis.entity.js';
+import { Label } from './label.entity.js';
 
 // Labeled segment of code 
 @Entity('segments')
@@ -31,13 +29,9 @@ export class CodeSegment {
   content!: string;
 
   @Column({ type: 'bool', default: false, nullable: false })
-  humanCreated: boolean;
+  humanCreated!: boolean;
 
   // An LLM generated label
-  @OneToMany(() => LabelSuggestion, (suggestion) => suggestion.segment)
-  autoLabelSuggestions!: LabelSuggestion[];
-
-  // Human approved label
-  @OneToMany(() => FinalLabel, (label) => label.segment)
-  finalLabels!: FinalLabel[];
+  @OneToMany(() => Label, (label) => label.segment)
+  labels!: Label[];
 }

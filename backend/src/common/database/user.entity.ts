@@ -1,5 +1,4 @@
 import { Column, Entity, PrimaryGeneratedColumn, OneToMany} from 'typeorm';
-import { FinalLabel } from './final-label.entity.js';
 
 // User of the app
 @Entity('users')

@@ -133,9 +133,9 @@ export class RepositoryParsingService {
       }
 
       const pyFile = file.name.endsWith('.py');
-      const ipnybFile = file.name.endsWith('.ipynb');
+      const mdFile = file.name.endsWith('.py'); // added .md fiels after feedback from Daniel
 
-      if (!pyFile && !ipnybFile) {
+      if (!pyFile && !mdFile) {
         continue;
       }
 
