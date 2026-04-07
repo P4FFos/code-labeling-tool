@@ -31,6 +31,7 @@ export class StaticAnalysisService {
   // analyze file funcion which builds the context and saves it in the DB
   async analyzeFile(fileId: string): Promise<string[]> {
     const file = await this.repositoryFile.findOne({ where: { id: fileId } });
+    if (!file) { throw new Error('File not found'); }
     const context = this.buildContext(file.content);
     let analysis = await this.staticAnalysisRepository.findOneBy({ fileId });
 
