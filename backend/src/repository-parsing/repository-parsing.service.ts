@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { promises as fs } from 'fs';
 import { spawn } from 'child_process';
@@ -21,13 +21,17 @@ export class RepositoryParsingService {
   // function to parse repository with URL
   async parseRepository(url: string, userId: string) {
     // URL and Name variables
-    const repoUrl = url;
-    const repoName = this.getRepoName(repoUrl);
+    const repositoryUrl = url;
+    const repositoryName = this.getRepositoryName(repositoryUrl);
+    const repositoryExists = await this.repository.findOne({ where: { userId, url: repositoryUrl } });
 
+    if (repositoryExists) {
+      throw new BadRequestException('You already parsed this repository');
+    }
     // create a repo entity and save it to the DB
     let repo = this.repository.create({
-      name: repoName,
-      url: repoUrl,
+      name: repositoryName,
+      url: repositoryUrl,
       userId: userId,
       status: 'parsing', // starting status while parsing
     });
@@ -37,11 +41,11 @@ export class RepositoryParsingService {
 
     // create temp folder for cloning
     const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-parse-'));
-    const cloneFolder = await path.join(folder, repoName);
+    const cloneFolder = await path.join(folder, repositoryName);
 
     try {
       // clone the repo to the temp folder
-      await this.cloneRepository(repoUrl, cloneFolder);
+      await this.cloneRepository(repositoryUrl, cloneFolder);
 
       // get all files from the repo
       const files = await this.getAllFiles(cloneFolder);
@@ -81,10 +85,10 @@ export class RepositoryParsingService {
   }
 
   // get the name of the repo from the URL by splitting it and taking the last part
-  private getRepoName(url: string): string {
+  private getRepositoryName(url: string): string {
     const parts = url.split('/');
-    const repoName = parts[parts.length - 1].replace('.git', '');
-    return repoName;
+    const repositoryName = parts[parts.length - 1].replace('.git', '');
+    return repositoryName;
   }
 
   // clone the git repo
@@ -134,7 +138,7 @@ export class RepositoryParsingService {
       }
 
       const pyFile = file.name.endsWith('.py');
-      const mdFile = file.name.endsWith('.py'); // added .md fiels after feedback from Daniel
+      const mdFile = file.name.endsWith('.md'); // added .md fiels after feedback from Daniel
 
       if (!pyFile && !mdFile) {
         continue;
