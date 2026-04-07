@@ -1,5 +1,6 @@
-import { Column, Entity, PrimaryGeneratedColumn, UpdateDateColumn, CreateDateColumn, OneToMany } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn, UpdateDateColumn, CreateDateColumn, OneToMany, ManyToOne } from 'typeorm';
 import { RepositoryFile } from './file.entity.js';
+import { User } from './user.entity.js'; // 1. Import the User entity
 
 // Imported repository
 @Entity('repositories')
@@ -22,7 +23,15 @@ export class RepositoryEntity {
   @UpdateDateColumn()
   updatedAt!: Date;
 
-  // All the files in teh repository
+  @Column({ type: 'uuid' })
+  userId!: string;
+
+  @ManyToOne(() => User, (user) => user.repositories, {
+    onDelete: 'CASCADE',
+  })
+  user!: User;
+
+  // All the files in the repository
   @OneToMany(() => RepositoryFile, (file) => file.repository)
   files!: RepositoryFile[];
 }

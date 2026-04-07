@@ -19,7 +19,7 @@ export class RepositoryParsingService {
     private readonly repository: Repository<RepositoryEntity>,
   ) { }
   // function to parse repository with URL
-  async parseRepository(url: string) {
+  async parseRepository(url: string, userId: string) {
     // URL and Name variables
     const repoUrl = url;
     const repoName = this.getRepoName(repoUrl);
@@ -28,6 +28,7 @@ export class RepositoryParsingService {
     let repo = this.repository.create({
       name: repoName,
       url: repoUrl,
+      userId: userId,
       status: 'parsing', // starting status while parsing
     });
 
