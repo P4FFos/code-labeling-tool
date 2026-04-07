@@ -13,14 +13,16 @@ export class RepositoryParsingController {
   // POST /repository-parsing/parse endpoint to parse a repository with a URL
   @Post('parse')
   async parseRepository(@Body() body: ParseRepositoryDto) {
-    const url = body.url.trim();
+    const {url, userId} = body;
+    
+
 
     if (!url) {
       throw new BadRequestException('URL is required');
     }
 
     // trigger parsing function in the service and return the result
-    return this.repositoryParsingService.parseRepository(url);
+    return this.repositoryParsingService.parseRepository(url.trim(), userId);
   }
 
   // GET /repository-parsing/:repositoryId/files endpoint to get all files for a repository

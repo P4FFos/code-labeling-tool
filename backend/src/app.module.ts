@@ -11,6 +11,7 @@ import { LabelsModule } from './labels/labels.module';
 import { SegmentationModule } from './segmentation/segmentation.module';
 import { LlmIntegrationModule } from './llm-integration/llm-integration.module';
 import { Label } from './common/database/label.entity.js';
+import { UsersModule } from './users/users.module';
 
 // app module used to import all modules 
 @Module({
@@ -37,7 +38,8 @@ import { Label } from './common/database/label.entity.js';
     StaticAnalysisModule,
     SegmentationModule,
     LabelsModule,
-    LlmIntegrationModule
+    LlmIntegrationModule,
+    UsersModule
   ],
 })
 
