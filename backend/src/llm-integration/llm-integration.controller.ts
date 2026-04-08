@@ -1,19 +1,15 @@
-import { Controller, Post, Get, Body } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
 import { LlmIntegrationService } from './llm-integration.service';
-import { LlmRequestDto } from './dto/llm-request.dto';
-import { LlmResponseDto } from './dto/llm-response.dto';
+import { LlmAnalyzeDto } from './dto/llm-analyze.dto';
 
+// controller api/llm/
 @Controller('llm')
 export class LllmIntegrationController {
   constructor(private readonly llmIntegrationService: LlmIntegrationService) { }
 
-  @Post('request')
-  postRequest(@Body() dto: LlmRequestDto) {
-    return this.llmIntegrationService.request(dto);
+  // POST /api/llm/analyze endpoint to analyze file/segment with LLM
+  @Post('analyze')
+  postRequest(@Body() dto: LlmAnalyzeDto) {
+    return this.llmIntegrationService.analyze(dto);
   }
-
-  @Get('response')
-  getResponse(@Body() dto: LlmResponseDto) {
-    return this.llmIntegrationService.response(dto);
-  }
-}
+}       

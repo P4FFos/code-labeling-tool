@@ -24,4 +24,4 @@
 
 7. Test it:
 
-    ```curl http://localhost:8001/health```
+    ```curl http://localhost:8001/api/llm/health```
