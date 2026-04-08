@@ -22,7 +22,7 @@ export class CodeSegment {
   @Column({ type: 'int' })
   startLine!: number;
 
-@Column({ type: 'int' })
+  @Column({ type: 'int' })
   endLine!: number;
 
   @Column({ type: 'text' })

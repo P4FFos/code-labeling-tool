@@ -19,15 +19,17 @@ export class LabelsService {
     private readonly codeSegmentRepository: Repository<CodeSegment>,
   ) {}
 
-  // Create manual-label
+  // Handles the creation of a human-generated label and its associated code segment
   async create(dto: CreateLabelDto): Promise<Label> {
+    // Check if the target file exists in the database
     const file = await this.fileRepository.findOne({ where: {id: dto.fileId } });
-    if (!file) {throw new NotFoundException(`File with ID ${dto.fileId} was not found. Cannot create label.`); }
+    if (!file) { throw new NotFoundException(`File with ID ${dto.fileId} was not found.`); }
+    
     const lines = file.content.split('\n');
-    const { startLine, endLine, label: labelText } = dto;
-
+    const { startLine, endLine, label: labelText, description } = dto;
     const content = lines.slice(startLine - 1, endLine).join('\n');
     
+    // Create a new manual code segment for the selected lines
     const segment = await this.codeSegmentRepository.create({
       fileId: file.id,
       type: 'manual',
@@ -37,19 +39,23 @@ export class LabelsService {
       humanCreated: true,
     });
 
+    // Save the segment
     const savedSegment = await this.codeSegmentRepository.save(segment);
 
+    // Create the label linked to the newly saved segment
     const label = await this.labelRepository.create({
       segment: savedSegment,
       label: labelText,
+      description: description,
       created: 'human',
       approved: false,
     });
 
+    // Save the label to the database
     return this.labelRepository.save(label);
   }
 
-  // Get a list of every label in the database
+  // Returns all labels including their linked code segments
   async findAll(): Promise<Label[]> {
     return await this.labelRepository.find({ relations: ['segment'] });
   }
@@ -61,13 +67,13 @@ export class LabelsService {
     return label;
   }
 
-  // Update label
+  // Update an existing label's data
   async update(id: string, dto: UpdateLabelDto): Promise<Label> {
     await this.labelRepository.update(id, dto);
-    return this.findOne(id); // Return the fresh version
+    return this.findOne(id);
   }
 
-  // Delete label
+  // Remove a label from the databas
   async remove(id: string): Promise<void> {
     const result = await this.labelRepository.delete(id);
     if (result.affected === 0) throw new NotFoundException(`Label ${id} not found!`);
