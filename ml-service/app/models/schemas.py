@@ -26,11 +26,6 @@ def context_array(value: list[str]) -> list[str]:
         raise ValueError("all context items must be strings")
     return value
 
-def context_not_empty(value: list[str]) -> list[str]:
-    if not value:
-        raise ValueError("context must contain at least one non-empty keyword")
-    return value
-
 class Segment(BaseModel):
     id: str
     startLine: Annotated[int, BeforeValidator(validate_start_line)]
@@ -57,7 +52,7 @@ class Label(BaseModel):
 
 class LabelRequest(BaseModel):
     fileId: str
-    context: Annotated[list[str], BeforeValidator(context_array), AfterValidator(context_not_empty)]
+    context: Annotated[list[str], BeforeValidator(context_array)]
     segments: list[Segment] = Field(default_factory=list)
 
     @model_validator(mode="after")

@@ -34,7 +34,7 @@ export class LlmIntegrationService {
 
     // check if user want to analyze the whole file
     if (dto.analyzeWholeFile) {
-      // call segmentatoin 
+      // call segmentatoin
       segments = await this.segmentationService.segmentFile(dto.fileId);
     } else {
       // create a segment based on which lines user selected
@@ -89,7 +89,7 @@ export class LlmIntegrationService {
     };
 
     // send the request, get the response
-    const response = await fetch('http://localhost:8000/llm/analyze', {
+    const response = await fetch('http://localhost:8001/api/llm/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(request),
