@@ -170,6 +170,15 @@
   background-color: #5a6268;
 }
 
+/* Toggle panel button - positioned on the right */
+.toggle-panel-btn {
+  margin-left: auto;
+}
+
+.workspace-no-panel {
+  grid-template-columns: 200px 1fr;
+}
+
 .code-content {
   flex: 1;
   overflow: auto;
@@ -246,23 +255,30 @@
   padding-right: 15px;
   display: flex;
   align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0056b3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .label-button {
-  padding: 4px 12px;
+  padding: 6px 14px;
   background-color: #007bff;
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
-  transition: background-color 0.2s;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
 }
 
 .label-button:hover {
   background-color: #0056b3;
+  box-shadow: 0 3px 6px rgba(0, 123, 255, 0.4);
+  transform: translateY(-1px);
 }
 
 /* Label Panel - Right Panel */
@@ -304,6 +320,11 @@
 
 .label-item:hover {
   background-color: #f0f0f0;
+}
+
+.label-item.selected {
+  background-color: #e3f2fd;
+  border-color: #007bff;
 }
 
 .label-item-header {
@@ -415,4 +436,120 @@
 
 .btn-edit:hover {
   background-color: #e0a800;
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  min-width: 500px;
+  max-width: 600px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #555;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.form-group textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.line-range-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.line-range-display input {
+  width: 80px;
+  background-color: #f5f5f5;
+  cursor: not-allowed;
+}
+
+.line-range-display span {
+  color: #666;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.btn-cancel,
+.btn-submit {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.btn-cancel {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.btn-cancel:hover {
+  background-color: #d0d0d0;
+}
+
+.btn-submit {
+  background-color: #007bff;
+  color: white;
+}
+
+.btn-submit:hover {
+  background-color: #0056b3;
+}
+
+/* Disabled button styles */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button:disabled:hover {
+  opacity: 0.6;
 }
