@@ -24,7 +24,7 @@ export class LabelsService {
     const file = await this.fileRepository.findOne({ where: {id: dto.fileId } });
     if (!file) {throw new NotFoundException(`File with ID ${dto.fileId} was not found. Cannot create label.`); }
     const lines = file.content.split('\n');
-    const { startLine, endLine, label: labelText } = dto;
+    const { startLine, endLine, label: labelText, description } = dto;
 
     const content = lines.slice(startLine - 1, endLine).join('\n');
     
@@ -42,6 +42,7 @@ export class LabelsService {
     const label = await this.labelRepository.create({
       segment: savedSegment,
       label: labelText,
+      description: description,
       created: 'human',
       approved: false,
     });

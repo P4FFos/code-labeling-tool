@@ -3,4 +3,5 @@ export class CreateLabelDto {
   startLine!: number;
   endLine!: number;
   label!: string;
+  description?: string;
 }
