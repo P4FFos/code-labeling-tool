@@ -1,11 +1,10 @@
 import json
-from app.models.schemas import Label
 
 def clean_string(raw: str) -> str:
     cleaned = raw.replace("\n", "").strip()
     return cleaned
 
-def parse_output(raw: str) -> Label:
+def parse_output(raw: str) -> tuple[str, str]:
     cleaned = clean_string(raw)
     print(f"\nCleaned: {cleaned}")
     try:
@@ -19,8 +18,4 @@ def parse_output(raw: str) -> Label:
     label_description = parsed.get("description", "")
     print(f"\nParsed description: {label_description}")
 
-    return Label(
-        content = label,
-        description = label_description,
-        cached=False,
-    )
+    return label, label_description

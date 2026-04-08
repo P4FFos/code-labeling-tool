@@ -12,4 +12,4 @@ export class LllmIntegrationController {
   postRequest(@Body() dto: LlmAnalyzeDto) {
     return this.llmIntegrationService.analyze(dto);
   }
-}
+}       

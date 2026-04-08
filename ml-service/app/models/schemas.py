@@ -31,16 +31,6 @@ def context_not_empty(value: list[str]) -> list[str]:
         raise ValueError("context must contain at least one non-empty keyword")
     return value
 
-class Label(BaseModel):
-    content: str
-    description: str
-
-    @model_validator(mode="after")
-    def label_must_not_be_blank(self):
-        if not self.content.strip():
-            raise ValueError(f"label title is empty")
-        return self
-
 class Segment(BaseModel):
     id: str
     startLine: Annotated[int, BeforeValidator(validate_start_line)]
@@ -53,19 +43,20 @@ class Segment(BaseModel):
             raise ValueError(f"segment '{self.segment_range}' is empty")
         return self
 
-class ResponseSegment(BaseModel):
+class Label(BaseModel):
     startLine: Annotated[int, BeforeValidator(validate_start_line)]
     endLine: Annotated[int, BeforeValidator(validate_end_line)]
-    label: Label
+    label: str
+    description: str
 
     @model_validator(mode="after")
     def label_must_not_be_blank(self):
-        if not self.label.content.strip():
+        if not self.label.strip():
             raise ValueError(   f"label for segment '{self.startLine}-{self.endLine}' is empty")
         return self
 
 class LabelRequest(BaseModel):
-    filename: str
+    fileId: str
     context: Annotated[list[str], BeforeValidator(context_array), AfterValidator(context_not_empty)]
     segments: list[Segment] = Field(default_factory=list)
 
@@ -76,10 +67,10 @@ class LabelRequest(BaseModel):
         return self
 
 class LabelResponse(BaseModel):
-    segments: list[ResponseSegment] = Field(default_factory=list)
+    labels: list[Label] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def segments_must_not_be_empty(self):
-        if not self.segments:
-            raise ValueError("segments list must contain at least one segment")
+    def labels_must_not_be_empty(self):
+        if not self.labels:
+            raise ValueError("labels' list must contain at least one segment")
         return self
