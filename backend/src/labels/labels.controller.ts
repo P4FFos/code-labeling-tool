@@ -7,27 +7,50 @@ import { UpdateLabelDto } from './dto/labels-update.dto';
 export class LabelsController {
   constructor(private readonly labelsService: LabelsService) {}
 
-  @Post() // Create a label
+  // POST api/labels/create endpoint to create a human label
+  @Post('create')
   create(@Body() dto: CreateLabelDto) {
     return this.labelsService.create(dto);
   }
 
-  @Get() // List all labels
+  // GET /api/labels endpoint to get all labels from the database
+  @Get()
   findAll() {
     return this.labelsService.findAll();
   }
 
-  @Get(':id') // Get one label by ID
+  // GET /api/labels/:id endpoint to get a specific label by id
+  @Get(':id')
   findOne(@Param('id') id: string) {
     return this.labelsService.findOne(id);
   }
 
-  @Patch(':id') // Update a label
+  // PATCH api/labels/:id endpoint to update a specific label
+  @Patch(':id')
   update(@Param('id') id: string, @Body() dto: UpdateLabelDto) {
     return this.labelsService.update(id, dto);
   }
 
-  @Delete(':id') // Delete a label
+  // PATCH /api/labels/suggested/:id endpoint to edit a suggested label
+  @Patch('suggested/:id')
+  updateSuggestedLabel(@Param('id') id: string, @Body() dto: UpdateLabelDto) {
+    return this.labelsService.update(id, dto);
+  }
+
+  // PATCH api/labels/suggested/:id/accept endpoint to accept a suggested by LLM label by updating 'approved' attribute
+  @Patch('suggested/:id/accept')
+  acceptSuggestedLabel(@Param('id') id: string, @Body() dto: UpdateLabelDto) {
+    return this.labelsService.update(id, { ...dto, approved: true });
+  }
+
+  // DELETE /labels/suggested/:id/reject endpoint to reject a suggested by LLM label by deleting that label
+  @Delete('suggested/:id/reject')
+  rejectSuggestedLabel(@Param('id') id: string) {
+    return this.labelsService.remove(id);
+  }
+
+  // DELETE api/labels/:id endpoint to delete a specific label
+  @Delete(':id')
   remove(@Param('id') id: string) {
     return this.labelsService.remove(id);
   }
