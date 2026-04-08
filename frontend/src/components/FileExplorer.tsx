@@ -15,11 +15,11 @@ function FileExplorer({ files, selectedFile, loadFile }: FileExplorerProps) {
             onClick={() => loadFile(file.id)}
             className={selectedFile?.id === file.id ? 'active' : ''}
           >
-            {file.path}
+            {file.filename}
           </li>
         ))}
       </ul>
     </aside>
   )
 }
-export default FileExplorer
+export default FileExplorer 

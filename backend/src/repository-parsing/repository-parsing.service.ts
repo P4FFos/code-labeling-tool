@@ -23,11 +23,11 @@ export class RepositoryParsingService {
     // URL and Name variables
     const repositoryUrl = url;
     const repositoryName = this.getRepositoryName(repositoryUrl);
-    const repositoryExists = await this.repository.findOne({ where: { userId, url: repositoryUrl } });
+    // const repositoryExists = await this.repository.findOne({ where: { userId, url: repositoryUrl } });
 
-    if (repositoryExists) {
-      throw new BadRequestException('You already parsed this repository');
-    }
+    // if (repositoryExists) {
+    //   throw new BadRequestException('You already parsed this repository');
+    // }
     // create a repo entity and save it to the DB
     let repo = this.repository.create({
       name: repositoryName,
