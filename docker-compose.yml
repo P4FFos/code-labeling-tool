@@ -24,10 +24,19 @@ services:
         - DB_SYNCHRONIZE=true
         - ML_SERVICE_URL=http://ml-service:8000
 
+  ml-model:
+    build: 
+      - dockerfile: ./ml-service/ollama.Dockerfile
+    ports:
+      - "11434:11434"
+
   ml-service:
     build: ./ml-service
-    command: tail -f /dev/null  # Keeps the container alive without any code (we haven't implemented this yet)
-
+    ports: 
+      - "8001:8001"
+    depends_on:
+      - ml-model
+    
   frontend:
     build: ./frontend
     ports:
