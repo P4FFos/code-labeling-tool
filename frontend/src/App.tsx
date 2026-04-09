@@ -56,7 +56,7 @@ function App() {
   const [reposLoading, setReposLoading] = useState(false)
   const [reposError, setReposError] = useState('')
 
-  // _ Authentication & User Management ============
+  // ----------- Authentication & User Management -----------//
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -145,7 +145,7 @@ function App() {
     setRepoName(name)
   }
 
-  // ============ Repository & File Management ============
+  // ------------ Repository & File Management ------------//
 
   // Handle form submission to parse repository
   const handleSubmit = async (e: any) => {
@@ -202,7 +202,7 @@ function App() {
       })
   }
 
-  // ============ Line Selection ============
+  // ------------ Line Selection ------------//
 
   // Handle line selection in code viewer
   const handleLineClick = (lineNumber: number, event: React.MouseEvent) => {
@@ -228,7 +228,7 @@ function App() {
     setLastClickedLine(null)
   }
 
-  // ============ Label Management ============
+  // ------------ Label Management ------------//
 
   // Load labels for the selected file
   const loadLabelsForFile = async (fileId: string) => {
@@ -254,7 +254,7 @@ function App() {
       })
   }
 
-  // ============ LLM Analysis ============
+  // ------------ LLM Analysis ------------//
 
   // LLM analysis for whole file
   const handleLabelCreation = async () => {
@@ -347,8 +347,6 @@ function App() {
     }
   }
 
-  // ============ Manual Label Creation ============
-
   // Open manual label creation modal
   const handleManualLabelClick = () => {
     //Error handling
@@ -430,7 +428,7 @@ function App() {
     }
   }
 
-  // ============ LLM Label Actions ============
+  // ------------ LLM Label Actions ------------//
 
   // Accept LLM suggested label 
   const handleLLMLabelAccept = async (index: number) => {
@@ -487,8 +485,6 @@ function App() {
       console.error(error)
     }
   }
-  // ============ Label Edit & Delete ============
-
   // Label edit logic for the detailed info panel
   const handleLabelEdit = async (index: number, updatedLabel: any) => {
     const label = labels[index]
@@ -555,8 +551,6 @@ function App() {
       if (onComplete) onComplete()
     }
   }
-
-  // ============ Render Logic ============
 
   // Show login page if user not authenticated
   if (!userId) {
