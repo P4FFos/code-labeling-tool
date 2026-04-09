@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 import { MARKERS } from './constants/markers.constants';
 import { Marker } from './interface/markers.interface';
 import { InjectRepository } from "@nestjs/typeorm";
-import { StaticAnalysis } from "../common/database/static-analysis.entity";
+import { StaticAnalysis } from "../database/static-analysis.entity";
 import { Repository } from "typeorm";
-import { RepositoryFile } from "../common/database/file.entity";
+import { RepositoryFile } from "../database/file.entity";
 
 // service for static analysis
 @Injectable()
@@ -36,13 +36,13 @@ export class StaticAnalysisService {
     let analysis = await this.staticAnalysisRepository.findOneBy({ fileId });
 
     if (!analysis) {
-      analysis = this.staticAnalysisRepository.create({ fileId: file.id, context });
+      analysis = await this.staticAnalysisRepository.create({ fileId: file.id, context });
     } else {
       analysis.context = context;
     }
 
     // save context in the DB
-    this.staticAnalysisRepository.save(analysis);
+    await this.staticAnalysisRepository.save(analysis);
 
     return context;
   }

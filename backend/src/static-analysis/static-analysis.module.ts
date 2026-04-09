@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { StaticAnalysisService } from './static-analysis.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { StaticAnalysis } from '../common/database/static-analysis.entity';
-import { RepositoryFile } from '../common/database/file.entity';
+import { StaticAnalysis } from '../database/static-analysis.entity';
+import { RepositoryFile } from '../database/file.entity';
 import { StaticAnalysisController } from './static-analysis.controller';
 
 // static analysis module

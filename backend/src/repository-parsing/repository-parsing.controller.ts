@@ -13,7 +13,7 @@ export class RepositoryParsingController {
   // POST /repository-parsing/parse endpoint to parse a repository with a URL
   @Post('parse')
   async parseRepository(@Body() body: ParseRepositoryDto) {
-    const {url, userId} = body;
+    const { url, userId } = body;
 
     if (!url) {
       throw new BadRequestException('URL is required');

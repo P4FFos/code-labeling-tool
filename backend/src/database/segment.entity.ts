@@ -2,7 +2,7 @@ import { Column, Entity, ManyToOne, PrimaryGeneratedColumn, OneToMany } from 'ty
 import { RepositoryFile } from './file.entity.js';
 import { Label } from './label.entity.js';
 
-// Labeled segment of code 
+// Segments entity
 @Entity('segments')
 export class CodeSegment {
   @PrimaryGeneratedColumn('uuid')
@@ -10,11 +10,6 @@ export class CodeSegment {
 
   @Column({ type: 'uuid' })
   fileId!: string;
-
-  @ManyToOne(() => RepositoryFile, (file) => file.segments, {
-    onDelete: 'CASCADE',
-  })
-  file!: RepositoryFile;
 
   @Column({ type: 'varchar' })
   type!: string;
@@ -31,7 +26,13 @@ export class CodeSegment {
   @Column({ type: 'bool', default: false, nullable: false })
   humanCreated!: boolean;
 
-  // An LLM generated label
+  // 1-to-M relation with label entity
   @OneToMany(() => Label, (label) => label.segment)
   labels!: Label[];
+
+  // M-to-1 relation with repository file entity
+  @ManyToOne(() => RepositoryFile, (file) => file.segments, {
+    onDelete: 'CASCADE',
+  })
+  file!: RepositoryFile;
 }

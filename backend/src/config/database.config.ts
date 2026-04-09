@@ -1,11 +1,12 @@
 import { DataSource, type DataSourceOptions } from 'typeorm';
-import { CodeSegment } from '../common/database/segment.entity.js';
-import { RepositoryFile } from '../common/database/file.entity.js';
-import { RepositoryEntity } from '../common/database/repository.entity.js';
-import { StaticAnalysis } from '../common/database/static-analysis.entity.js';
-import { User } from '../common/database/user.entity.js';
-import { Label } from '../common/database/label.entity.js';
+import { CodeSegment } from '../database/segment.entity.js';
+import { RepositoryFile } from '../database/file.entity.js';
+import { RepositoryEntity } from '../database/repository.entity.js';
+import { StaticAnalysis } from '../database/static-analysis.entity.js';
+import { User } from '../database/user.entity.js';
+import { Label } from '../database/label.entity.js';
 
+// database entities
 const entities = [
   RepositoryEntity,
   RepositoryFile,
@@ -17,6 +18,7 @@ const entities = [
 
 const env = process.env;
 
+// database config 
 const databaseConfig: DataSourceOptions = {
   type: 'postgres',
   host: env.DB_HOST || '127.0.0.1',
@@ -29,4 +31,5 @@ const databaseConfig: DataSourceOptions = {
   entities,
 };
 
+// create TypeORM instance
 export const AppDataSource = new DataSource(databaseConfig);

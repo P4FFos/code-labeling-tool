@@ -1,7 +1,7 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { RepositoryFile } from './file.entity';
 
-// Static analysis results
+// Context entity
 @Entity('static_analysis')
 export class StaticAnalysis {
   @PrimaryGeneratedColumn('uuid')
@@ -10,11 +10,12 @@ export class StaticAnalysis {
   @Column({ type: 'uuid' })
   fileId!: string;
 
+  @Column({ type: 'simple-array' })
+  context!: string[];
+
+  // M-to-1 relation with repository file entity
   @ManyToOne(() => RepositoryFile, (file) => file.staticAnalysisResults, {
     onDelete: 'CASCADE',
   })
   file!: RepositoryFile;
-
-  @Column({ type: 'simple-array' })
-  context!: string[];
 }

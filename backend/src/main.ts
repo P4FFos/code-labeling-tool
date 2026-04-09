@@ -14,8 +14,10 @@ async function bootstrap() {
     credentials: true,
   });
 
+  // set global api prefix
   app.setGlobalPrefix('api');
 
+  // configure port and listen
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
   console.log(`Backend listening on port ${port}`);

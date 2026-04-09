@@ -1,7 +1,7 @@
-import { Column, Entity, PrimaryGeneratedColumn, OneToMany} from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
 import { RepositoryEntity } from './repository.entity';
 
-// User of the app
+// User entity
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn('uuid')
@@ -13,6 +13,7 @@ export class User {
   @Column({ type: 'varchar' })
   password!: string;
 
+  // 1-to-M relation with repository entity
   @OneToMany(() => RepositoryEntity, (repo) => repo.user)
   repositories!: RepositoryEntity[];
 }

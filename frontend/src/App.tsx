@@ -44,7 +44,7 @@ function App() {
   // Loading state for manual label creation
   const [isCreatingManualLabel, setIsCreatingManualLabel] = useState(false)
   // auth states
-  const [userId, setUserId] = useState<string>(() => localStorage.getItem('userId') || '')
+  const [userId, setUserId] = useState('')
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
   const [loginLoading, setLoginLoading] = useState(false)
@@ -59,20 +59,25 @@ function App() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoginError('')
+    const trimmedUserName = userName.trim();
+    const trimmedPassword = password.trim();
+    if (!trimmedPassword || !trimmedUserName){
+      setLoginError('Username and password are required');
+      return;
+    }
     setLoginLoading(true)
 
     try {
       const response = await fetch('http://localhost:3000/api/users/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userName, password }),
+        body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
       })
 
       if (!response.ok) throw new Error ('Invalid Username/Password')
 
       const res = await response.json()
       setUserId(res.id)
-      localStorage.setItem('userId', res.id)
       setPassword('')
     } catch (error){
       setLoginError(error instanceof Error ? error.message: 'Login failed')
@@ -82,7 +87,6 @@ function App() {
   }
 
   const handleLogout = () => {
-    localStorage.removeItem('userId')
     setUserId('')
     setRepositoryId('')
     setRepoName('')
@@ -100,18 +104,23 @@ function App() {
   
   const handleCreateAccount = async () => {
     setLoginError('')
+    const trimmedUserName = userName.trim();
+    const trimmedPassword = password.trim();
+    if (!trimmedPassword || !trimmedUserName){
+      setLoginError('Username and password are required');
+      return; 
+    }
     setCreating(true)
     try {
       const response = await fetch('http://localhost:3000/api/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userName, password }),
+        body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
       })
 
       if (!response.ok) throw new Error ('Cant create account')
       const res = await response.json()
       setUserId(res.id)
-      localStorage.setItem('userId', res.id)
       setPassword('')
     } catch (error) {
       setLoginError(error instanceof Error ? error.message: 'Create account failed')

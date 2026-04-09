@@ -1,16 +1,11 @@
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
+import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { CodeSegment } from './segment.entity.js';
 
-// label for a code segment, can be human or llm created
+// Label entity
 @Entity('labels')
 export class Label {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
-
-  @ManyToOne(() => CodeSegment, (segment) => segment.labels, {
-    onDelete: 'CASCADE',
-  })
-  segment!: CodeSegment;
 
   @Column({ type: 'varchar' })
   label!: string;
@@ -21,6 +16,12 @@ export class Label {
   @Column({ type: 'varchar' })
   created!: 'llm' | 'human';
 
-  @Column({type: 'boolean', default: false})
+  @Column({ type: 'boolean', default: false })
   approved!: boolean;
+
+  // M-to-1 relation with code segment entity
+  @ManyToOne(() => CodeSegment, (segment) => segment.labels, {
+    onDelete: 'CASCADE',
+  })
+  segment!: CodeSegment;
 }

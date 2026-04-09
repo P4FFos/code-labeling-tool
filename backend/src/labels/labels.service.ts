@@ -2,12 +2,12 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateLabelDto } from './dto/labels-create.dto';
 import { UpdateLabelDto } from './dto/labels-update.dto';
+import { Repository } from 'typeorm';
+import { CodeSegment } from '../database/segment.entity';
+import { RepositoryFile } from '../database/file.entity';
+import { Label } from '../database/label.entity';
 
-import { DataSource, Repository } from 'typeorm';
-import { CodeSegment } from '../common/database/segment.entity';
-import { RepositoryFile } from '../common/database/file.entity';
-import { Label } from '../common/database/label.entity';
-
+// labels service
 @Injectable()
 export class LabelsService {
   constructor(
@@ -17,12 +17,12 @@ export class LabelsService {
     private readonly fileRepository: Repository<RepositoryFile>,
     @InjectRepository(CodeSegment)
     private readonly codeSegmentRepository: Repository<CodeSegment>,
-  ) {}
+  ) { }
 
   // Handles the creation of a human-generated label and its associated code segment
   async create(dto: CreateLabelDto): Promise<Label> {
     // Check if the target file exists in the database
-    const file = await this.fileRepository.findOne({ where: {id: dto.fileId } });
+    const file = await this.fileRepository.findOne({ where: { id: dto.fileId } });
     if (!file) { throw new NotFoundException(`File with ID ${dto.fileId} was not found.`); }
 
     const lines = file.content.split('\n');

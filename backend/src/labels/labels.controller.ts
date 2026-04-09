@@ -3,9 +3,10 @@ import { LabelsService } from './labels.service';
 import { CreateLabelDto } from './dto/labels-create.dto';
 import { UpdateLabelDto } from './dto/labels-update.dto';
 
+// labels controller /api/labels
 @Controller('labels')
 export class LabelsController {
-  constructor(private readonly labelsService: LabelsService) {}
+  constructor(private readonly labelsService: LabelsService) { }
 
   //TODO: fix human-created labels' pathes to avoid route shadowing problem
 
@@ -57,7 +58,7 @@ export class LabelsController {
     return this.labelsService.update(id, { ...dto, approved: true });
   }
 
-  // DELETE /labels/suggested/:id/reject endpoint to reject a suggested by LLM label by deleting that label
+  // DELETE api/labels/suggested/:id/reject endpoint to reject a suggested by LLM label by deleting that label
   @Delete('suggested/:id/reject')
   rejectSuggestedLabel(@Param('id') id: string) {
     return this.labelsService.remove(id);

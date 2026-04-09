@@ -2,12 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { LlmAnalyzeDto } from './dto/llm-analyze.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { RepositoryFile } from '../common/database/file.entity';
-import { LabelsService } from '../labels/labels.service';
+import { RepositoryFile } from '../database/file.entity';
 import { SegmentationService } from '../segmentation/segmentation.service';
 import { StaticAnalysisService } from '../static-analysis/static-analysis.service';
-import { CodeSegment } from '../common/database/segment.entity';
-import { Label } from '../common/database/label.entity';
+import { CodeSegment } from '../database/segment.entity';
+import { Label } from '../database/label.entity';
 
 // service for LLM integration
 @Injectable()
@@ -21,10 +20,10 @@ export class LlmIntegrationService {
     private codeSegmentRepository: Repository<CodeSegment>,
     @InjectRepository(Label)
     private labelRepository: Repository<Label>,
-  ) {}
+  ) { }
 
   // main function which we use to analyze the whole file/segment with LLM
-async analyze(dto: LlmAnalyzeDto) {
+  async analyze(dto: LlmAnalyzeDto) {
     // find file by id and run static analysis for llm context
     const file = await this.fileRepository.findOne({ where: { id: dto.fileId } });
     if (!file) { throw new Error('File not found'); }
@@ -38,17 +37,17 @@ async analyze(dto: LlmAnalyzeDto) {
 
       let segments: CodeSegment[] = [];
 
-    // check if user want to analyze the whole file
+      // check if user want to analyze the whole file
       if (dto.analyzeWholeFile) {
-      // call segmentatoin
+        // call segmentatoin
         segments = await this.segmentationService.segmentFile(dto.fileId);
       } else {
-      // create a segment based on which lines user selected
+        // create a segment based on which lines user selected
         segments = await this.userSelectedSegment(file, dto);
       }
 
-    // send everthing to the llm and get the async/await response
-    const llmResponse = await this.send({ fileId: dto.fileId, context, segments: segments, });
+      // send everthing to the llm and get the async/await response
+      const llmResponse = await this.send({ fileId: dto.fileId, context, segments: segments, });
 
       // save the labels into the DB
       const labels = await this.saveLabels(llmResponse, segments);
@@ -56,9 +55,9 @@ async analyze(dto: LlmAnalyzeDto) {
       // Set status: Processed
       file.status = 'processed';
       await this.fileRepository.save(file);
-      
+
       // return the response
-          return { fileId: file.id, analyzeWholeFile: dto.analyzeWholeFile, context, labels: labels };
+      return { fileId: file.id, analyzeWholeFile: dto.analyzeWholeFile, context, labels: labels };
 
     } catch (error) {
       // Set status: Failed

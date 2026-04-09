@@ -11,6 +11,7 @@ interface LoginPageProps {
 }
 
 function LoginPage({ onSubmit, loading, userName, setPassword, setUserName, password, error, onCreateAccount, creating }: LoginPageProps) {
+  const hasInput = userName.trim().length > 0 && password.trim().length > 0;
   return (
     <div className="repo-input-container" >
       <h1>Login Page</h1>
@@ -31,15 +32,15 @@ function LoginPage({ onSubmit, loading, userName, setPassword, setUserName, pass
           placeholder="Password"
           required
         />
-        <button type="submit" disabled={loading}>
+        <button type="submit" disabled={loading || !hasInput}>
           {loading ? 'Logging in' : 'Login'}
         </button>
-        <button type="button" onClick={onCreateAccount} disabled={loading || creating}>
+        <button type="button" onClick={onCreateAccount} disabled={loading || creating || !hasInput}>
           {creating ? 'Creating' : 'Create Account'}
         </button>
       </form>
       {error ? <p className="error">{error}</p> : null}
     </div >
   )
-} 
+}
 export default LoginPage

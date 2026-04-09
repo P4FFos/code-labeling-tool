@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { CodeSegment } from '../common/database/segment.entity';
-import { RepositoryFile } from '../common/database/file.entity';
+import { CodeSegment } from '../database/segment.entity';
+import { RepositoryFile } from '../database/file.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Segment } from './Interface/segment.interface.js';
 
@@ -19,7 +19,7 @@ export class SegmentationService {
   async segmentFile(fileId: string): Promise<CodeSegment[]> {
     // find the file in the DB
     const file = await this.repositoryFile.findOne({ where: { id: fileId } });
-    if (!file) {throw new NotFoundException(`File with ID ${fileId} was not found.`); }
+    if (!file) { throw new NotFoundException(`File with ID ${fileId} was not found.`); }
     const segments = this.segmentize(file.content);
 
     // create code segments

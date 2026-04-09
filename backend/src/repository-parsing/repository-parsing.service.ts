@@ -6,8 +6,8 @@ import * as os from 'os';
 import * as path from 'path';
 import { Repository } from 'typeorm';
 
-import { RepositoryFile } from '../common/database/file.entity';
-import { RepositoryEntity } from '../common/database/repository.entity';
+import { RepositoryFile } from '../database/file.entity';
+import { RepositoryEntity } from '../database/repository.entity';
 
 // service for repository parsing
 @Injectable()

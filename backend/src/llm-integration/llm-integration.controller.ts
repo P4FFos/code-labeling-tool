@@ -2,7 +2,7 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { LlmIntegrationService } from './llm-integration.service';
 import { LlmAnalyzeDto } from './dto/llm-analyze.dto';
 
-// controller api/llm/
+// llm-integration controller /api/llm/
 @Controller('llm')
 export class LllmIntegrationController {
   constructor(private readonly llmIntegrationService: LlmIntegrationService) { }
