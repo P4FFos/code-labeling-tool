@@ -24,11 +24,11 @@ export class LabelsService {
     // Check if the target file exists in the database
     const file = await this.fileRepository.findOne({ where: {id: dto.fileId } });
     if (!file) { throw new NotFoundException(`File with ID ${dto.fileId} was not found.`); }
-    
+
     const lines = file.content.split('\n');
     const { startLine, endLine, label: labelText, description } = dto;
     const content = lines.slice(startLine - 1, endLine).join('\n');
-    
+
     // Create a new manual code segment for the selected lines
     const segment = await this.codeSegmentRepository.create({
       fileId: file.id,
@@ -67,7 +67,7 @@ export class LabelsService {
     return label;
   }
 
-  // Update an existing label's data
+  // Update label
   async update(id: string, dto: UpdateLabelDto): Promise<Label> {
     await this.labelRepository.update(id, dto);
     return this.findOne(id);
