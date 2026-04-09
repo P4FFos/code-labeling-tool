@@ -36,7 +36,7 @@ export class RepositoryParsingService {
       status: 'parsing', // starting status while parsing
     });
 
-    // save the repo 
+    // save the repo
     repo = await this.repository.save(repo);
 
     // create temp folder for cloning
@@ -178,5 +178,35 @@ export class RepositoryParsingService {
     }
 
     return file;
+  }
+
+  // delete a specific file by ID
+  async deleteFile(fileId: string) {
+    const file = await this.repositoryFile.findOne({
+      where: { id: fileId },
+    });
+
+    if (!file) {
+      throw new NotFoundException('File not found');
+    }
+
+    await this.repositoryFile.remove(file);
+
+    return { message: 'File deleted successfully', fileId };
+  }
+
+  // delete a repository and all its associated files by repository ID
+  async deleteRepository(repositoryId: string) {
+    const repo = await this.repository.findOne({
+      where: { id: repositoryId },
+    });
+
+    if (!repo) {
+      throw new NotFoundException('Repository not found');
+    }
+
+    await this.repository.remove(repo);
+
+    return { message: 'Repository deleted successfully', repositoryId };
   }
 }
