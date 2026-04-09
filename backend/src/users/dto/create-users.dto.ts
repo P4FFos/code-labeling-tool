@@ -1,5 +1,4 @@
 export class CreateUsersDto {
-  name!: string;
-  email!: string;
+  userName!: string;
   password!: string;
 }

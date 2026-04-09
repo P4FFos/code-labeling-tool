@@ -6,6 +6,14 @@ import CodeViewer from './components/CodeViewer'
 import LabelInfo from './components/DetailedLabelInfo'
 import Header from './components/Header'
 import ManualLabelModal from './components/ManualLabelCreation'
+import LoginPage from './components/LoginPage'
+
+type UserRepository = {
+  id: string
+  name: string
+  url: string
+  createdAt: string
+}
 
 // Main application component for the code labeling tool
 function App() {
@@ -33,6 +41,105 @@ function App() {
   const [showManualModal, setShowManualModal] = useState(false)
   // Loading state for manual label creation
   const [isCreatingManualLabel, setIsCreatingManualLabel] = useState(false)
+  // auth states
+  const [userId, setUserId] = useState<string>(() => localStorage.getItem('userId') || '')
+  const [userName, setUserName] = useState('')
+  const [password, setPassword] = useState('')
+  const [loginLoading, setLoginLoading] = useState(false)
+  const [loginError, setLoginError] = useState('')
+  // create account state 
+  const [creating, setCreating] = useState(false)
+  // see parsed repos history
+  const [userRepositories, setUserRepositories] = useState<UserRepository[]>([])
+  const [reposLoading, setReposLoading] = useState(false)
+  const [reposError, setReposError] = useState('')
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoginError('')
+    setLoginLoading(true)
+
+    try {
+      const response = await fetch('http://localhost:3000/api/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userName, password }),
+      })
+
+      if (!response.ok) throw new Error ('Invalid Username/Password')
+
+      const res = await response.json()
+      setUserId(res.id)
+      localStorage.setItem('userId', res.id)
+      setPassword('')
+    } catch (error){
+      setLoginError(error instanceof Error ? error.message: 'Login failed')
+    } finally {
+      setLoginLoading(false)
+    }
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('userId')
+    setUserId('')
+    setRepositoryId('')
+    setRepoName('')
+    setFiles([])
+    setSelectedFile(null)
+    setUserRepositories([])
+    setReposError('')
+  }
+
+  useEffect(() =>{
+    if (userId){
+      handleUserRepositories(userId)
+    }
+  }, [userId])
+  
+  const handleCreateAccount = async () => {
+    setLoginError('')
+    setCreating(true)
+    try {
+      const response = await fetch('http://localhost:3000/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userName, password }),
+      })
+
+      if (!response.ok) throw new Error ('Cant create account')
+      const res = await response.json()
+      setUserId(res.id)
+      localStorage.setItem('userId', res.id)
+      setPassword('')
+    } catch (error) {
+      setLoginError(error instanceof Error ? error.message: 'Create account failed')
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  const handleUserRepositories = async (currentUserId: string) => {
+    if (!currentUserId) return 
+    setReposLoading(true)
+    setReposError('')
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/users/${currentUserId}`)
+      if (!response.ok) throw new Error ('Failed to load repositories')
+
+      const res = await response.json()
+      setUserRepositories(res.repositories || [])
+    } catch (error) {
+      setReposError(error instanceof Error ? error.message: 'Failed to load repositories')
+    } finally {
+      setReposLoading(false)
+    }
+  }
+
+  const handleOpenRepository = (id: string, name: string) => {
+    setRepositoryId(id)
+    setRepoName(name)
+  }
 
   const handleLineClick = (lineNumber: number, event: React.MouseEvent) => {
     if (event.shiftKey && lastClickedLine !== null) {
@@ -60,12 +167,13 @@ function App() {
       const res = await fetch('http://localhost:3000/api/repository-parsing/parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: repoUrl, userId: 'c15c13cf-78e4-40e8-bc8a-7da051180b87' }),
+        body: JSON.stringify({ url: repoUrl, userId }),
       })
       if (!res.ok) throw new Error('Failed to parse repository')
       const data = await res.json()
       setRepoName(data.name)
       setRepositoryId(data.repositoryId)
+      await handleUserRepositories(userId)
     } catch (err) {
       alert('Failed to load repository')
       console.error(err)
@@ -198,7 +306,7 @@ function App() {
 
     setIsCreatingManualLabel(true)
     try {
-      const response = await fetch('http://localhost:3000/api/labels', {
+      const response = await fetch('http://localhost:3000/api/labels/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -293,15 +401,20 @@ function App() {
       if (onComplete) onComplete()
     }
   }
+
+  if (!userId){
+    return <LoginPage onSubmit={handleLogin} onCreateAccount={handleCreateAccount} loading={loginLoading} creating={creating} userName={userName} setUserName={setUserName} password={password} setPassword={setPassword} error={loginError}/>
+  }
+
   // Render repository input form if no repository is loaded
   if (!repositoryId) {
-    return <RepositoryInput onSubmit={handleSubmit} loading={loading} repoUrl={repoUrl} setRepoUrl={setRepoUrl} />
+    return <RepositoryInput onSubmit={handleSubmit} loading={loading} repoUrl={repoUrl} setRepoUrl={setRepoUrl} repositories={userRepositories} reposLoading={reposLoading} reposError={reposError} onOpenRepository={handleOpenRepository}/>
   }
 
   // Render main workspace with file explorer, code viewer, and label panel
   return (
     <div className="app-container">
-      <Header repoName={repoName} setRepositoryId={setRepositoryId} />
+      <Header repoName={repoName} setRepositoryId={setRepositoryId} onLogout={handleLogout}/>
       <div className={`workspace ${showLabelPanel ? '' : 'workspace-no-panel'}`}>
         <FileExplorer files={files} selectedFile={selectedFile} loadFile={loadFile} />
         <CodeViewer 
