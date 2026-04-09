@@ -12,6 +12,12 @@ interface CodeViewerProps {
 }
 
 function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelCreation, handleSegmentLabelCreation, handleDeselectAll, handleManualLabelClick, labels, setShowLabelPanel, showLabelPanel }: CodeViewerProps) {
+  // Get all labels for a line (to support overlapping)
+  const getLabelsForLine = (lineNumber: number) => {
+    return labels.filter(label => lineNumber >= label.startLine && lineNumber <= label.endLine)
+  }
+
+  // Get the primary label to display (first one)
   const getLabelForLine = (lineNumber: number) => {
     return labels.find(label => lineNumber >= label.startLine && lineNumber <= label.endLine)
   }
@@ -40,8 +46,35 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
           <div className="code-lines">
             {selectedFile.content.split('\n').map((line: string, index: number) => {
               const lineNumber = index + 1
+              const lineLabels = getLabelsForLine(lineNumber)
               const label = getLabelForLine(lineNumber)
               const prevLabel = getLabelForLine(lineNumber - 1)
+
+              // Determine label type for styling
+              const hasManual = lineLabels.some(labelItem => labelItem.created === 'manual' || labelItem.created === 'human')
+              const hasLLM = lineLabels.some(labelItem => labelItem.created === 'llm')
+              const isOverlapping = lineLabels.length > 1
+
+              // Get labels that start at this line
+              const labelsStartingHere = lineLabels.filter(labelItem => labelItem.startLine === lineNumber)
+
+              // Remove duplicate label names (keep only one if same name)
+              const uniqueLabels: any[] = []
+              const seenLabelNames = new Set<string>()
+
+              for (const labelItem of labelsStartingHere) {
+                if (!seenLabelNames.has(labelItem.label)) {
+                  uniqueLabels.push(labelItem)
+                  seenLabelNames.add(labelItem.label)
+                }
+              }
+
+              // Show labels: when overlapping, prefer manual; if no manual, show unique LLM
+              const labelsToShow = isOverlapping
+                ? (uniqueLabels.filter(labelItem => labelItem.created === 'manual' || labelItem.created === 'human').length > 0
+                  ? uniqueLabels.filter(labelItem => labelItem.created === 'manual' || labelItem.created === 'human')
+                  : uniqueLabels)
+                : uniqueLabels
 
               return (
                 <div
@@ -49,14 +82,22 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
                   className={`code-line 
                     ${selectedLines.includes(lineNumber) ? 'selected' : ''} 
                     ${label ? 'labeled' : ''} 
-                    ${label?.isSegment ? 'segment-labeled' : ''}
+                    ${hasManual && !hasLLM ? 'manual-label' : ''}
+                    ${hasLLM && !hasManual ? 'llm-label' : ''}
+                    ${isOverlapping ? 'overlapping-label' : ''}
                     ${label && prevLabel && label !== prevLabel ? 'label-boundary' : ''}`}
                   onClick={(e) => handleLineClick(lineNumber, e)}
                 >
                   <span className="line-number">{lineNumber}</span>
                   <span className="line-content">{line}</span>
-                  {label && lineNumber === label.startLine && (
-                    <span className="label">{label.label}</span>
+                  {labelsToShow.length > 0 && (
+                    <div className="labels-container">
+                      {labelsToShow.map((labelItem, labelIndex) => (
+                        <span key={labelIndex} className={`label ${labelItem.created === 'manual' || labelItem.created === 'human' ? 'manual-label-tag' : 'llm-label-tag'}`}>
+                          {labelItem.label}
+                        </span>
+                      ))}
+                    </div>
                   )}
                 </div>
               )

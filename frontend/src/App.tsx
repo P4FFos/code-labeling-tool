@@ -43,10 +43,10 @@ function App() {
       setSelectedLines(range)
     } else {
       // Single line toggle
-      setSelectedLines(prev =>
-        prev.includes(lineNumber)
-          ? prev.filter(num => num !== lineNumber)
-          : [...prev, lineNumber]
+      setSelectedLines(previousLines =>
+        previousLines.includes(lineNumber)
+          ? previousLines.filter(lineNum => lineNum !== lineNumber)
+          : [...previousLines, lineNumber]
       )
     }
     setLastClickedLine(lineNumber)
@@ -55,20 +55,19 @@ function App() {
   const handleSubmit = async (e: any) => {
     e.preventDefault()
     setLoading(true)
-
     try {
-      const res = await fetch('http://localhost:3000/api/repository-parsing/parse', {
+      const response = await fetch('http://localhost:3000/api/repository-parsing/parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: repoUrl, userId: 'c15c13cf-78e4-40e8-bc8a-7da051180b87' }),
       })
-      if (!res.ok) throw new Error('Failed to parse repository')
-      const data = await res.json()
+      if (!response.ok) throw new Error('Failed to parse repository')
+      const data = await response.json()
       setRepoName(data.name)
       setRepositoryId(data.repositoryId)
-    } catch (err) {
+    } catch (error) {
       alert('Failed to load repository')
-      console.error(err)
+      console.error(error)
     } finally {
       setLoading(false)
     }
@@ -83,8 +82,8 @@ function App() {
           return response.json()
         })
         .then(data => setFiles(data))
-        .catch(err => {
-          console.error(err)
+        .catch(error => {
+          console.error(error)
           alert('Failed to load files')
         })
     }
@@ -101,8 +100,8 @@ function App() {
         setSelectedFile(data)
         loadLabelsForFile(data.id)
       })
-      .catch(err => {
-        console.error(err)
+      .catch(error => {
+        console.error(error)
         alert('Failed to load file')
       })
   }
@@ -126,25 +125,54 @@ function App() {
           }))
         setLabels(fileLabels)
       })
-      .catch(err => {
-        console.error(err)
+      .catch(error => {
+        console.error(error)
         alert('Failed to load labels')
       })
   }
 
-  // Placeholder for LLM analysis (not implemented)
+  // LLM analysis for whole file
   const handleLabelCreation = async () => {
-    //Error handling
-     if (!selectedFile) {
+    // Error handling
+    if (!selectedFile) {
       alert('No file selected')
       return
+    }
+    setLoading(true)
+    try {
+      const response = await fetch('http://localhost:3000/api/llm/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileId: selectedFile.id, analyzeWholeFile: true }),
+      })
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Unknown error' }))
+        throw new Error(errorData.message || 'Failed to analyze file')
+      }
+      const data = await response.json()
+
+      // Flatten labels (backend returns nested segment object)
+      const flattenedLabels = data.labels.map((label: any) => ({
+        ...label,
+        startLine: label.segment.startLine,
+        endLine: label.segment.endLine,
+      }))
+
+      // Add new labels to existing labels
+      setLabels(previousLabels => [...previousLabels, ...flattenedLabels])
+      alert('File analyzed successfully!')
+    } catch (error: any) {
+      alert('Failed to analyze file: ' + (error.message || 'Unknown error'))
+      console.error('LLM Analysis Error:', error)
+    } finally {
+      setLoading(false)
     }
   }
 
   // Placeholder for LLM segment analysis (not implemented)
   const handleSegmentLabelCreation = async () => {
     //Error handling
-     if (!selectedFile) {
+    if (!selectedFile) {
       alert('No file selected')
       return
     }
@@ -153,8 +181,40 @@ function App() {
       alert('Please select lines first')
       return
     }
+    const startLine = Math.min(...selectedLines)
+    const endLine = Math.max(...selectedLines)
+
+    setLoading(true)
+    try {
+      const response = await fetch('http://localhost:3000/api/llm/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileId: selectedFile.id, analyzeWholeFile: false, startLine: startLine, endLine: endLine }),
+      })
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Unknown error' }))
+        throw new Error(errorData.message || 'Failed to analyze segment')
+      }
+      const data = await response.json()
+
+      // Flatten labels (backend returns nested segment object)
+      const flattenedLabels = data.labels.map((label: any) => ({
+        ...label,
+        startLine: label.segment.startLine,
+        endLine: label.segment.endLine,
+      }))
+
+      // Add new labels to existing labels
+      setLabels(previousLabels => [...previousLabels, ...flattenedLabels])
+      handleDeselectAll()  // Clear selection after successful analysis
+      alert('Segment analyzed successfully!')
+    } catch (error: any) {
+      alert('Failed to analyze segment: ' + (error.message || 'Unknown error'))
+      console.error('LLM Segment Analysis Error:', error)
+    } finally {
+      setLoading(false)
+    }
   }
-  
 
   // Open manual label creation modal
   const handleManualLabelClick = () => {
@@ -178,13 +238,13 @@ function App() {
       return
     }
 
-    // Check for overlapping labels
-    const hasOverlap = labels.some(label =>
-      !(endLine < label.startLine || startLine > label.endLine)
-    )
+    // Check for overlapping with other MANUAL labels only
+    const hasManualOverlap = labels
+      .filter(label => label.created === 'manual' || label.created === 'human')
+      .some(label => !(endLine < label.startLine || startLine > label.endLine))
 
-    if (hasOverlap) {
-      alert('The selected segment overlaps with an existing label')
+    if (hasManualOverlap) {
+      alert('The selected segment overlaps with an existing manual label. Manual labels cannot overlap with each other.')
       return
     }
 
@@ -193,12 +253,17 @@ function App() {
 
   // Handle manual label submission from modal
   const handleManualLabelSubmit = async (name: string, description: string) => {
+    if (!name || name.trim() === '') {
+      alert('Label name cannot be empty')
+      return
+    }
+
     const startLine = Math.min(...selectedLines)
     const endLine = Math.max(...selectedLines)
 
     setIsCreatingManualLabel(true)
     try {
-      const response = await fetch('http://localhost:3000/api/labels', {
+      const response = await fetch('http://localhost:3000/api/labels/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -206,7 +271,7 @@ function App() {
           startLine: startLine,
           endLine: endLine,
           label: name,
-          description: description || null  // Will be used when backend is updated
+          description: description || null
         }),
       })
 
@@ -218,14 +283,15 @@ function App() {
         ...newLabel,
         startLine: newLabel.segment.startLine,
         endLine: newLabel.segment.endLine,
-        description: description
+        description: description,
+        created: newLabel.created || 'manual'  // Ensure created field is set
       }
-      setLabels(prev => [...prev, flattenedLabel])
+      setLabels(previousLabels => [...previousLabels, flattenedLabel])
       setShowManualModal(false)
       handleDeselectAll()
-    } catch (err) {
+    } catch (error) {
       alert('Failed to create manual label')
-      console.error(err)
+      console.error(error)
     } finally {
       setIsCreatingManualLabel(false)
     }
@@ -238,8 +304,13 @@ function App() {
   //Label edit logic for the detailed info panel
   const handleLabelEdit = async (index: number, updatedLabel: any) => {
     const label = labels[index]
-    if (!label.id) {
+    if (!label || !label.id) {
       alert('Cannot update label without ID')
+      return
+    }
+
+    if (!updatedLabel.label || updatedLabel.label.trim() === '') {
+      alert('Label name cannot be empty')
       return
     }
 
@@ -249,6 +320,7 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           label: updatedLabel.label,
+          description: updatedLabel.description
         })
       })
 
@@ -258,16 +330,16 @@ function App() {
       const newLabels = [...labels]
       newLabels[index] = { ...newLabels[index], ...updatedLabel }
       setLabels(newLabels)
-    } catch (err) {
+    } catch (error) {
       alert('Failed to update label')
-      console.error(err)
+      console.error(error)
     }
   }
 
   //Label delete logic for the detailed info panel
   const handleLabelDelete = async (index: number, onComplete?: () => void) => {
     const label = labels[index]
-    if (!label.id) {
+    if (!label || !label.id) {
       alert('Cannot delete label without ID')
       if (onComplete) onComplete()
       return
@@ -286,9 +358,9 @@ function App() {
       const newLabels = [...labels]
       newLabels.splice(index, 1)
       setLabels(newLabels)
-    } catch (err) {
+    } catch (error) {
       alert('Failed to delete label')
-      console.error(err)
+      console.error(error)
     } finally {
       if (onComplete) onComplete()
     }
@@ -304,13 +376,13 @@ function App() {
       <Header repoName={repoName} setRepositoryId={setRepositoryId} />
       <div className={`workspace ${showLabelPanel ? '' : 'workspace-no-panel'}`}>
         <FileExplorer files={files} selectedFile={selectedFile} loadFile={loadFile} />
-        <CodeViewer 
-          selectedFile={selectedFile} 
-          selectedLines={selectedLines} 
-          handleLineClick={handleLineClick} 
-          handleLabelCreation={handleLabelCreation} 
-          handleSegmentLabelCreation={handleSegmentLabelCreation} 
-          handleDeselectAll={handleDeselectAll} 
+        <CodeViewer
+          selectedFile={selectedFile}
+          selectedLines={selectedLines}
+          handleLineClick={handleLineClick}
+          handleLabelCreation={handleLabelCreation}
+          handleSegmentLabelCreation={handleSegmentLabelCreation}
+          handleDeselectAll={handleDeselectAll}
           handleManualLabelClick={handleManualLabelClick}
           labels={labels}
           setShowLabelPanel={setShowLabelPanel}

@@ -72,10 +72,10 @@ function ManualLabelModal({ isOpen, onClose, onSubmit, startLine, endLine, isLoa
           </div>
 
           <div className="modal-actions">
-            <button type="button" onClick={handleCancel} className="btn-cancel" disabled={isLoading}>
+            <button type="button" onClick={handleCancel} className="button-cancel" disabled={isLoading}>
               Cancel
             </button>
-            <button type="submit" className="btn-submit" disabled={isLoading}>
+            <button type="submit" className="button-submit" disabled={isLoading}>
               {isLoading ? 'Creating...' : 'Create Label'}
             </button>
           </div>

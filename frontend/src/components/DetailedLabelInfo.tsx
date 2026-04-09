@@ -67,8 +67,8 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel }: LabelInfoProps) 
                                         </p>
                                     </div>
                                     <div className="label-actions">
-                                        <button className="btn-edit" onClick={(e) => { e.stopPropagation(); handleEditClick(index, label); }} disabled={deletingIndex === index}>Edit</button>
-                                        <button className="btn-reject" onClick={(e) => {
+                                        <button className="button-edit" onClick={(e) => { e.stopPropagation(); handleEditClick(index, label); }} disabled={deletingIndex === index}>Edit</button>
+                                        <button className="button-reject" onClick={(e) => {
                                             e.stopPropagation();
                                             setDeletingIndex(index);
                                             onDeleteLabel(index, () => setDeletingIndex(null));
