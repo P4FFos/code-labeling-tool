@@ -9,9 +9,11 @@ interface CodeViewerProps {
   labels: any[]
   setShowLabelPanel: (show: boolean) => void
   showLabelPanel: boolean
+  loadingWholeFile: boolean
+  loadingSegmentFile: boolean
 }
 
-function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelCreation, handleSegmentLabelCreation, handleDeselectAll, handleManualLabelClick, labels, setShowLabelPanel, showLabelPanel }: CodeViewerProps) {
+function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelCreation, handleSegmentLabelCreation, handleDeselectAll, handleManualLabelClick, labels, setShowLabelPanel, showLabelPanel, loadingWholeFile, loadingSegmentFile }: CodeViewerProps) {
   // Get all labels for a line (to support overlapping)
   const getLabelsForLine = (lineNumber: number) => {
     return labels.filter(label => lineNumber >= label.startLine && lineNumber <= label.endLine)
@@ -28,12 +30,12 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
         <span>{selectedFile?.filename || 'Select a file'}</span>
         {selectedFile && (
           <button onClick={handleLabelCreation}>
-            Analyze Whole File (LLM)
+            {loadingWholeFile ? 'Loading...' : 'Analyze Whole File (LLM)'}
           </button>
         )}
 
         <button onClick={handleSegmentLabelCreation}>
-          Analyze Segment (LLM)
+          {loadingSegmentFile ? 'Loading...' : 'Analyze Segment (LLM)'}
         </button>
 
         <button onClick={handleManualLabelClick}>Create Manual Label</button>
