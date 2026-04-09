@@ -24,31 +24,48 @@ export class LlmIntegrationService {
   ) {}
 
   // main function which we use to analyze the whole file/segment with LLM
-  async analyze(dto: LlmAnalyzeDto) {
+async analyze(dto: LlmAnalyzeDto) {
     // find file by id and run static analysis for llm context
     const file = await this.fileRepository.findOne({ where: { id: dto.fileId } });
     if (!file) { throw new Error('File not found'); }
-    const context = await this.staticAnalysisService.analyzeFile(dto.fileId);
 
-    let segments: CodeSegment[] = [];
+    // Set status: Processing
+    file.status = 'processing';
+    await this.fileRepository.save(file);
+
+    try {
+      const context = await this.staticAnalysisService.analyzeFile(dto.fileId);
+
+      let segments: CodeSegment[] = [];
 
     // check if user want to analyze the whole file
-    if (dto.analyzeWholeFile) {
+      if (dto.analyzeWholeFile) {
       // call segmentatoin
-      segments = await this.segmentationService.segmentFile(dto.fileId);
-    } else {
+        segments = await this.segmentationService.segmentFile(dto.fileId);
+      } else {
       // create a segment based on which lines user selected
-      segments = await this.userSelectedSegment(file, dto);
-    }
+        segments = await this.userSelectedSegment(file, dto);
+      }
 
     // send everthing to the llm and get the async/await response
     const llmResponse = await this.send({ fileId: dto.fileId, context, segments: segments, });
 
-    // save the labels into the DB
-    const labels = await this.saveLabels(llmResponse, segments);
+      // save the labels into the DB
+      const labels = await this.saveLabels(llmResponse, segments);
 
-    // return the response
-    return { fileId: file.id, analyzeWholeFile: dto.analyzeWholeFile, context, labels: labels };
+      // Set status: Processed
+      file.status = 'processed';
+      await this.fileRepository.save(file);
+      
+      // return the response
+          return { fileId: file.id, analyzeWholeFile: dto.analyzeWholeFile, context, labels: labels };
+
+    } catch (error) {
+      // Set status: Failed
+      file.status = 'failed';
+      await this.fileRepository.save(file);
+      throw new Error(`LLM Analysis failed: ${(error as Error).message}`);
+    }
   }
 
   // fucntion to create segment for user selected lines

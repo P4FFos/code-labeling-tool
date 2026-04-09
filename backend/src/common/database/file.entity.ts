@@ -26,6 +26,9 @@ export class RepositoryFile {
   @Column({ type: 'text' })
   content!: string;
 
+  @Column({ type: 'varchar', default: 'idle' })
+  status!: string;
+
   @OneToMany(() => StaticAnalysis, (analysis) => analysis.file)
   staticAnalysisResults!: StaticAnalysis[];
 
