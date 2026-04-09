@@ -1,7 +1,7 @@
-import shutil #file operations
-import subprocess # run bash operations
+import shutil  #file operations
+import subprocess  # run bash operations
 import sys
-import urllib.request # python pre-installed URL handling
+import urllib.request  # python pre-installed URL handling
 
 #MODEL = "codellama:7b-python"
 MODEL = "codellama:7b-instruct"

@@ -1,5 +1,7 @@
-from pydantic import BaseModel, BeforeValidator, AfterValidator, Field, model_validator
 from typing import Annotated
+
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, model_validator
+
 
 def validate_start_line(value: int) -> int:
     if not isinstance(value, int):
@@ -8,6 +10,7 @@ def validate_start_line(value: int) -> int:
         raise ValueError("startLine must be >= 1")
     return value
 
+
 def validate_end_line(value: int) -> int:
     if not isinstance(value, int):
         raise ValueError("endLine must be an integer")
@@ -15,9 +18,11 @@ def validate_end_line(value: int) -> int:
         raise ValueError("endLine must be >= 1")
     return value
 
+
 def range_order(start: int, end: int):
     if start > end:
         raise ValueError("startLine must be less than or equal to endLine")
+
 
 def context_array(value: list[str]) -> list[str]:
     if not isinstance(value, list):
@@ -25,6 +30,7 @@ def context_array(value: list[str]) -> list[str]:
     if not all(isinstance(item, str) for item in value):
         raise ValueError("all context items must be strings")
     return value
+
 
 class Segment(BaseModel):
     id: str
@@ -38,6 +44,7 @@ class Segment(BaseModel):
             raise ValueError(f"segment '{self.segment_range}' is empty")
         return self
 
+
 class Label(BaseModel):
     startLine: Annotated[int, BeforeValidator(validate_start_line)]
     endLine: Annotated[int, BeforeValidator(validate_end_line)]
@@ -47,8 +54,11 @@ class Label(BaseModel):
     @model_validator(mode="after")
     def label_must_not_be_blank(self):
         if not self.label.strip():
-            raise ValueError(   f"label for segment '{self.startLine}-{self.endLine}' is empty")
+            raise ValueError(
+                f"label for segment '{self.startLine}-{self.endLine}' is empty"
+            )
         return self
+
 
 class LabelRequest(BaseModel):
     fileId: str
@@ -60,6 +70,7 @@ class LabelRequest(BaseModel):
         if not self.segments:
             raise ValueError("segments list must contain at least one segment")
         return self
+
 
 class LabelResponse(BaseModel):
     labels: list[Label] = Field(default_factory=list)

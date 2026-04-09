@@ -1,5 +1,6 @@
 from app.models.schemas import Segment
 
+
 def build_prompt(segment: Segment, context: list[str]) -> str:
     role = (
         "You are a code labeling assistant. "

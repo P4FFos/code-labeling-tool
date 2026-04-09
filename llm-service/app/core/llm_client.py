@@ -1,5 +1,6 @@
 import httpx
 
+
 async def prompt_model(prompt: str) -> str:
     payload = {
         "model": "codellama:7b-instruct",
@@ -11,7 +12,7 @@ async def prompt_model(prompt: str) -> str:
         },
     }
 
-    async with httpx.AsyncClient(timeout = 1000) as client:
+    async with httpx.AsyncClient(timeout=1000) as client:
         response = await client.post(
             f"http://localhost:11434/api/generate",
             json=payload,
