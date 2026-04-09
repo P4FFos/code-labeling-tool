@@ -2,14 +2,14 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LabelsService } from './labels.service';
 import { LabelsController } from './labels.controller';
-import { RepositoryFile } from '../database/file.entity';
-import { CodeSegment } from '../database/segment.entity';
-import { Label } from '../database/label.entity';
+import { FileEntity } from '../database/file.entity';
+import { SegmentEntity } from '../database/segment.entity';
+import { LabelEntity } from '../database/label.entity';
 
 // labels module
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Label, CodeSegment, RepositoryFile])
+    TypeOrmModule.forFeature([LabelEntity, SegmentEntity, FileEntity])
   ],
   providers: [LabelsService],
   controllers: [LabelsController],

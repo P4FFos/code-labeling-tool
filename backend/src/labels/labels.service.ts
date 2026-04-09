@@ -3,24 +3,24 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { CreateLabelDto } from './dto/labels-create.dto';
 import { UpdateLabelDto } from './dto/labels-update.dto';
 import { Repository } from 'typeorm';
-import { CodeSegment } from '../database/segment.entity';
-import { RepositoryFile } from '../database/file.entity';
-import { Label } from '../database/label.entity';
+import { SegmentEntity } from '../database/segment.entity';
+import { FileEntity } from '../database/file.entity';
+import { LabelEntity } from '../database/label.entity';
 
 // labels service
 @Injectable()
 export class LabelsService {
   constructor(
-    @InjectRepository(Label)
-    private readonly labelRepository: Repository<Label>,
-    @InjectRepository(RepositoryFile)
-    private readonly fileRepository: Repository<RepositoryFile>,
-    @InjectRepository(CodeSegment)
-    private readonly codeSegmentRepository: Repository<CodeSegment>,
+    @InjectRepository(LabelEntity)
+    private readonly labelRepository: Repository<LabelEntity>,
+    @InjectRepository(FileEntity)
+    private readonly fileRepository: Repository<FileEntity>,
+    @InjectRepository(SegmentEntity)
+    private readonly segmentRepository: Repository<SegmentEntity>,
   ) { }
 
   // Handles the creation of a human-generated label and its associated code segment
-  async create(dto: CreateLabelDto): Promise<Label> {
+  async create(dto: CreateLabelDto): Promise<LabelEntity> {
     // Check if the target file exists in the database
     const file = await this.fileRepository.findOne({ where: { id: dto.fileId } });
     if (!file) { throw new NotFoundException(`File with ID ${dto.fileId} was not found.`); }
@@ -30,7 +30,7 @@ export class LabelsService {
     const content = lines.slice(startLine - 1, endLine).join('\n');
 
     // Create a new manual code segment for the selected lines
-    const segment = await this.codeSegmentRepository.create({
+    const segment = await this.segmentRepository.create({
       fileId: file.id,
       type: 'manual',
       startLine,
@@ -40,7 +40,7 @@ export class LabelsService {
     });
 
     // Save the segment
-    const savedSegment = await this.codeSegmentRepository.save(segment);
+    const savedSegment = await this.segmentRepository.save(segment);
 
     // Create the label linked to the newly saved segment
     const label = await this.labelRepository.create({
@@ -56,19 +56,19 @@ export class LabelsService {
   }
 
   // Returns all labels including their linked code segments
-  async findAll(): Promise<Label[]> {
+  async findAll(): Promise<LabelEntity[]> {
     return await this.labelRepository.find({ relations: ['segment'] });
   }
 
   // Find label by ID
-  async findOne(id: string): Promise<Label> {
+  async findOne(id: string): Promise<LabelEntity> {
     const label = await this.labelRepository.findOne({ where: { id } });
-    if (!label) throw new NotFoundException(`Label ${id} not found!`);
+    if (!label) throw new NotFoundException(`LabelEntity ${id} not found!`);
     return label;
   }
 
   // Returns all suggested labels including their linked code segments
-  async findAllSuggested(): Promise<Label[]> {
+  async findAllSuggested(): Promise<LabelEntity[]> {
     return await this.labelRepository.find({
       where: { created: 'llm' },
       relations: ['segment'],
@@ -76,7 +76,7 @@ export class LabelsService {
   }
 
   // Find a specific suggested label by ID
-  async findOneSuggested(id: string): Promise<Label> {
+  async findOneSuggested(id: string): Promise<LabelEntity> {
     const label = await this.labelRepository.findOne({
       where: { id, created: 'llm' },
       relations: ['segment'],
@@ -86,7 +86,7 @@ export class LabelsService {
   }
 
   // Update label
-  async update(id: string, dto: UpdateLabelDto): Promise<Label> {
+  async update(id: string, dto: UpdateLabelDto): Promise<LabelEntity> {
     await this.labelRepository.update(id, dto);
     return this.findOne(id);
   }
@@ -94,6 +94,6 @@ export class LabelsService {
   // Remove a label from the databas
   async remove(id: string): Promise<void> {
     const result = await this.labelRepository.delete(id);
-    if (result.affected === 0) throw new NotFoundException(`Label ${id} not found!`);
+    if (result.affected === 0) throw new NotFoundException(`LabelEntity ${id} not found!`);
   }
 }

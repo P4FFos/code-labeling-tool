@@ -1,19 +1,19 @@
 import { DataSource, type DataSourceOptions } from 'typeorm';
-import { CodeSegment } from '../database/segment.entity.js';
-import { RepositoryFile } from '../database/file.entity.js';
+import { SegmentEntity } from '../database/segment.entity.js';
+import { FileEntity } from '../database/file.entity.js';
 import { RepositoryEntity } from '../database/repository.entity.js';
-import { StaticAnalysis } from '../database/static-analysis.entity.js';
-import { User } from '../database/user.entity.js';
-import { Label } from '../database/label.entity.js';
+import { StaticAnalysisEntity } from '../database/static-analysis.entity.js';
+import { UserEntity } from '../database/user.entity.js';
+import { LabelEntity } from '../database/label.entity.js';
 
 // database entities
 const entities = [
   RepositoryEntity,
-  RepositoryFile,
-  CodeSegment,
-  StaticAnalysis,
-  Label,
-  User,
+  FileEntity,
+  SegmentEntity,
+  StaticAnalysisEntity,
+  LabelEntity,
+  UserEntity,
 ];
 
 const env = process.env;

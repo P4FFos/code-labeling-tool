@@ -1,11 +1,11 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
-import { CodeSegment } from './segment.entity.js';
+import { SegmentEntity } from './segment.entity.js';
 import { RepositoryEntity } from './repository.entity.js';
-import { StaticAnalysis } from './static-analysis.entity.js';
+import { StaticAnalysisEntity } from './static-analysis.entity.js';
 
 // File entity
 @Entity('files')
-export class RepositoryFile {
+export class FileEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
@@ -25,12 +25,12 @@ export class RepositoryFile {
   status!: string;
 
   // 1-to-M realtion with static analysis result entity
-  @OneToMany(() => StaticAnalysis, (analysis) => analysis.file)
-  staticAnalysisResults!: StaticAnalysis[];
+  @OneToMany(() => StaticAnalysisEntity, (analysis) => analysis.file)
+  staticAnalysisResults!: StaticAnalysisEntity[];
 
   // 1-to-M realtion with code segment entity
-  @OneToMany(() => CodeSegment, (segment) => segment.file)
-  segments!: CodeSegment[];
+  @OneToMany(() => SegmentEntity, (segment) => segment.file)
+  segments!: SegmentEntity[];
 
   // M-to-1 relation with repository entity
   @ManyToOne(() => RepositoryEntity, (repository) => repository.files, {

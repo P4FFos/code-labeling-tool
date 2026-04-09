@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ConflictException, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from '../database/user.entity';
+import { UserEntity } from '../database/user.entity';
 import { CreateUsersDto } from './dto/create-users.dto';
 import { LoginUserDto } from './dto/login-user.dto';
 
@@ -9,12 +9,12 @@ import { LoginUserDto } from './dto/login-user.dto';
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>,
   ) { }
 
   // Create user
-  async create(dto: CreateUsersDto): Promise<User> {
+  async create(dto: CreateUsersDto): Promise<UserEntity> {
     // Check if userName and password are valid
     const userName = dto.userName?.trim();
     const password = dto.password?.trim();
@@ -45,7 +45,7 @@ export class UsersService {
       where: { id },
       relations: ['repositories']
     });
-    if (!user) throw new NotFoundException(`User with ID ${id} not found`);
+    if (!user) throw new NotFoundException(`UserEntity with ID ${id} not found`);
     return { id: user.id, userName: user.userName, repositories: user.repositories };
   }
 

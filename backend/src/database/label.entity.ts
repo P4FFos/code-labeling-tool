@@ -1,9 +1,9 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
-import { CodeSegment } from './segment.entity.js';
+import { SegmentEntity } from './segment.entity.js';
 
 // Label entity
 @Entity('labels')
-export class Label {
+export class LabelEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
@@ -20,8 +20,8 @@ export class Label {
   approved!: boolean;
 
   // M-to-1 relation with code segment entity
-  @ManyToOne(() => CodeSegment, (segment) => segment.labels, {
+  @ManyToOne(() => SegmentEntity, (segment) => segment.labels, {
     onDelete: 'CASCADE',
   })
-  segment!: CodeSegment;
+  segment!: SegmentEntity;
 }

@@ -3,7 +3,7 @@ import { RepositoryEntity } from './repository.entity';
 
 // User entity
 @Entity('users')
-export class User {
+export class UserEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 

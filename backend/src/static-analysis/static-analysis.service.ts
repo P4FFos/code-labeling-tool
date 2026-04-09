@@ -2,18 +2,18 @@ import { Injectable } from "@nestjs/common";
 import { MARKERS } from './constants/markers.constants';
 import { Marker } from './interface/markers.interface';
 import { InjectRepository } from "@nestjs/typeorm";
-import { StaticAnalysis } from "../database/static-analysis.entity";
+import { StaticAnalysisEntity } from "../database/static-analysis.entity";
 import { Repository } from "typeorm";
-import { RepositoryFile } from "../database/file.entity";
+import { FileEntity } from "../database/file.entity";
 
 // service for static analysis
 @Injectable()
 export class StaticAnalysisService {
   constructor(
-    @InjectRepository(StaticAnalysis)
-    private readonly staticAnalysisRepository: Repository<StaticAnalysis>,
-    @InjectRepository(RepositoryFile)
-    private readonly repositoryFile: Repository<RepositoryFile>,
+    @InjectRepository(StaticAnalysisEntity)
+    private readonly staticAnalysisRepository: Repository<StaticAnalysisEntity>,
+    @InjectRepository(FileEntity)
+    private readonly fileRepository: Repository<FileEntity>,
   ) { }
 
   // function to detect markers from the fileContent
@@ -30,7 +30,7 @@ export class StaticAnalysisService {
 
   // analyze file funcion which builds the context and saves it in the DB
   async analyzeFile(fileId: string): Promise<string[]> {
-    const file = await this.repositoryFile.findOne({ where: { id: fileId } });
+    const file = await this.fileRepository.findOne({ where: { id: fileId } });
     if (!file) { throw new Error('File not found'); }
     const context = this.buildContext(file.content);
     let analysis = await this.staticAnalysisRepository.findOneBy({ fileId });

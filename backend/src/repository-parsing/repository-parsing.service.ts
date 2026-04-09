@@ -6,15 +6,15 @@ import * as os from 'os';
 import * as path from 'path';
 import { Repository } from 'typeorm';
 
-import { RepositoryFile } from '../database/file.entity';
+import { FileEntity } from '../database/file.entity';
 import { RepositoryEntity } from '../database/repository.entity';
 
 // service for repository parsing
 @Injectable()
 export class RepositoryParsingService {
   constructor(
-    @InjectRepository(RepositoryFile)
-    private readonly repositoryFile: Repository<RepositoryFile>,
+    @InjectRepository(FileEntity)
+    private readonly fileRepository: Repository<FileEntity>,
     @InjectRepository(RepositoryEntity)
     private readonly repository: Repository<RepositoryEntity>,
   ) { }
@@ -54,14 +54,14 @@ export class RepositoryParsingService {
       for (const file of files) {
         const content = await fs.readFile(file.fullPath, 'utf-8');
 
-        const fileEntity = this.repositoryFile.create({
+        const fileEntity = this.fileRepository.create({
           repositoryId: repo.id,
           path: file.relativePath,
           filename: file.filename,
           content: content,
         });
 
-        await this.repositoryFile.save(fileEntity);
+        await this.fileRepository.save(fileEntity);
       }
 
       // update status
@@ -154,7 +154,7 @@ export class RepositoryParsingService {
 
   // get all files for a repository
   async getRepositoryFiles(repositoryId: string) {
-    const files = await this.repositoryFile.find({
+    const files = await this.fileRepository.find({
       where: { repositoryId },
       select: ['id', 'path', 'filename'],
       order: { path: 'ASC' },
@@ -169,7 +169,7 @@ export class RepositoryParsingService {
 
   // get a specific file by ID with content
   async getFileById(fileId: string) {
-    const file = await this.repositoryFile.findOne({
+    const file = await this.fileRepository.findOne({
       where: { id: fileId },
     });
 
@@ -182,7 +182,7 @@ export class RepositoryParsingService {
 
   // delete a specific file by ID
   async deleteFile(fileId: string) {
-    const file = await this.repositoryFile.findOne({
+    const file = await this.fileRepository.findOne({
       where: { id: fileId },
     });
 
@@ -190,7 +190,7 @@ export class RepositoryParsingService {
       throw new NotFoundException('File not found');
     }
 
-    await this.repositoryFile.remove(file);
+    await this.fileRepository.remove(file);
 
     return { message: 'File deleted successfully', fileId };
   }

@@ -1,10 +1,10 @@
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
-import { RepositoryFile } from './file.entity.js';
-import { Label } from './label.entity.js';
+import { FileEntity } from './file.entity.js';
+import { LabelEntity } from './label.entity.js';
 
 // Segments entity
 @Entity('segments')
-export class CodeSegment {
+export class SegmentEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
@@ -27,12 +27,12 @@ export class CodeSegment {
   humanCreated!: boolean;
 
   // 1-to-M relation with label entity
-  @OneToMany(() => Label, (label) => label.segment)
-  labels!: Label[];
+  @OneToMany(() => LabelEntity, (label) => label.segment)
+  labels!: LabelEntity[];
 
   // M-to-1 relation with repository file entity
-  @ManyToOne(() => RepositoryFile, (file) => file.segments, {
+  @ManyToOne(() => FileEntity, (file) => file.segments, {
     onDelete: 'CASCADE',
   })
-  file!: RepositoryFile;
+  file!: FileEntity;
 }
