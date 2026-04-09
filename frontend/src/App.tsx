@@ -19,8 +19,10 @@ function App() {
   const [files, setFiles] = useState<any[]>([])
   // State for the currently selected file
   const [selectedFile, setSelectedFile] = useState<any>(null)
-  // State for loading indicator
-  const [loading, setLoading] = useState(false)
+  // State for whole file analysis loading indicator
+  const [loadingWholeFile, setLoadingWholeFile] = useState(false)
+  // State for segment file analysis loading indicator
+  const [loadingSegmentFile, setLoadingSegmentFile] = useState(false)
   // State for selected line numbers
   const [selectedLines, setSelectedLines] = useState<number[]>([])
   // State for selective lines
@@ -54,7 +56,7 @@ function App() {
   // Handle form submission to parse repository
   const handleSubmit = async (e: any) => {
     e.preventDefault()
-    setLoading(true)
+    setLoadingWholeFile(true)
     try {
       const response = await fetch('http://localhost:3000/api/repository-parsing/parse', {
         method: 'POST',
@@ -69,7 +71,7 @@ function App() {
       alert('Failed to load repository')
       console.error(error)
     } finally {
-      setLoading(false)
+      setLoadingWholeFile(false)
     }
   }
 
@@ -138,7 +140,10 @@ function App() {
       alert('No file selected')
       return
     }
-    setLoading(true)
+    if (!confirm(`Do you want to start the whole file analysis?`)) {
+      return
+    }
+    setLoadingWholeFile(true)
     try {
       const response = await fetch('http://localhost:3000/api/llm/analyze', {
         method: 'POST',
@@ -165,7 +170,7 @@ function App() {
       alert('Failed to analyze file: ' + (error.message || 'Unknown error'))
       console.error('LLM Analysis Error:', error)
     } finally {
-      setLoading(false)
+      setLoadingWholeFile(false)
     }
   }
 
@@ -181,10 +186,13 @@ function App() {
       alert('Please select lines first')
       return
     }
+    if (!confirm(`Do you want to start the segment analysis?`)) {
+      return
+    }
     const startLine = Math.min(...selectedLines)
     const endLine = Math.max(...selectedLines)
 
-    setLoading(true)
+    setLoadingSegmentFile(true)
     try {
       const response = await fetch('http://localhost:3000/api/llm/analyze', {
         method: 'POST',
@@ -212,7 +220,7 @@ function App() {
       alert('Failed to analyze segment: ' + (error.message || 'Unknown error'))
       console.error('LLM Segment Analysis Error:', error)
     } finally {
-      setLoading(false)
+      setLoadingSegmentFile(false)
     }
   }
 
@@ -367,9 +375,8 @@ function App() {
   }
   // Render repository input form if no repository is loaded
   if (!repositoryId) {
-    return <RepositoryInput onSubmit={handleSubmit} loading={loading} repoUrl={repoUrl} setRepoUrl={setRepoUrl} />
+    return <RepositoryInput onSubmit={handleSubmit} loading={loadingWholeFile || loadingSegmentFile} repoUrl={repoUrl} setRepoUrl={setRepoUrl} />
   }
-
   // Render main workspace with file explorer, code viewer, and label panel
   return (
     <div className="app-container">
@@ -387,6 +394,8 @@ function App() {
           labels={labels}
           setShowLabelPanel={setShowLabelPanel}
           showLabelPanel={showLabelPanel}
+          loadingWholeFile={loadingWholeFile}
+          loadingSegmentFile={loadingSegmentFile}
         />
         {showLabelPanel && <LabelInfo labels={labels} onEditLabelPanel={handleLabelEdit} onDeleteLabel={handleLabelDelete} />}
       </div>
