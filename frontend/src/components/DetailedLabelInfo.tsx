@@ -3,8 +3,8 @@ interface LabelInfoProps {
     labels: any[]
     onEditLabelPanel: (index: number, updatedLabel: any) => void
     onDeleteLabel: (index: number, onComplete?: () => void) => void
-    onAcceptLabel: (index: number) => void
-    onRejectLabel: (index: number) => void
+    onAcceptLabel: (index: number, onComplete?: () => void) => void
+    onRejectLabel: (index: number, onComplete?: () => void) => void
 }
 
 
@@ -83,7 +83,7 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                             <button className="button-reject" onClick={(e) => {
                                                 e.stopPropagation();
                                                 setRejectingIndex(index);
-                                                onRejectLabel(index);
+                                                onRejectLabel(index, () => setRejectingIndex(null));
                                             }} disabled={rejectingIndex === index}>
                                                 {rejectingIndex === index ? 'Rejecting...' : 'Reject'}
                                             </button>
