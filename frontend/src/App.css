@@ -220,6 +220,39 @@
   position: relative;
 }
 
+/* Manual label background - blue */
+.code-line.manual-label {
+  background-color: #cce5ff;
+}
+
+/* LLM label background - yellowish */
+.code-line.llm-label {
+  background-color: #fff3cd;
+}
+
+/* Overlapping labels background - green */
+.code-line.overlapping-label {
+  background-color: #d4edda;
+}
+
+/* Add top border when overlap starts (previous line is not overlapping) */
+.code-line:not(.overlapping-label) + .code-line.overlapping-label {
+  border-top: 2px solid #6c757d;
+}
+
+/* Add bottom border when overlap ends (next line is not overlapping) */
+.code-line.overlapping-label + .code-line:not(.overlapping-label) {
+  border-top: 2px solid #6c757d;
+}
+
+/* Selected state always wins - highest specificity */
+.code-line.selected.manual-label,
+.code-line.selected.llm-label,
+.code-line.selected.overlapping-label,
+.code-line.selected.labeled {
+  background-color: #cce5ff !important;
+}
+
 /* Segment labeled line highlighting - different color */
 .code-line.segment-labeled {
   background-color: #d1ecf1;
@@ -249,16 +282,48 @@
   flex: 1;
 }
 
-/* Label container and button */
-.label {
+/* Labels container for multiple overlapping labels */
+.labels-container {
   margin-left: auto;
   padding-right: 15px;
   display: flex;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Label container and button */
+.label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 14px;
   font-weight: 700;
   color: #0056b3;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Manual label tag - blue text */
+.label.manual-label-tag {
+  color: #004085;
+}
+
+/* LLM label tag - darker yellow/orange text */
+.label.llm-label-tag {
+  color: #856404;
+}
+
+/* Label type indicators (emoji icons) */
+.label-type-indicator {
+  font-size: 12px;
+  margin-left: 3px;
+}
+
+/* Overlap indicator */
+.overlap-indicator {
+  font-size: 12px;
+  margin-left: 3px;
+  color: #155724;
 }
 
 .label-button {
@@ -411,30 +476,30 @@
   font-weight: 600;
 }
 
-.btn-confirm {
+.button-confirm {
   background-color: #28a745;
   color: white;
 }
 
-.btn-confirm:hover {
+.button-confirm:hover {
   background-color: #218838;
 }
 
-.btn-reject {
+.button-reject {
   background-color: #dc3545;
   color: white;
 }
 
-.btn-reject:hover {
+.button-reject:hover {
   background-color: #c82333;
 }
 
-.btn-edit {
+.button-edit {
   background-color: #ffc107;
   color: #333;
 }
 
-.btn-edit:hover {
+.button-edit:hover {
   background-color: #e0a800;
 }
 
@@ -516,8 +581,8 @@
   margin-top: 25px;
 }
 
-.btn-cancel,
-.btn-submit {
+.button-cancel,
+.button-submit {
   padding: 10px 20px;
   border: none;
   border-radius: 4px;
@@ -526,21 +591,21 @@
   font-weight: 500;
 }
 
-.btn-cancel {
+.button-cancel {
   background-color: #e0e0e0;
   color: #333;
 }
 
-.btn-cancel:hover {
+.button-cancel:hover {
   background-color: #d0d0d0;
 }
 
-.btn-submit {
+.button-submit {
   background-color: #007bff;
   color: white;
 }
 
-.btn-submit:hover {
+.button-submit:hover {
   background-color: #0056b3;
 }
 
