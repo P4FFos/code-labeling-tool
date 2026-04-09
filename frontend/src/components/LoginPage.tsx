@@ -41,5 +41,5 @@ function LoginPage({ onSubmit, loading, userName, setPassword, setUserName, pass
       {error ? <p className="error">{error}</p> : null}
     </div >
   )
-} 
+}
 export default LoginPage

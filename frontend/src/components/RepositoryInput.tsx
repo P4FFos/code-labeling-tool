@@ -1,4 +1,4 @@
-type UserRepository = {id: string, name: string, url: string, createdAt: string}
+type UserRepository = { id: string, name: string, url: string, createdAt: string }
 
 interface RepositoryInputProps {
   onSubmit: (e: React.FormEvent) => Promise<void>

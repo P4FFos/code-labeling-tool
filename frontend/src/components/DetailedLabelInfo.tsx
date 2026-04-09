@@ -3,16 +3,20 @@ interface LabelInfoProps {
     labels: any[]
     onEditLabelPanel: (index: number, updatedLabel: any) => void
     onDeleteLabel: (index: number, onComplete?: () => void) => void
+    onAcceptLabel: (index: number) => void
+    onRejectLabel: (index: number) => void
 }
 
 
-function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel }: LabelInfoProps) {
+function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onRejectLabel }: LabelInfoProps) {
     // States for label editing
     const [editingIndex, setEditingIndex] = useState<number | null>(null)
     const [editedName, setEditedName] = useState('')
     const [editedDescription, setEditedDescription] = useState('')
     const [deletingIndex, setDeletingIndex] = useState<number | null>(null)
     const [savingIndex, setSavingIndex] = useState<number | null>(null)
+    const [acceptingIndex, setAcceptingIndex] = useState<number | null>(null)
+    const [rejectingIndex, setRejectingIndex] = useState<number | null>(null)
 
     const handleEditClick = (index: number, label: any) => {
         setEditingIndex(index)
@@ -66,16 +70,40 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel }: LabelInfoProps) 
                                             <strong>Description:</strong> {label.description || 'No description provided'}
                                         </p>
                                     </div>
-                                    <div className="label-actions">
-                                        <button className="button-edit" onClick={(e) => { e.stopPropagation(); handleEditClick(index, label); }} disabled={deletingIndex === index}>Edit</button>
-                                        <button className="button-reject" onClick={(e) => {
-                                            e.stopPropagation();
-                                            setDeletingIndex(index);
-                                            onDeleteLabel(index, () => setDeletingIndex(null));
-                                        }} disabled={deletingIndex === index}>
-                                            {deletingIndex === index ? 'Deleting...' : 'Delete'}
-                                        </button>
-                                    </div>
+                                    {label.created === 'llm' && label.approved === false ? (
+                                        <div className="label-actions">
+                                            <button className="button-confirm" onClick={(e) => {
+                                                e.stopPropagation();
+                                                setAcceptingIndex(index);
+                                                onAcceptLabel(index);
+                                            }}
+                                                disabled={acceptingIndex === index}>
+                                                {acceptingIndex === index ? 'Confirming...' : 'Confirm'}
+                                            </button>
+                                            <button className="button-reject" onClick={(e) => {
+                                                e.stopPropagation();
+                                                setRejectingIndex(index);
+                                                onRejectLabel(index);
+                                            }} disabled={rejectingIndex === index}>
+                                                {rejectingIndex === index ? 'Rejecting...' : 'Reject'}
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="label-actions">
+                                            <button className="button-reject" onClick={(e) => {
+                                                e.stopPropagation();
+                                                setDeletingIndex(index);
+                                                onDeleteLabel(index, () => setDeletingIndex(null));
+                                            }} disabled={deletingIndex === index}>
+                                                {deletingIndex === index ? 'Deleting...' : 'Delete'}
+                                            </button>
+                                            <button className="button-edit" onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleEditClick(index, label);
+                                            }} disabled={deletingIndex === index}>Edit
+                                            </button>
+                                        </div>
+                                    )}
                                 </>
                             )}
                         </div>
