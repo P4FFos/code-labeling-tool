@@ -67,6 +67,24 @@ export class LabelsService {
     return label;
   }
 
+  // Returns all suggested labels including their linked code segments
+  async findAllSuggested(): Promise<Label[]> {
+    return await this.labelRepository.find({
+      where: { created: 'llm' },
+      relations: ['segment'],
+    });
+  }
+
+  // Find a specific suggested label by ID
+  async findOneSuggested(id: string): Promise<Label> {
+    const label = await this.labelRepository.findOne({
+      where: { id, created: 'llm' },
+      relations: ['segment'],
+    });
+    if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
+    return label;
+  }
+
   // Update label
   async update(id: string, dto: UpdateLabelDto): Promise<Label> {
     await this.labelRepository.update(id, dto);
