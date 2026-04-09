@@ -7,14 +7,11 @@ export class User {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'varchar' })
-  name!: string;
+  @Column({ type: 'varchar', unique: true })
+  userName!: string;
 
   @Column({ type: 'varchar' })
   password!: string;
-
-  @Column({ type: 'varchar', unique: true })
-  email!: string;
 
   @OneToMany(() => RepositoryEntity, (repo) => repo.user)
   repositories!: RepositoryEntity[];

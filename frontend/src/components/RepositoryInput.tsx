@@ -1,11 +1,17 @@
+type UserRepository = {id: string, name: string, url: string, createdAt: string}
+
 interface RepositoryInputProps {
   onSubmit: (e: React.FormEvent) => Promise<void>
   loading: boolean
   repoUrl: string
   setRepoUrl: (url: string) => void
+  repositories: UserRepository[]
+  reposLoading: boolean
+  reposError: string
+  onOpenRepository: (id: string, name: string) => void
 }
 
-function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit }: RepositoryInputProps) {
+function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, repositories, reposLoading, onOpenRepository }: RepositoryInputProps) {
   return (
     <div className="repo-input-container">
       <h1>Code Labeling Tool</h1>
@@ -22,6 +28,27 @@ function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit }: RepositoryI
           {loading ? 'Loading...' : 'Load Repository'}
         </button>
       </form>
+
+      <div className="repo-history">
+        <h3>Your repositories</h3>
+        {reposLoading && <p>Repositories are loading</p>}
+        {reposError && <p className="error">{reposError}</p>}
+        {!reposLoading && !reposError && repositories.length === 0 && (<p>No parsed repositories</p>)}
+
+        {!reposLoading && !reposError && repositories.length > 0 && (
+          <ul>
+            {repositories.map((repo) => (
+              <li key={repo.id} className="repo-history-item">
+                <div>
+                  <strong>{repo.name}</strong>
+                  <p>{repo.url}</p>
+                </div>
+                <button type="button" onClick={() => onOpenRepository(repo.id, repo.name)}>Open</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   )
 }
