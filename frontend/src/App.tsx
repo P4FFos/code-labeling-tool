@@ -44,7 +44,7 @@ function App() {
   // Loading state for manual label creation
   const [isCreatingManualLabel, setIsCreatingManualLabel] = useState(false)
   // auth states
-  const [userId, setUserId] = useState<string>(() => localStorage.getItem('userId') || '')
+  const [userId, setUserId] = useState<string>('')
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
   const [loginLoading, setLoginLoading] = useState(false)
@@ -74,7 +74,6 @@ function App() {
 
       const res = await response.json()
       setUserId(res.id)
-      localStorage.setItem('userId', res.id)
       setPassword('')
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : 'Login failed')
@@ -84,7 +83,6 @@ function App() {
   }
 
   const handleLogout = () => {
-    localStorage.removeItem('userId')
     setUserId('')
     setRepositoryId('')
     setRepoName('')
@@ -109,11 +107,9 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userName, password }),
       })
-
       if (!response.ok) throw new Error('Cant create account')
       const res = await response.json()
       setUserId(res.id)
-      localStorage.setItem('userId', res.id)
       setPassword('')
     } catch (error) {
       setLoginError(error instanceof Error ? error.message : 'Create account failed')
