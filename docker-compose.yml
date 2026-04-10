@@ -40,7 +40,7 @@ services:
     environment:
       - PORT=8000
       - OLLAMA_URL=http://ml-model:11434
-      - MODEL_NAME=codellama:7b-instruct
+      - MODEL_NAME=${MODEL_NAME:-codellama:7b-instruct}
     
   frontend:
     build: ./frontend
