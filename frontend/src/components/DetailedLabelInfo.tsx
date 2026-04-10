@@ -75,7 +75,7 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                             <button className="button-confirm" onClick={(e) => {
                                                 e.stopPropagation();
                                                 setAcceptingIndex(index);
-                                                onAcceptLabel(index);
+                                                onAcceptLabel(index, () => setAcceptingIndex(null));
                                             }}
                                                 disabled={acceptingIndex === index}>
                                                 {acceptingIndex === index ? 'Confirming...' : 'Confirm'}

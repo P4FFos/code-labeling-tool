@@ -431,7 +431,7 @@ function App() {
   // ------------ LLM Label Actions ------------//
 
   // Accept LLM suggested label 
-  const handleLLMLabelAccept = async (index: number) => {
+  const handleLLMLabelAccept = async (index: number, onComplete?: () => void) => {
     const label = labels[index]
     if (!label || !label.id) {
       alert('Cannot accept label without ID')
@@ -449,13 +449,17 @@ function App() {
       })
 
       if (!response.ok) throw new Error('Failed to accept label')
-
-      // Update local state with approved label from backend
       const acceptedLabel = await response.json()
+      const flattenedLabel = {
+        ...acceptedLabel,
+        startLine: acceptedLabel.segment?.startLine ?? label.startLine,
+        endLine: acceptedLabel.segment?.endLine ?? label.endLine
+      }
       const newLabels = [...labels]
-      newLabels[index] = acceptedLabel
+      newLabels[index] = flattenedLabel
       setLabels(newLabels)
       alert('Label accepted successfully!')
+      if (onComplete) onComplete()
     } catch (error) {
       alert('Failed to accept label')
       console.error(error)
