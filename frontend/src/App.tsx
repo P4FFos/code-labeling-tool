@@ -56,6 +56,8 @@ function App() {
   const [reposLoading, setReposLoading] = useState(false)
   const [reposError, setReposError] = useState('')
 
+  // ----------- Authentication & User Management -----------//
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoginError('')
@@ -74,13 +76,13 @@ function App() {
         body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
       })
 
-      if (!response.ok) throw new Error ('Invalid Username/Password')
+      if (!response.ok) throw new Error('Invalid Username/Password')
 
       const res = await response.json()
       setUserId(res.id)
       setPassword('')
-    } catch (error){
-      setLoginError(error instanceof Error ? error.message: 'Login failed')
+    } catch (error) {
+      setLoginError(error instanceof Error ? error.message : 'Login failed')
     } finally {
       setLoginLoading(false)
     }
@@ -96,12 +98,12 @@ function App() {
     setReposError('')
   }
 
-  useEffect(() =>{
-    if (userId){
+  useEffect(() => {
+    if (userId) {
       handleUserRepositories(userId)
     }
   }, [userId])
-  
+
   const handleCreateAccount = async () => {
     setLoginError('')
     const trimmedUserName = userName.trim();
@@ -117,31 +119,30 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
       })
-
-      if (!response.ok) throw new Error ('Cant create account')
+      if (!response.ok) throw new Error('Cant create account')
       const res = await response.json()
       setUserId(res.id)
       setPassword('')
     } catch (error) {
-      setLoginError(error instanceof Error ? error.message: 'Create account failed')
+      setLoginError(error instanceof Error ? error.message : 'Create account failed')
     } finally {
       setCreating(false)
     }
   }
 
   const handleUserRepositories = async (currentUserId: string) => {
-    if (!currentUserId) return 
+    if (!currentUserId) return
     setReposLoading(true)
     setReposError('')
 
     try {
       const response = await fetch(`http://localhost:3000/api/users/${currentUserId}`)
-      if (!response.ok) throw new Error ('Failed to load repositories')
+      if (!response.ok) throw new Error('Failed to load repositories')
 
       const res = await response.json()
       setUserRepositories(res.repositories || [])
     } catch (error) {
-      setReposError(error instanceof Error ? error.message: 'Failed to load repositories')
+      setReposError(error instanceof Error ? error.message : 'Failed to load repositories')
     } finally {
       setReposLoading(false)
     }
@@ -152,23 +153,8 @@ function App() {
     setRepoName(name)
   }
 
-  const handleLineClick = (lineNumber: number, event: React.MouseEvent) => {
-    if (event.shiftKey && lastClickedLine !== null) {
-      // Select range
-      const start = Math.min(lastClickedLine, lineNumber)
-      const end = Math.max(lastClickedLine, lineNumber)
-      const range = Array.from({ length: end - start + 1 }, (_, i) => start + i)
-      setSelectedLines(range)
-    } else {
-      // Single line toggle
-      setSelectedLines(previousLines =>
-        previousLines.includes(lineNumber)
-          ? previousLines.filter(lineNum => lineNum !== lineNumber)
-          : [...previousLines, lineNumber]
-      )
-    }
-    setLastClickedLine(lineNumber)
-  }
+  // ------------ Repository & File Management ------------//
+
   // Handle form submission to parse repository
   const handleSubmit = async (e: any) => {
     e.preventDefault()
@@ -194,7 +180,7 @@ function App() {
   // Fetch files when repository ID is set
   useEffect(() => {
     if (repositoryId) {
-      fetch('http://localhost:3000/api/repository-parsing/' + repositoryId + '/files')
+      fetch(`http://localhost:3000/api/repository-parsing/${repositoryId}/files`)
         .then(response => {
           if (!response.ok) throw new Error('Failed to fetch files')
           return response.json()
@@ -209,7 +195,7 @@ function App() {
 
   // Load file content when a file is selected
   const loadFile = async (fileId: string) => {
-    fetch('http://localhost:3000/api/repository-parsing/files/' + fileId)
+    fetch(`http://localhost:3000/api/repository-parsing/files/${fileId}`)
       .then(response => {
         if (!response.ok) throw new Error('Failed to load file')
         return response.json()
@@ -224,6 +210,34 @@ function App() {
       })
   }
 
+  // ------------ Line Selection ------------//
+
+  // Handle line selection in code viewer
+  const handleLineClick = (lineNumber: number, event: React.MouseEvent) => {
+    if (event.shiftKey && lastClickedLine !== null) {
+      // Select range
+      const start = Math.min(lastClickedLine, lineNumber)
+      const end = Math.max(lastClickedLine, lineNumber)
+      const range = Array.from({ length: end - start + 1 }, (_, i) => start + i)
+      setSelectedLines(range)
+    } else {
+      // Single line toggle
+      setSelectedLines(previousLines =>
+        previousLines.includes(lineNumber)
+          ? previousLines.filter(lineNum => lineNum !== lineNumber)
+          : [...previousLines, lineNumber]
+      )
+    }
+    setLastClickedLine(lineNumber)
+  }
+
+  const handleDeselectAll = () => {
+    setSelectedLines([])
+    setLastClickedLine(null)
+  }
+
+  // ------------ Label Management ------------//
+
   // Load labels for the selected file
   const loadLabelsForFile = async (fileId: string) => {
     fetch('http://localhost:3000/api/labels')
@@ -232,10 +246,9 @@ function App() {
         return response.json()
       })
       .then(allLabels => {
+        // Filter labels for current file
         const fileLabels = allLabels
-          .filter((label: any) => {
-            return label.segment.fileId === fileId
-          })
+          .filter((label: any) => label.segment.fileId === fileId)
           .map((label: any) => ({
             ...label,
             startLine: label.segment.startLine,
@@ -248,6 +261,8 @@ function App() {
         alert('Failed to load labels')
       })
   }
+
+  // ------------ LLM Analysis ------------//
 
   // LLM analysis for whole file
   const handleLabelCreation = async () => {
@@ -313,7 +328,7 @@ function App() {
       const response = await fetch('http://localhost:3000/api/llm/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileId: selectedFile.id, analyzeWholeFile: false, startLine: startLine, endLine: endLine }),
+        body: JSON.stringify({ fileId: selectedFile.id, analyzeWholeFile: false, startLine, endLine }),
       })
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ message: 'Unknown error' }))
@@ -392,8 +407,8 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           fileId: selectedFile.id,
-          startLine: startLine,
-          endLine: endLine,
+          startLine,
+          endLine,
           label: name,
           description: description || null
         }),
@@ -421,11 +436,68 @@ function App() {
     }
   }
 
-  const handleDeselectAll = () => {
-    setSelectedLines([])
-    setLastClickedLine(null)
+  // ------------ LLM Label Actions ------------//
+
+  // Accept LLM suggested label 
+  const handleLLMLabelAccept = async (index: number, onComplete?: () => void) => {
+    const label = labels[index]
+    if (!label || !label.id) {
+      alert('Cannot accept label without ID')
+      return
+    }
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/labels/suggested/${label.id}/accept`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          label: label.label,
+          description: label.description
+        })
+      })
+
+      if (!response.ok) throw new Error('Failed to accept label')
+      const acceptedLabel = await response.json()
+      const flattenedLabel = {
+        ...acceptedLabel,
+        startLine: acceptedLabel.segment?.startLine ?? label.startLine,
+        endLine: acceptedLabel.segment?.endLine ?? label.endLine
+      }
+      const newLabels = [...labels]
+      newLabels[index] = flattenedLabel
+      setLabels(newLabels)
+      alert('Label accepted successfully!')
+      if (onComplete) onComplete()
+    } catch (error) {
+      alert('Failed to accept label')
+      console.error(error)
+    }
   }
-  //Label edit logic for the detailed info panel
+  // Reject LLM suggested label 
+  const handleLLMLabelReject = async (index: number) => {
+    const label = labels[index]
+    if (!label || !label.id) {
+      alert('Cannot reject label without ID')
+      return
+    }
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/labels/suggested/${label.id}/reject`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) throw new Error('Failed to reject label')
+
+      const newLabels = [...labels]
+      newLabels.splice(index, 1)
+      setLabels(newLabels)
+      alert('Label rejected successfully!')
+    } catch (error) {
+      alert('Failed to reject label')
+      console.error(error)
+    }
+  }
+  // Label edit logic for the detailed info panel
   const handleLabelEdit = async (index: number, updatedLabel: any) => {
     const label = labels[index]
     if (!label || !label.id) {
@@ -439,7 +511,7 @@ function App() {
     }
 
     try {
-      const response = await fetch('http://localhost:3000/api/labels/' + label.id, {
+      const response = await fetch(`http://localhost:3000/api/labels/${label.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -460,7 +532,7 @@ function App() {
     }
   }
 
-  //Label delete logic for the detailed info panel
+  // Label delete logic for the detailed info panel
   const handleLabelDelete = async (index: number, onComplete?: () => void) => {
     const label = labels[index]
     if (!label || !label.id) {
@@ -475,10 +547,12 @@ function App() {
     }
 
     try {
-      const response = await fetch('http://localhost:3000/api/labels/' + label.id, {
+      const response = await fetch(`http://localhost:3000/api/labels/${label.id}`, {
         method: 'DELETE',
       })
+
       if (!response.ok) throw new Error('Failed to delete label')
+
       const newLabels = [...labels]
       newLabels.splice(index, 1)
       setLabels(newLabels)
@@ -490,18 +564,20 @@ function App() {
     }
   }
 
-  if (!userId){
-    return <LoginPage onSubmit={handleLogin} onCreateAccount={handleCreateAccount} loading={loginLoading} creating={creating} userName={userName} setUserName={setUserName} password={password} setPassword={setPassword} error={loginError}/>
+  // Show login page if user not authenticated
+  if (!userId) {
+    return <LoginPage onSubmit={handleLogin} onCreateAccount={handleCreateAccount} loading={loginLoading} creating={creating} userName={userName} setUserName={setUserName} password={password} setPassword={setPassword} error={loginError} />
   }
 
-  // Render repository input form if no repository is loaded
+  // Show repository selection if no repository loaded
   if (!repositoryId) {
-    return <RepositoryInput onSubmit={handleSubmit} loading={loadingWholeFile || loadingSegmentFile} repoUrl={repoUrl} setRepoUrl={setRepoUrl} repositories={userRepositories} reposLoading={reposLoading} reposError={reposError} onOpenRepository={handleOpenRepository}/>
+    return <RepositoryInput onSubmit={handleSubmit} loading={loadingWholeFile || loadingSegmentFile} repoUrl={repoUrl} setRepoUrl={setRepoUrl} repositories={userRepositories} reposLoading={reposLoading} reposError={reposError} onOpenRepository={handleOpenRepository} />
   }
-  // Render main workspace with file explorer, code viewer, and label panel
+
+  // Main workspace: file explorer + code viewer + label panel
   return (
     <div className="app-container">
-      <Header repoName={repoName} setRepositoryId={setRepositoryId} onLogout={handleLogout}/>
+      <Header repoName={repoName} setRepositoryId={setRepositoryId} onLogout={handleLogout} />
       <div className={`workspace ${showLabelPanel ? '' : 'workspace-no-panel'}`}>
         <FileExplorer files={files} selectedFile={selectedFile} loadFile={loadFile} />
         <CodeViewer
@@ -518,7 +594,12 @@ function App() {
           loadingWholeFile={loadingWholeFile}
           loadingSegmentFile={loadingSegmentFile}
         />
-        {showLabelPanel && <LabelInfo labels={labels} onEditLabelPanel={handleLabelEdit} onDeleteLabel={handleLabelDelete} />}
+        {showLabelPanel && <LabelInfo
+          labels={labels}
+          onEditLabelPanel={handleLabelEdit}
+          onDeleteLabel={handleLabelDelete}
+          onAcceptLabel={handleLLMLabelAccept}
+          onRejectLabel={handleLLMLabelReject} />}
       </div>
       <ManualLabelModal
         isOpen={showManualModal}
