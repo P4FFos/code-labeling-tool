@@ -236,12 +236,12 @@
 }
 
 /* Add top border when overlap starts (previous line is not overlapping) */
-.code-line:not(.overlapping-label) + .code-line.overlapping-label {
+.code-line:not(.overlapping-label)+.code-line.overlapping-label {
   border-top: 2px solid #6c757d;
 }
 
 /* Add bottom border when overlap ends (next line is not overlapping) */
-.code-line.overlapping-label + .code-line:not(.overlapping-label) {
+.code-line.overlapping-label+.code-line:not(.overlapping-label) {
   border-top: 2px solid #6c757d;
 }
 
@@ -326,32 +326,11 @@
   color: #155724;
 }
 
-.label-button {
-  padding: 6px 14px;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: all 0.2s;
-  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
-}
-
-.label-button:hover {
-  background-color: #0056b3;
-  box-shadow: 0 3px 6px rgba(0, 123, 255, 0.4);
-  transform: translateY(-1px);
-}
-
 /* Label Panel - Right Panel */
 .label-panel {
   border-left: 1px solid #ccc;
   padding: 15px;
   overflow-y: auto;
-  background-color: #fafafa;
 }
 
 .label-panel h3 {
@@ -403,15 +382,6 @@
   font-size: 14px;
 }
 
-.confidence-badge {
-  background-color: #007bff;
-  color: white;
-  padding: 2px 8px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
 .label-item-lines {
   font-size: 12px;
   color: #666;
@@ -435,15 +405,6 @@
 
 .label-header strong {
   font-size: 16px;
-}
-
-.confidence {
-  background-color: #28a745;
-  color: white;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .label-description {
