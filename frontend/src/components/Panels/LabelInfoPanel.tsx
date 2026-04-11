@@ -1,4 +1,5 @@
 import { useState } from "react"
+// Label info component
 interface LabelInfoProps {
     labels: any[]
     onEditLabelPanel: (index: number, updatedLabel: any) => void
@@ -6,8 +7,7 @@ interface LabelInfoProps {
     onAcceptLabel: (index: number, onComplete?: () => void) => void
     onRejectLabel: (index: number, onComplete?: () => void) => void
 }
-
-
+// Label info component
 function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onRejectLabel }: LabelInfoProps) {
     // States for label editing
     const [editingIndex, setEditingIndex] = useState<number | null>(null)
@@ -17,12 +17,13 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
     const [savingIndex, setSavingIndex] = useState<number | null>(null)
     const [acceptingIndex, setAcceptingIndex] = useState<number | null>(null)
     const [rejectingIndex, setRejectingIndex] = useState<number | null>(null)
-
+    // Handle edit button click
     const handleEditClick = (index: number, label: any) => {
         setEditingIndex(index)
         setEditedName(label.label)
         setEditedDescription(label.description)
     }
+    // Handle save button click
     const handleEditSave = async (index: number) => {
         setSavingIndex(index)
         await onEditLabelPanel(index, { label: editedName, description: editedDescription })
@@ -31,23 +32,29 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
         setEditedName('')
         setEditedDescription('')
     }
+    // Handle cancel button click
     const handleEditCancel = () => {
         setEditingIndex(null)
         setEditedName('')
         setEditedDescription('')
     }
     return (
+        // Label panel
         <aside className="label-panel">
             <h3>Label Information</h3>
+            {/* Labels list */}
             <div className="labels-list">
+                {/* No labels message */}
                 {labels.length === 0 ? (
                     <p className="hint">The are currently no labels for this file.</p>
                 ) : (
+                    // Labels list
                     labels.map((label, index) => (
                         <div
                             key={index}
                             className="label-item"
                         >
+                            {/* Edit label */}
                             {editingIndex === index ? (
                                 <>
                                     <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} placeholder="Label Name" />
@@ -59,17 +66,22 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                     <button onClick={(e) => { e.stopPropagation(); handleEditCancel(); }} disabled={savingIndex === index}>Cancel</button>
                                 </>
                             ) : (
+                                // Label item
                                 <>
+                                    {/* Label header */}
                                     <div className="label-item-header">
                                         <strong>{label.label}</strong>
                                         {label.created && <span className={`label-badge ${label.created}`}>{label.created === 'llm' ? 'LLM' : 'Human'}</span>}
                                     </div>
+                                    {/* Label lines */}
                                     <p className="label-item-lines">Lines {label.startLine}-{label.endLine}</p>
+                                    {/* Label details */}
                                     <div className="label-details">
                                         <p className="label-description">
                                             <strong>Description:</strong> {label.description || 'No description provided'}
                                         </p>
                                     </div>
+                                    {/* Label actions */}
                                     {label.created === 'llm' && label.approved === false ? (
                                         <div className="label-actions">
                                             <button className="button-confirm" onClick={(e) => {
@@ -89,6 +101,7 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                             </button>
                                         </div>
                                     ) : (
+                                        // Label actions
                                         <div className="label-actions">
                                             <button className="button-reject" onClick={(e) => {
                                                 e.stopPropagation();

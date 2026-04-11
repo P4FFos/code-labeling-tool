@@ -1,5 +1,5 @@
 import { useState } from 'react'
-
+// Manual label modal props interface
 interface ManualLabelModalProps {
   isOpen: boolean
   onClose: () => void
@@ -8,26 +8,26 @@ interface ManualLabelModalProps {
   endLine: number
   isLoading?: boolean
 }
-
+// Manual label modal component
 function ManualLabelModal({ isOpen, onClose, onSubmit, startLine, endLine, isLoading = false }: ManualLabelModalProps) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-
+  // Check if modal is open
   if (!isOpen) return null
-
+  // Handle form submission
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-
+    // Check if name is empty
     if (!name.trim()) {
       alert('Label name is required')
       return
     }
-
+    // Submit the form
     onSubmit(name.trim(), description.trim())
     setName('')
     setDescription('')
   }
-
+  // Handle cancellation
   const handleCancel = () => {
     setName('')
     setDescription('')
@@ -35,10 +35,13 @@ function ManualLabelModal({ isOpen, onClose, onSubmit, startLine, endLine, isLoa
   }
 
   return (
+    // Modal overlay
     <div className="modal-overlay" onClick={handleCancel}>
+      {/* Modal content */}
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <h2>Create Manual Label</h2>
         <form onSubmit={handleSubmit}>
+          {/* Label name */}
           <div className="form-group">
             <label htmlFor="labelName">Label Name *</label>
             <input
@@ -51,6 +54,7 @@ function ManualLabelModal({ isOpen, onClose, onSubmit, startLine, endLine, isLoa
             />
           </div>
 
+          {/* Label description */}
           <div className="form-group">
             <label htmlFor="labelDescription">Description</label>
             <textarea
@@ -62,6 +66,7 @@ function ManualLabelModal({ isOpen, onClose, onSubmit, startLine, endLine, isLoa
             />
           </div>
 
+          {/* Line range */}
           <div className="form-group">
             <label>Line Range</label>
             <div className="line-range-display">
@@ -71,6 +76,7 @@ function ManualLabelModal({ isOpen, onClose, onSubmit, startLine, endLine, isLoa
             </div>
           </div>
 
+          {/* Modal actions */}
           <div className="modal-actions">
             <button type="button" onClick={handleCancel} className="button-cancel" disabled={isLoading}>
               Cancel

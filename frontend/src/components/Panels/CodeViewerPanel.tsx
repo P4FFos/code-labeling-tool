@@ -1,3 +1,4 @@
+// Code viewer props interface
 interface CodeViewerProps {
   selectedFile: any
   selectedLines: number[]
@@ -12,20 +13,22 @@ interface CodeViewerProps {
   loadingWholeFile: boolean
   loadingSegmentFile: boolean
 }
-
+// Code viewer component
 function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelCreation, handleSegmentLabelCreation, handleDeselectAll, handleManualLabelClick, labels, setShowLabelPanel, showLabelPanel, loadingWholeFile, loadingSegmentFile }: CodeViewerProps) {
-  // Get all labels for a line (to support overlapping)
+  // Get all labels for a line 
   const getLabelsForLine = (lineNumber: number) => {
     return labels.filter(label => lineNumber >= label.startLine && lineNumber <= label.endLine)
   }
 
-  // Get the primary label to display (first one)
+  // Get the primary label to display 
   const getLabelForLine = (lineNumber: number) => {
     return labels.find(label => lineNumber >= label.startLine && lineNumber <= label.endLine)
   }
 
   return (
+    // Main container for the code viewer
     <main className="code-viewer">
+      {/* Code header */}
       <div className="code-header">
         <span>{selectedFile?.filename || 'Select a file'}</span>
         {selectedFile && (
@@ -33,16 +36,18 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
             {loadingWholeFile ? 'Loading...' : 'Analyze Whole File (LLM)'}
           </button>
         )}
-
+        {/* Analyze segment button */}
         <button onClick={handleSegmentLabelCreation}>
           {loadingSegmentFile ? 'Loading...' : 'Analyze Segment (LLM)'}
         </button>
-
+        {/* Create manual label button */}
         <button onClick={handleManualLabelClick}>Create Manual Label</button>
+        {/* Toggle label panel button */}
         <button className="toggle-panel-btn" onClick={() => setShowLabelPanel(!showLabelPanel)}>Toggle Label Panel</button>
+        {/* Deselect all button */}
         {selectedLines.length > 0 && <button onClick={handleDeselectAll}>Deselect All</button>}
-
       </div>
+      {/* Code content */}
       <div className="code-content">
         {selectedFile ? (
           <div className="code-lines">
@@ -50,7 +55,6 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
               const lineNumber = index + 1
               const lineLabels = getLabelsForLine(lineNumber)
               const label = getLabelForLine(lineNumber)
-              const prevLabel = getLabelForLine(lineNumber - 1)
 
               // Determine label type for styling
               const hasManual = lineLabels.some(labelItem => labelItem.created === 'manual' || labelItem.created === 'human')
@@ -65,6 +69,7 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
               const uniqueLabels: any[] = []
               const seenLabelNames = new Set<string>()
 
+              // Get unique labels starting at this line
               for (const labelItem of labelsStartingHere) {
                 if (!seenLabelNames.has(labelItem.label)) {
                   uniqueLabels.push(labelItem)
@@ -72,14 +77,14 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
                 }
               }
 
-              // Show labels: when overlapping, prefer manual; if no manual, show unique LLM
+              //When labels are overlapping, prefer manual
               const labelsToShow = isOverlapping
                 ? (uniqueLabels.filter(labelItem => labelItem.created === 'manual' || labelItem.created === 'human').length > 0
                   ? uniqueLabels.filter(labelItem => labelItem.created === 'manual' || labelItem.created === 'human')
                   : uniqueLabels)
                 : uniqueLabels
-
               return (
+                //Return the line
                 <div
                   key={index}
                   className={`code-line 
@@ -91,8 +96,11 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
                     ${(labelsStartingHere.length > 0 || labelsEndingOnPrevLine.length > 0) ? 'label-boundary' : ''}`}
                   onClick={(e) => handleLineClick(lineNumber, e)}
                 >
+                  {/* Return the line number */}
                   <span className="line-number">{lineNumber}</span>
+                  {/* Return the line content */}
                   <span className="line-content">{line}</span>
+                  {/* Return the labels */}
                   {labelsToShow.length > 0 && (
                     <div className="labels-container">
                       {labelsToShow.map((labelItem, labelIndex) => (

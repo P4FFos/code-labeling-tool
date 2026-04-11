@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
 import './App.css'
-import RepositoryInput from './components/RepositoryInput'
-import FileExplorer from './components/FileExplorer'
-import CodeViewer from './components/CodeViewer'
-import LabelInfo from './components/DetailedLabelInfo'
-import Header from './components/Header'
-import ManualLabelModal from './components/ManualLabelCreation'
-import LoginPage from './components/LoginPage'
+import RepositoryInput from './components/Pages/RepositoryInputPage'
+import FileExplorer from './components/Panels/FileExplorerPanel'
+import CodeViewer from './components/Panels/CodeViewerPanel'
+import LabelInfo from './components/Panels/LabelInfoPanel'
+import Header from './components/Panels/HeaderPanel'
+import ManualLabelModal from './components/Panels/ManualLabelCreationPanel'
+import LoginPage from './components/Pages/LoginPage'
 
 type UserRepository = {
   id: string
@@ -60,25 +60,31 @@ function App() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+    // Error handling
     setLoginError('')
+    // Trim whitespace from username and password
     const trimmedUserName = userName.trim();
     const trimmedPassword = password.trim();
-    if (!trimmedPassword || !trimmedUserName){
+    // Error handling
+    if (!trimmedPassword || !trimmedUserName) {
       setLoginError('Username and password are required');
       return;
     }
+    // Set loading state
     setLoginLoading(true)
 
     try {
+      // POST /users/login endpoint to login a user
       const response = await fetch('http://localhost:3000/api/users/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
       })
-
+      // Error handling
       if (!response.ok) throw new Error('Invalid Username/Password')
-
+      // Get user ID from response
       const res = await response.json()
+      // Set user ID and clear password
       setUserId(res.id)
       setPassword('')
     } catch (error) {
@@ -87,7 +93,7 @@ function App() {
       setLoginLoading(false)
     }
   }
-
+  // Logout function
   const handleLogout = () => {
     setUserId('')
     setRepositoryId('')
@@ -97,48 +103,55 @@ function App() {
     setUserRepositories([])
     setReposError('')
   }
-
+  // Get user repositories
   useEffect(() => {
     if (userId) {
       handleUserRepositories(userId)
     }
   }, [userId])
-
+  // Create account function
   const handleCreateAccount = async () => {
     setLoginError('')
+    // Trim whitespace from username and password
     const trimmedUserName = userName.trim();
     const trimmedPassword = password.trim();
-    if (!trimmedPassword || !trimmedUserName){
+    // Error handling
+    if (!trimmedPassword || !trimmedUserName) {
       setLoginError('Username and password are required');
-      return; 
+      return;
     }
+    // Set loading state
     setCreating(true)
     try {
+      // POST /users endpoint to create a new user
       const response = await fetch('http://localhost:3000/api/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
       })
+      // Error handling
       if (!response.ok) throw new Error('Cant create account')
       const res = await response.json()
       setUserId(res.id)
       setPassword('')
     } catch (error) {
+      // Error handling
       setLoginError(error instanceof Error ? error.message : 'Create account failed')
     } finally {
       setCreating(false)
     }
   }
-
+  // Get user repositories
   const handleUserRepositories = async (currentUserId: string) => {
     if (!currentUserId) return
     setReposLoading(true)
     setReposError('')
-
+    // Error handling
     try {
+      // GET /users/:userId endpoint to get user repositories
       const response = await fetch(`http://localhost:3000/api/users/${currentUserId}`)
       if (!response.ok) throw new Error('Failed to load repositories')
-
+      // Get repositories from response
       const res = await response.json()
       setUserRepositories(res.repositories || [])
     } catch (error) {
@@ -147,7 +160,7 @@ function App() {
       setReposLoading(false)
     }
   }
-
+  // Open repository
   const handleOpenRepository = (id: string, name: string) => {
     setRepositoryId(id)
     setRepoName(name)
@@ -155,18 +168,22 @@ function App() {
 
   // ------------ Repository & File Management ------------//
 
-  // Handle form submission to parse repository
+  // Parse repository
   const handleSubmit = async (e: any) => {
     e.preventDefault()
     setLoadingWholeFile(true)
     try {
+      // POST /repository-parsing/parse endpoint to parse a repository with a URL
       const response = await fetch('http://localhost:3000/api/repository-parsing/parse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: repoUrl, userId }),
       })
+      // Error handling
       if (!response.ok) throw new Error('Failed to parse repository')
+      // Get repository data from response
       const data = await response.json()
+      // Set repository name and ID
       setRepoName(data.name)
       setRepositoryId(data.repositoryId)
     } catch (error) {
@@ -177,9 +194,10 @@ function App() {
     }
   }
 
-  // Fetch files when repository ID is set
+  // Get files for a repository
   useEffect(() => {
     if (repositoryId) {
+      // GET /repository-parsing/:repositoryId/files endpoint to get all files for a repository
       fetch(`http://localhost:3000/api/repository-parsing/${repositoryId}/files`)
         .then(response => {
           if (!response.ok) throw new Error('Failed to fetch files')
@@ -193,17 +211,21 @@ function App() {
     }
   }, [repositoryId])
 
-  // Load file content when a file is selected
+  // Load file by ID
   const loadFile = async (fileId: string) => {
+    // GET /repository-parsing/files/:fileId endpoint to get a specific file by ID
     fetch(`http://localhost:3000/api/repository-parsing/files/${fileId}`)
+      // Error handling
       .then(response => {
         if (!response.ok) throw new Error('Failed to load file')
         return response.json()
       })
+      // Set selected file and load labels for file
       .then(data => {
         setSelectedFile(data)
         loadLabelsForFile(data.id)
       })
+      // Error handling
       .catch(error => {
         console.error(error)
         alert('Failed to load file')
@@ -231,6 +253,7 @@ function App() {
     setLastClickedLine(lineNumber)
   }
 
+  // Handle deselect all lines
   const handleDeselectAll = () => {
     setSelectedLines([])
     setLastClickedLine(null)
@@ -240,11 +263,14 @@ function App() {
 
   // Load labels for the selected file
   const loadLabelsForFile = async (fileId: string) => {
+    // GET /labels endpoint to get all labels
     fetch('http://localhost:3000/api/labels')
+      // Error handling
       .then(response => {
         if (!response.ok) throw new Error('Failed to fetch labels')
         return response.json()
       })
+      // Filter labels for current file
       .then(allLabels => {
         // Filter labels for current file
         const fileLabels = allLabels
@@ -274,28 +300,31 @@ function App() {
     if (!confirm(`Do you want to start the whole file analysis?`)) {
       return
     }
+    // Set loading state
     setLoadingWholeFile(true)
     try {
+      // POST /llm/analyze endpoint to analyze a file
       const response = await fetch('http://localhost:3000/api/llm/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fileId: selectedFile.id, analyzeWholeFile: true }),
       })
+      // Error handling
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ message: 'Unknown error' }))
         throw new Error(errorData.message || 'Failed to analyze file')
       }
       const data = await response.json()
 
-      // Flatten labels (backend returns nested segment object)
-      const flattenedLabels = data.labels.map((label: any) => ({
+      // Format labels
+      const formattedLabels = data.labels.map((label: any) => ({
         ...label,
         startLine: label.segment.startLine,
         endLine: label.segment.endLine,
       }))
 
       // Add new labels to existing labels
-      setLabels(previousLabels => [...previousLabels, ...flattenedLabels])
+      setLabels(previousLabels => [...previousLabels, ...formattedLabels])
       alert('File analyzed successfully!')
     } catch (error: any) {
       alert('Failed to analyze file: ' + (error.message || 'Unknown error'))
@@ -305,14 +334,13 @@ function App() {
     }
   }
 
-  // Placeholder for LLM segment analysis (not implemented)
+  // LLM analysis for selected segment
   const handleSegmentLabelCreation = async () => {
     //Error handling
     if (!selectedFile) {
       alert('No file selected')
       return
     }
-
     if (selectedLines.length === 0) {
       alert('Please select lines first')
       return
@@ -320,31 +348,35 @@ function App() {
     if (!confirm(`Do you want to start the segment analysis?`)) {
       return
     }
+    // Calculate start and end lines
     const startLine = Math.min(...selectedLines)
     const endLine = Math.max(...selectedLines)
-
+    // Set loading state
     setLoadingSegmentFile(true)
+    // Analyse selected segment
     try {
+      // POST /llm/analyze endpoint to analyze a segment
       const response = await fetch('http://localhost:3000/api/llm/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fileId: selectedFile.id, analyzeWholeFile: false, startLine, endLine }),
       })
+      // Error handling
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ message: 'Unknown error' }))
         throw new Error(errorData.message || 'Failed to analyze segment')
       }
+      // Get response data
       const data = await response.json()
-
-      // Flatten labels (backend returns nested segment object)
-      const flattenedLabels = data.labels.map((label: any) => ({
+      // Format labels
+      const formattedLabels = data.labels.map((label: any) => ({
         ...label,
         startLine: label.segment.startLine,
         endLine: label.segment.endLine,
       }))
 
       // Add new labels to existing labels
-      setLabels(previousLabels => [...previousLabels, ...flattenedLabels])
+      setLabels(previousLabels => [...previousLabels, ...formattedLabels])
       handleDeselectAll()  // Clear selection after successful analysis
       alert('Segment analyzed successfully!')
     } catch (error: any) {
@@ -362,12 +394,11 @@ function App() {
       alert('No file selected')
       return
     }
-
     if (selectedLines.length === 0) {
       alert('Please select lines first')
       return
     }
-
+    // Calculate start and end lines
     const startLine = Math.min(...selectedLines)
     const endLine = Math.max(...selectedLines)
 
@@ -381,12 +412,12 @@ function App() {
     const hasManualOverlap = labels
       .filter(label => label.created === 'manual' || label.created === 'human')
       .some(label => !(endLine < label.startLine || startLine > label.endLine))
-
+    // Alert if there is an overlap
     if (hasManualOverlap) {
       alert('The selected segment overlaps with an existing manual label. Manual labels cannot overlap with each other.')
       return
     }
-
+    // Open modal
     setShowManualModal(true)
   }
 
@@ -396,12 +427,14 @@ function App() {
       alert('Label name cannot be empty')
       return
     }
-
+    // Calculate start and end lines
     const startLine = Math.min(...selectedLines)
     const endLine = Math.max(...selectedLines)
-
+    // Set loading state
     setIsCreatingManualLabel(true)
+    // Create label
     try {
+      // POST /labels/create endpoint to create a label
       const response = await fetch('http://localhost:3000/api/labels/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -413,19 +446,20 @@ function App() {
           description: description || null
         }),
       })
-
+      // Error handling
       if (!response.ok) throw new Error('Failed to create label')
-
+      // Get response data
       const newLabel = await response.json()
-      // Flatten the segment data to match frontend expectations
-      const flattenedLabel = {
+      // Format labels
+      const formattedLabel = {
         ...newLabel,
         startLine: newLabel.segment.startLine,
         endLine: newLabel.segment.endLine,
         description: description,
         created: newLabel.created || 'manual'  // Ensure created field is set
       }
-      setLabels(previousLabels => [...previousLabels, flattenedLabel])
+      // Add new label to existing labels
+      setLabels(previousLabels => [...previousLabels, formattedLabel])
       setShowManualModal(false)
       handleDeselectAll()
     } catch (error) {
@@ -458,13 +492,15 @@ function App() {
 
       if (!response.ok) throw new Error('Failed to accept label')
       const acceptedLabel = await response.json()
-      const flattenedLabel = {
+      // Format labels
+      const formattedLabel = {
         ...acceptedLabel,
         startLine: acceptedLabel.segment?.startLine ?? label.startLine,
         endLine: acceptedLabel.segment?.endLine ?? label.endLine
       }
+      // Update labels
       const newLabels = [...labels]
-      newLabels[index] = flattenedLabel
+      newLabels[index] = formattedLabel
       setLabels(newLabels)
       alert('Label accepted successfully!')
       if (onComplete) onComplete()
@@ -480,14 +516,15 @@ function App() {
       alert('Cannot reject label without ID')
       return
     }
-
+    // Method to reject a label
     try {
+      // DELETE /labels/suggested/:id/reject endpoint to reject a label
       const response = await fetch(`http://localhost:3000/api/labels/suggested/${label.id}/reject`, {
         method: 'DELETE',
       })
-
+      // Error handling
       if (!response.ok) throw new Error('Failed to reject label')
-
+      // Update labels
       const newLabels = [...labels]
       newLabels.splice(index, 1)
       setLabels(newLabels)
@@ -504,13 +541,14 @@ function App() {
       alert('Cannot update label without ID')
       return
     }
-
+    // Error handling
     if (!updatedLabel.label || updatedLabel.label.trim() === '') {
       alert('Label name cannot be empty')
       return
     }
-
+    // Method to update a label
     try {
+      // PATCH /labels/:id endpoint to update a label
       const response = await fetch(`http://localhost:3000/api/labels/${label.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -519,7 +557,7 @@ function App() {
           description: updatedLabel.description
         })
       })
-
+      // Error handling
       if (!response.ok) throw new Error('Failed to update label')
 
       // Update local state
@@ -535,24 +573,26 @@ function App() {
   // Label delete logic for the detailed info panel
   const handleLabelDelete = async (index: number, onComplete?: () => void) => {
     const label = labels[index]
+    // Error handling
     if (!label || !label.id) {
       alert('Cannot delete label without ID')
       if (onComplete) onComplete()
       return
     }
-
     if (!confirm(`Are you sure you want to delete the label "${label.label}"?`)) {
       if (onComplete) onComplete()
       return
     }
-
+    // Method to delete a label by id
     try {
+      // DELETE /labels/:id endpoint to delete a label
       const response = await fetch(`http://localhost:3000/api/labels/${label.id}`, {
         method: 'DELETE',
       })
-
+      // Error handling
       if (!response.ok) throw new Error('Failed to delete label')
 
+      // Update local state
       const newLabels = [...labels]
       newLabels.splice(index, 1)
       setLabels(newLabels)
@@ -579,7 +619,9 @@ function App() {
     <div className="app-container">
       <Header repoName={repoName} setRepositoryId={setRepositoryId} onLogout={handleLogout} />
       <div className={`workspace ${showLabelPanel ? '' : 'workspace-no-panel'}`}>
+        {/* File explorer */}
         <FileExplorer files={files} selectedFile={selectedFile} loadFile={loadFile} />
+        {/* Code viewer */}
         <CodeViewer
           selectedFile={selectedFile}
           selectedLines={selectedLines}
@@ -592,8 +634,8 @@ function App() {
           setShowLabelPanel={setShowLabelPanel}
           showLabelPanel={showLabelPanel}
           loadingWholeFile={loadingWholeFile}
-          loadingSegmentFile={loadingSegmentFile}
-        />
+          loadingSegmentFile={loadingSegmentFile} />
+        {/* Label info panel */}
         {showLabelPanel && <LabelInfo
           labels={labels}
           onEditLabelPanel={handleLabelEdit}
@@ -601,6 +643,7 @@ function App() {
           onAcceptLabel={handleLLMLabelAccept}
           onRejectLabel={handleLLMLabelReject} />}
       </div>
+      {/* Manual label modal */}
       <ManualLabelModal
         isOpen={showManualModal}
         onClose={() => setShowManualModal(false)}
