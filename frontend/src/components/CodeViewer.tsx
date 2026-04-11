@@ -59,6 +59,7 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
 
               // Get labels that start at this line
               const labelsStartingHere = lineLabels.filter(labelItem => labelItem.startLine === lineNumber)
+              const labelsEndingOnPrevLine = labels.filter(labelItem => labelItem.endLine === lineNumber - 1)
 
               // Remove duplicate label names (keep only one if same name)
               const uniqueLabels: any[] = []
@@ -87,7 +88,7 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
                     ${hasManual && !hasLLM ? 'manual-label' : ''}
                     ${hasLLM && !hasManual ? 'llm-label' : ''}
                     ${isOverlapping ? 'overlapping-label' : ''}
-                    ${label && prevLabel && label !== prevLabel ? 'label-boundary' : ''}`}
+                    ${(labelsStartingHere.length > 0 || labelsEndingOnPrevLine.length > 0) ? 'label-boundary' : ''}`}
                   onClick={(e) => handleLineClick(lineNumber, e)}
                 >
                   <span className="line-number">{lineNumber}</span>
