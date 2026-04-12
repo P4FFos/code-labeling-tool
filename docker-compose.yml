@@ -30,18 +30,23 @@ services:
       - ollama:/root/.ollama
     ports:
       - "11434:11434"
+    profiles: ["model"]
 
   ml-service:
     build: ./ml-service
     ports: 
       - "8000:8000"
-    depends_on:
-      - ml-model
     environment:
       - PORT=8000
-      - OLLAMA_URL=http://ml-model:11434
+      - OLLAMA_URL=http://host.docker.internal:11434
       - MODEL_NAME=codellama:7b-instruct
-    
+  
+  ml-service-docker-model:
+    extends: ml-service
+    profiles: ["model"]
+    environment: 
+      - OLLAMA_URL=http://ml-model:11434
+
   frontend:
     build: ./frontend
     ports:

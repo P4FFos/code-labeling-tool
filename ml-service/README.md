@@ -1,3 +1,16 @@
+## Usage
+
+Service supports two running profiles:
+
+1(Default): Ollama model runs on host machine;
+
+2: Ollama model runs inside docker environment.
+
+To use the second profile, add environmental variable `COMPOSE_PROFILES=model`:
+
+```bash
+COMPOSE_PROFILES=model docker compose up
+```
 ## Debug
 To run service separately:
 
