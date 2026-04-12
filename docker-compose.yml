@@ -39,7 +39,7 @@ services:
     environment:
       - PORT=8000
       - OLLAMA_URL=http://host.docker.internal:11434
-      - MODEL_NAME=codellama:7b-instruct
+      - MODEL_NAME=${MODEL_NAME:-codellama:7b-instruct}
   
   ml-service-docker-model:
     extends: ml-service
