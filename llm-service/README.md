@@ -1,27 +1,32 @@
-## Setup
+## Usage
 
-1. Install Ollama:
+Service supports two running profiles:
 
-        https://ollama.com/download
+1(Default): Ollama model runs on host machine;
 
-2. Pull the model:
+2: Ollama model runs inside docker environment.
 
-        scripts/pull_model.py
+To use the second profile, add environmental variable `COMPOSE_PROFILES=model`:
 
-3. Create basic .env file:
+```bash
+COMPOSE_PROFILES=model docker compose up
+```
+## Debug
+To run service separately:
 
-        OLLAMA_URL=http://localhost:11434
-
-        MODEL_NAME=codellama:7b-python
-
-4. Install dependencies:
-
-    ```pip install -r requirements.txt```
-
-6. Run the service:
-
-    ```uvicorn app.main:app --reload --port 8001```
-
-7. Test it:
-
-    ```curl http://localhost:8001/api/llm/health```
+1. Run Ollama container:
+```bash
+docker run -d -v ollama:/root/.ollama -p 11434:11434 --name ollama ollama/ollama
+```
+2. Build ML-service container:
+```bash
+docker build -t ml-service .
+```
+3. Run ML-container:
+```bash
+docker run -p 8000:8000 --env PORT=8000 --env OLLAMA_URL=http://localhost:11434 --env MODEL=codellama:7b-instruct ml-service
+```
+4. Test service:
+```bash
+curl http://localhost:8000/api/llm/health
+```
