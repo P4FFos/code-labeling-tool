@@ -17,7 +17,7 @@ export function useLabels() {
   // Load labels for a specific file
   const loadLabelsForFile = async (fileId: string) => {
     // Fetch labels for this specific file only
-    fetch(`http://localhost:3000/api/labels/file/${fileId}`)
+    fetch(`${URL}/api/labels/file/${fileId}`)
       .then(response => {
         if (!response.ok) throw new Error('Failed to fetch labels')
         return response.json()
@@ -100,7 +100,7 @@ export function useLabels() {
 
     try {
       // Send label creation request to backend
-      const response = await fetch('http://localhost:3000/api/labels/create', {
+      const response = await fetch(`${URL}/api/labels/create`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -157,7 +157,7 @@ export function useLabels() {
 
     try {
       // Send update request to backend
-      const response = await fetch(`http://localhost:3000/api/labels/${label.id}`, {
+      const response = await fetch(`${URL}/api/labels/${label.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -198,7 +198,7 @@ export function useLabels() {
 
     try {
       // Send deletion request to backend
-      const response = await fetch(`http://localhost:3000/api/labels/${label.id}`, {
+      const response = await fetch(`${URL}/api/labels/${label.id}`, {
         method: 'DELETE',
       })
 
@@ -229,7 +229,7 @@ export function useLabels() {
 
     try {
       // Send accept request to backend
-      const response = await fetch(`http://localhost:3000/api/labels/suggested/${label.id}/accept`, {
+      const response = await fetch(`${URL}/api/labels/suggested/${label.id}/accept`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -274,7 +274,7 @@ export function useLabels() {
 
     try {
       // Send reject (delete) request to backend
-      const response = await fetch(`http://localhost:3000/api/labels/suggested/${label.id}/reject`, {
+      const response = await fetch(`${URL}/api/labels/suggested/${label.id}/reject`, {
         method: 'DELETE',
       })
 

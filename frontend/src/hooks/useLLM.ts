@@ -24,7 +24,7 @@ export function useLLM() {
     setLoadingWholeFile(true)
 
     try {
-      const response = await fetch('http://localhost:3000/api/llm/analyze', {
+      const response = await fetch(`${URL}/api/llm/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fileId: selectedFile.id, analyzeWholeFile: true }),
@@ -82,7 +82,7 @@ export function useLLM() {
     setLoadingSegmentFile(true)
 
     try {
-      const response = await fetch('http://localhost:3000/api/llm/analyze', {
+      const response = await fetch(`${URL}/api/llm/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
