@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 // Custom hook for label management (CRUD operations)
 export function useLabels() {
+  const URL = import.meta.env.VITE_URL
   // Array of labels for the currently selected file
   const [labels, setLabels] = useState<any[]>([])
 

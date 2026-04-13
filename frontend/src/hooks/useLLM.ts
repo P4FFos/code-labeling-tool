@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 // Custom hook for LLM analysis operations
 export function useLLM() {
+  const URL = import.meta.env.VITE_URL
   // Loading state for whole file analysis
   const [loadingWholeFile, setLoadingWholeFile] = useState(false)
 

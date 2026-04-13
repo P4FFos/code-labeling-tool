@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 
 // Custom hook for repository and file management
 export function useRepository() {
+  const URL = import.meta.env.VITE_URL
   // Repository URL input state
   const [repoUrl, setRepoUrl] = useState('')
 

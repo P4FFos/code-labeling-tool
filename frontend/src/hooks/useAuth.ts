@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 
+
 type UserRepository = {
   id: string
   name: string
@@ -9,6 +10,7 @@ type UserRepository = {
 
 // Custom hook for authentication and user management
 export function useAuth() {
+  const URL = import.meta.env.VITE_URL
   // User authentication state
   const [userId, setUserId] = useState('')
 
@@ -134,7 +136,7 @@ export function useAuth() {
 
     try {
       // Fetch user data including repositories
-      const response = await fetch(`http://localhost:3000/api/users/${currentUserId}`)
+      const response = await fetch(`${URL}/api/users/${currentUserId}`)
       if (!response.ok) throw new Error('Failed to load repositories')
 
       // Extract repositories from response
