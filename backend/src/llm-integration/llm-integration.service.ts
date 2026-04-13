@@ -106,7 +106,8 @@ async analyze(dto: LlmAnalyzeDto) {
     };
 
     // send the request, get the response
-    const response = await fetch('http://localhost:8001/api/llm/analyze', {
+    const mlServiceUrl = process.env.ML_SERVICE_URL ?? 'http://localhost:8001/'
+    const response = await fetch(`${mlServiceUrl}/api/llm/analyze`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(request),
