@@ -28,10 +28,10 @@ export class LabelsController {
     return this.labelsService.findOneSuggested(id);
   }
 
-  // GET /api/labels endpoint to get all labels from the database
-  @Get()
-  findAll() {
-    return this.labelsService.findAll();
+  // GET /api/labels/file/:fileId endpoint to get labels for a specific file
+  @Get('file/:fileId')
+  findByFile(@Param('fileId') fileId: string) {
+    return this.labelsService.findByFile(fileId);
   }
 
   // GET /api/labels/:id endpoint to get a specific label by id

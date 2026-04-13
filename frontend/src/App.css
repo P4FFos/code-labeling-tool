@@ -235,32 +235,36 @@
   background-color: #d4edda;
 }
 
-/* Add top border when overlap starts (previous line is not overlapping) */
-.code-line:not(.overlapping-label)+.code-line.overlapping-label {
-  border-top: 2px solid #6c757d;
+/* Label borders - each label type gets its own color */
+/* Borders overlap to avoid double thickness when labels are adjacent */
+
+/* Manual label borders - blue */
+.code-line.manual-label-start {
+  border-top: 2px solid #007bff;
+  margin-top: -2px;
+  padding-top: 2px;
 }
 
-/* Add bottom border when overlap ends (next line is not overlapping) */
-.code-line.overlapping-label+.code-line:not(.overlapping-label) {
-  border-top: 2px solid #6c757d;
+.code-line.manual-label-end {
+  border-bottom: 2px solid #007bff;
 }
 
-/* Selected state always wins - highest specificity */
+/* LLM label borders - yellow */
+.code-line.llm-label-start {
+  border-top: 2px solid #ffc107;
+  margin-top: -2px;
+  padding-top: 2px;
+}
+
+.code-line.llm-label-end {
+  border-bottom: 2px solid #ffc107;
+}
+
 .code-line.selected.manual-label,
 .code-line.selected.llm-label,
 .code-line.selected.overlapping-label,
 .code-line.selected.labeled {
   background-color: #cce5ff !important;
-}
-
-/* Segment labeled line highlighting - different color */
-.code-line.segment-labeled {
-  background-color: #d1ecf1;
-}
-
-/* Border between different labeled segments */
-.code-line.label-boundary {
-  border-top: 2px solid #6c757d;
 }
 
 /* Line number */

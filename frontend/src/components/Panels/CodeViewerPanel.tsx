@@ -61,9 +61,9 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
               const hasLLM = lineLabels.some(labelItem => labelItem.created === 'llm')
               const isOverlapping = lineLabels.length > 1
 
-              // Get labels that start at this line
+              // Get labels that start or end at this line
               const labelsStartingHere = lineLabels.filter(labelItem => labelItem.startLine === lineNumber)
-              const labelsEndingOnPrevLine = labels.filter(labelItem => labelItem.endLine === lineNumber - 1)
+              const labelsEndingHere = lineLabels.filter(labelItem => labelItem.endLine === lineNumber)
 
               // Remove duplicate label names (keep only one if same name)
               const uniqueLabels: any[] = []
@@ -93,7 +93,10 @@ function CodeViewer({ selectedFile, selectedLines, handleLineClick, handleLabelC
                     ${hasManual && !hasLLM ? 'manual-label' : ''}
                     ${hasLLM && !hasManual ? 'llm-label' : ''}
                     ${isOverlapping ? 'overlapping-label' : ''}
-                    ${(labelsStartingHere.length > 0 || labelsEndingOnPrevLine.length > 0) ? 'label-boundary' : ''}`}
+                    ${labelsStartingHere.some(l => l.created === 'manual' || l.created === 'human') ? 'manual-label-start' : ''}
+                    ${labelsStartingHere.some(l => l.created === 'llm') ? 'llm-label-start' : ''}
+                    ${labelsEndingHere.some(l => l.created === 'manual' || l.created === 'human') ? 'manual-label-end' : ''}
+                    ${labelsEndingHere.some(l => l.created === 'llm') ? 'llm-label-end' : ''}`}
                   onClick={(e) => handleLineClick(lineNumber, e)}
                 >
                   {/* Return the line number */}

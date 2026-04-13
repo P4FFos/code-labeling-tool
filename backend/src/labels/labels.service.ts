@@ -55,9 +55,12 @@ export class LabelsService {
     return this.labelRepository.save(label);
   }
 
-  // Returns all labels including their linked code segments
-  async findAll(): Promise<LabelEntity[]> {
-    return await this.labelRepository.find({ relations: ['segment'] });
+  // Returns all labels for a specific file
+  async findByFile(fileId: string): Promise<LabelEntity[]> {
+    return await this.labelRepository.find({
+      where: { segment: { fileId } },
+      relations: ['segment'],
+    });
   }
 
   // Find label by ID
@@ -91,7 +94,7 @@ export class LabelsService {
     return this.findOne(id);
   }
 
-  // Remove a label from the databas
+  // Remove a label from the database
   async remove(id: string): Promise<void> {
     const result = await this.labelRepository.delete(id);
     if (result.affected === 0) throw new NotFoundException(`LabelEntity ${id} not found!`);
