@@ -1,9 +1,13 @@
 import httpx
+import os
 
 
 async def prompt_model(prompt: str) -> str:
+    OLLAMA_URL = os.environ.get("OLLAMA_URL")
+    MODEL_NAME = os.environ.get("MODEL_NAME")
+
     payload = {
-        "model": "codellama:7b-instruct",
+        "model": MODEL_NAME,
         "prompt": prompt,
         "stream": False,
         "options": {
@@ -14,7 +18,7 @@ async def prompt_model(prompt: str) -> str:
 
     async with httpx.AsyncClient(timeout=1000) as client:
         response = await client.post(
-            f"http://localhost:11434/api/generate",
+            f"{OLLAMA_URL}/api/generate",
             json=payload,
         )
         response.raise_for_status()

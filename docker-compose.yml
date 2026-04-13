@@ -24,9 +24,28 @@ services:
         - DB_SYNCHRONIZE=true
         - ML_SERVICE_URL=http://llm-service:8000
 
-  llm-service:
-    build: ./llm-service
-    command: tail -f /dev/null  # Keeps the container alive without any code (we haven't implemented this yet)
+  ml-model:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+    profiles: ["model"]
+
+  ml-service:
+    build: ./ml-service
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - MODEL_NAME=${MODEL_NAME:-codellama:7b-instruct}
+
+  ml-service-docker-model:
+    extends: ml-service
+    profiles: ["model"]
+    environment:
+      - OLLAMA_URL=http://ml-model:11434
 
   frontend:
     build: ./frontend
@@ -34,3 +53,6 @@ services:
       - "5173:80"
     depends_on:
       - backend
+
+volumes:
+  ollama:
