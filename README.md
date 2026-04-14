@@ -1,29 +1,44 @@
 # Code Labeling Tool for Machine-Learning-Enabled Software Systems
 
-## Service description
 - Frontend - React 19 + TypeScript with Vite
 - Backend - NestJS REST API with TypeORM
 - Database - PostgreSQL
 - LLM Service - Python FastApi microservice
 - LLM Model - Ollama (codellama:7b-instruct)
 
-## Quick Start
-### Docker
+# Docker
 
+### 1. Run tool fully in Docker environment
 ```bash
+git clone https://git.chalmers.se/stefantr/code-labeling-tool.git
 
-git clone https://git.chalmers.se/stefantr/code-labeling-tool-for-machine-learning-enabled-software-systems.git
+cd code-labeling-tool
 
-cd code-labeling-tool-for-machine-learning-enabled-software-systems
+cp .env.example .env
 
 docker compose up --build
 ```
 
-Open http://localhost:5173 in your browser
+### 2. Run tool with the LLM model on host machine
+```bash
+git clone https://git.chalmers.se/stefantr/code-labeling-tool.git
+```
+In order to use local LLM model, first download Ollama client at: https://ollama.com/download. After that pull LLM model to the host machine:
+```bash
+cd llm-service/scripts
+python3 pull_model.py
+```
+Run Docker container:
+```bash
+cd code-labeling-tool
+docker compose up --build
+```
 
-### Local
+Open http://localhost:5173 in your browser.
 
-#### 1. Backend
+# Local
+
+### 1. Backend
 ```bash
 cd backend
 cp .env.example .env
@@ -31,7 +46,7 @@ npm install
 npm run start:dev
 ```
 
-#### 2. Frontend
+### 2. Frontend
 
 ```bash
 cd frontend
@@ -40,34 +55,12 @@ npm install
 npm run dev
 ```
 
-#### 3. LLM Service
-Service supports two running profiles:
+### 3. LLM Service
 
-1(Default): Ollama model runs on host machine;
+In order to use LLM model, first download Ollama client at: https://ollama.com/download.
 
-2: Ollama model runs inside docker environment.
-
-#### To use the second profile, add environmental variable `COMPOSE_PROFILES=model`:
-
+After that pull the relevant model using provided script:
 ```bash
-COMPOSE_PROFILES=model docker compose up
-```
-
-#### To run service separately:
-
-1. Run Ollama container:
-```bash
-docker run -d -v ollama:/root/.ollama -p 11434:11434 --name ollama ollama/ollama
-```
-2. Build LLM-service container:
-```bash
-docker build -t llm-service .
-```
-3. Run llm-container:
-```bash
-docker run -p 8000:8000 --env PORT=8000 --env OLLAMA_URL=http://localhost:11434 --env MODEL=codellama:7b-instruct llm-service
-```
-4. Test service:
-```bash
-curl http://localhost:8000/api/llm/health
+cd llm-service/scripts
+python3 pull_model.py
 ```
