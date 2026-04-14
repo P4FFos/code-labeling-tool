@@ -41,7 +41,7 @@ class Segment(BaseModel):
     @model_validator(mode="after")
     def content_must_not_be_blank(self):
         if not self.content.strip():
-            raise ValueError(f"segment '{self.segment_range}' is empty")
+            raise ValueError(f"segment '{self.startLine}-{self.endLine}' is empty")
         return self
 
 
