@@ -21,7 +21,7 @@ docker compose up --build
 
 Open http://localhost:5173 in your browser
 
-### Local 
+### Local
 
 #### 1. Backend
 ```bash
@@ -40,7 +40,7 @@ npm install
 npm run dev
 ```
 
-#### 3. LLM Service 
+#### 3. LLM Service
 Service supports two running profiles:
 
 1(Default): Ollama model runs on host machine;
@@ -59,16 +59,15 @@ COMPOSE_PROFILES=model docker compose up
 ```bash
 docker run -d -v ollama:/root/.ollama -p 11434:11434 --name ollama ollama/ollama
 ```
-2. Build ML-service container:
+2. Build LLM-service container:
 ```bash
-docker build -t ml-service .
+docker build -t llm-service .
 ```
-3. Run ML-container:
+3. Run llm-container:
 ```bash
-docker run -p 8000:8000 --env PORT=8000 --env OLLAMA_URL=http://localhost:11434 --env MODEL=codellama:7b-instruct ml-service
+docker run -p 8000:8000 --env PORT=8000 --env OLLAMA_URL=http://localhost:11434 --env MODEL=codellama:7b-instruct llm-service
 ```
 4. Test service:
 ```bash
 curl http://localhost:8000/api/llm/health
 ```
-

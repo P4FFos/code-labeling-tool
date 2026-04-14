@@ -16,6 +16,7 @@ async def prompt_model(prompt: str) -> str:
         },
     }
 
+    print(f"Calling: {OLLAMA_URL}/api/generate")
     async with httpx.AsyncClient(timeout=1000) as client:
         response = await client.post(
             f"{OLLAMA_URL}/api/generate",

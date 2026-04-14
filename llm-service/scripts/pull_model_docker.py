@@ -2,9 +2,8 @@ import requests
 import os
 
 
-MODEL = os.environ['MODEL_NAME']
-OLLAMA_URL = os.environ['OLLAMA_URL']
-
+MODEL = os.environ["MODEL_NAME"]
+OLLAMA_URL = os.environ["OLLAMA_URL"]
 
 
 def pull_model(model, host=OLLAMA_URL) -> None:
@@ -22,17 +21,16 @@ def pull_model(model, host=OLLAMA_URL) -> None:
 
     print(f"\n {model} has been pulled.")
 
+
 def is_model_pulled(model, host=OLLAMA_URL) -> None:
     url = f"{host}/api/tags"
 
     resp = requests.get(url)
     data = resp.json()
-    for resp_model in data['models']:
-        if resp_model['name'] == model:
+    for resp_model in data["models"]:
+        if resp_model["name"] == model:
             return True
     return False
-
-
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ services:
         - DB_SYNCHRONIZE=true
         - ML_SERVICE_URL=http://llm-service:8000
 
-  ml-model:
+  llm-model:
     image: ollama/ollama
     volumes:
       - ollama:/root/.ollama
@@ -32,23 +32,27 @@ services:
       - "11434:11434"
     profiles: ["model"]
 
-  ml-service:
-    build: ./ml-service
+  llm-service:
+    build: ./llm-service
     ports:
       - "8000:8000"
     environment:
       - PORT=8000
+      - PYTHONPATH=/app
       - OLLAMA_URL=http://host.docker.internal:11434
       - MODEL_NAME=${MODEL_NAME:-codellama:7b-instruct}
 
-  ml-service-docker-model:
-    extends: ml-service
+  llm-service-docker-model:
+    extends: llm-service
     profiles: ["model"]
     environment:
-      - OLLAMA_URL=http://ml-model:11434
+      - OLLAMA_URL=http://llm-model:11434
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_URL: http://localhost:3000
     ports:
       - "5173:80"
     depends_on:

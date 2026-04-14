@@ -3,7 +3,7 @@ from datetime import datetime
 from app.core.llm_client import prompt_model
 from app.core.output_parser import parse_output
 from app.core.prompt_builder import build_prompt
-from app.models.schemas import Label, LabelRequest, LabelResponse, Segment
+from app.api.schemas import Label, LabelRequest, LabelResponse, Segment
 from fastapi import APIRouter
 
 router = APIRouter()

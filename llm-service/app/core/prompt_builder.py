@@ -1,4 +1,4 @@
-from app.models.schemas import Segment
+from app.api.schemas import Segment
 
 
 def build_prompt(segment: Segment, context: list[str]) -> str:

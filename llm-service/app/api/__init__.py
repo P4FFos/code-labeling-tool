@@ -1,3 +1,4 @@
-__all__ = ["routes"]
+__all__ = ["routes", "schemas"]
 
 from . import routes
+from . import schemas
