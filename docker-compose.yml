@@ -43,10 +43,13 @@ services:
       - MODEL_NAME=${MODEL_NAME:-codellama:7b-instruct}
 
   llm-service-docker-model:
-    extends: llm-service
+    build: ./llm-service
     profiles: ["model"]
     environment:
+      - PORT=8000
+      - PYTHONPATH=/app
       - OLLAMA_URL=http://llm-model:11434
+      - MODEL_NAME=${MODEL_NAME:-codellama:7b-instruct}
 
   frontend:
     build:
