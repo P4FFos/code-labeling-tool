@@ -2,29 +2,28 @@ import { Injectable } from '@nestjs/common';
 import { LlmAnalyzeDto } from './dto/llm-analyze.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { RepositoryFile } from '../common/database/file.entity';
-import { LabelsService } from '../labels/labels.service';
+import { FileEntity } from '../database/file.entity';
 import { SegmentationService } from '../segmentation/segmentation.service';
 import { StaticAnalysisService } from '../static-analysis/static-analysis.service';
-import { CodeSegment } from '../common/database/segment.entity';
-import { Label } from '../common/database/label.entity';
+import { SegmentEntity } from '../database/segment.entity';
+import { LabelEntity } from '../database/label.entity';
 
 // service for LLM integration
 @Injectable()
 export class LlmIntegrationService {
   constructor(
-    @InjectRepository(RepositoryFile)
-    private fileRepository: Repository<RepositoryFile>,
+    @InjectRepository(FileEntity)
+    private fileRepository: Repository<FileEntity>,
+    @InjectRepository(SegmentEntity)
+    private segmentRepository: Repository<SegmentEntity>,
+    @InjectRepository(LabelEntity)
+    private labelRepository: Repository<LabelEntity>,
     private readonly segmentationService: SegmentationService,
     private readonly staticAnalysisService: StaticAnalysisService,
-    @InjectRepository(CodeSegment)
-    private codeSegmentRepository: Repository<CodeSegment>,
-    @InjectRepository(Label)
-    private labelRepository: Repository<Label>,
-  ) {}
+  ) { }
 
   // main function which we use to analyze the whole file/segment with LLM
-async analyze(dto: LlmAnalyzeDto) {
+  async analyze(dto: LlmAnalyzeDto) {
     // find file by id and run static analysis for llm context
     const file = await this.fileRepository.findOne({ where: { id: dto.fileId } });
     if (!file) { throw new Error('File not found'); }
@@ -36,19 +35,19 @@ async analyze(dto: LlmAnalyzeDto) {
     try {
       const context = await this.staticAnalysisService.analyzeFile(dto.fileId);
 
-      let segments: CodeSegment[] = [];
+      let segments: SegmentEntity[] = [];
 
-    // check if user want to analyze the whole file
+      // check if user want to analyze the whole file
       if (dto.analyzeWholeFile) {
-      // call segmentatoin
+        // call segmentatoin
         segments = await this.segmentationService.segmentFile(dto.fileId);
       } else {
-      // create a segment based on which lines user selected
+        // create a segment based on which lines user selected
         segments = await this.userSelectedSegment(file, dto);
       }
 
-    // send everthing to the llm and get the async/await response
-    const llmResponse = await this.send({ fileId: dto.fileId, context, segments: segments, });
+      // send everything to the llm and get the async/await response
+      const llmResponse = await this.send({ fileId: dto.fileId, context, segments: segments, });
 
       // save the labels into the DB
       const labels = await this.saveLabels(llmResponse, segments);
@@ -56,9 +55,9 @@ async analyze(dto: LlmAnalyzeDto) {
       // Set status: Processed
       file.status = 'processed';
       await this.fileRepository.save(file);
-      
+
       // return the response
-          return { fileId: file.id, analyzeWholeFile: dto.analyzeWholeFile, context, labels: labels };
+      return { fileId: file.id, analyzeWholeFile: dto.analyzeWholeFile, context, labels: labels };
 
     } catch (error) {
       // Set status: Failed
@@ -68,33 +67,33 @@ async analyze(dto: LlmAnalyzeDto) {
     }
   }
 
-  // fucntion to create segment for user selected lines
-  private async userSelectedSegment(file: RepositoryFile, dto: LlmAnalyzeDto): Promise<CodeSegment[]> {
+  // function to create segment for user selected lines
+  private async userSelectedSegment(file: FileEntity, dto: LlmAnalyzeDto): Promise<SegmentEntity[]> {
     // split the file into lines and get the selected lines
     const lines = file.content.split('\n');
-    const selected = lines.slice(dto.startLine! - 1, dto.endLine).join('\n');
+    const selectedContent = lines.slice(dto.startLine! - 1, dto.endLine).join('\n');
 
     // create an entity for segment
-    const segment = this.codeSegmentRepository.create({
+    const segment = this.segmentRepository.create({
       fileId: file.id,
       type: 'userSelected',
       startLine: dto.startLine,
       endLine: dto.endLine,
-      content: selected,
+      content: selectedContent,
       humanCreated: false,
     });
 
     // save segment in the DB
-    const savedSegment = await this.codeSegmentRepository.save(segment);
+    const savedSegment = await this.segmentRepository.save(segment);
 
     // return user segment
     return [savedSegment];
   }
 
   // send the request to the llm and wait for the response
-  private async send(payload: { fileId: string, context: string[], segments: CodeSegment[] }) {
+  private async send(payload: { fileId: string, context: string[], segments: SegmentEntity[] }) {
     // form the request body
-    const request = {
+    const requestBody = {
       fileId: payload.fileId,
       context: payload.context,
       segments: payload.segments.map((segment) => ({
@@ -106,19 +105,19 @@ async analyze(dto: LlmAnalyzeDto) {
     };
 
     // send the request, get the response
-    const mlServiceUrl = process.env.ML_SERVICE_URL ?? 'http://localhost:8001/'
+    const mlServiceUrl = process.env.ML_SERVICE_URL ?? 'http://localhost:8001'
     const response = await fetch(`${mlServiceUrl}/api/llm/analyze`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request),
+      body: JSON.stringify(requestBody),
     });
 
     // return the response
     return await response.json();
   }
 
-  // funcition to save labels to the DB
-  private async saveLabels(llmResponse: any, segments: CodeSegment[]) {
+  // function to save labels to the DB
+  private async saveLabels(llmResponse: any, segments: SegmentEntity[]) {
     const savedLabels = [];
 
     // loop through response and save each label in the DB
@@ -131,9 +130,9 @@ async analyze(dto: LlmAnalyzeDto) {
         segment: matching,
         label: response.label,
         description: response.description,
-        created: 'llm',
-        approved: false,
-      });
+          created: 'llm',
+          approved: false,
+        });
 
       // push label to the return array
       savedLabels.push(savedLabel);

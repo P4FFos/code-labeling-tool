@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { CodeSegment } from '../common/database/segment.entity';
-import { RepositoryFile } from '../common/database/file.entity';
+import { SegmentEntity } from '../database/segment.entity';
+import { FileEntity } from '../database/file.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Segment } from './Interface/segment.interface.js';
 
@@ -9,21 +9,21 @@ import { Segment } from './Interface/segment.interface.js';
 @Injectable()
 export class SegmentationService {
   constructor(
-    @InjectRepository(CodeSegment)
-    private readonly codeSegment: Repository<CodeSegment>,
-    @InjectRepository(RepositoryFile)
-    private readonly repositoryFile: Repository<RepositoryFile>,
+    @InjectRepository(SegmentEntity)
+    private readonly segmentRepository: Repository<SegmentEntity>,
+    @InjectRepository(FileEntity)
+    private readonly fileRepository: Repository<FileEntity>,
   ) { }
 
   // segment file function which segmentizes the file and saves to DB
-  async segmentFile(fileId: string): Promise<CodeSegment[]> {
+  async segmentFile(fileId: string): Promise<SegmentEntity[]> {
     // find the file in the DB
-    const file = await this.repositoryFile.findOne({ where: { id: fileId } });
-    if (!file) {throw new NotFoundException(`File with ID ${fileId} was not found.`); }
+    const file = await this.fileRepository.findOne({ where: { id: fileId } });
+    if (!file) { throw new NotFoundException(`File with ID ${fileId} was not found.`); }
     const segments = this.segmentize(file.content);
 
     // create code segments
-    const segment = segments.map((segment) => this.codeSegment.create({
+    const segmentEntities = segments.map((segment) => this.segmentRepository.create({
       fileId: file.id,
       type: segment.type,
       startLine: segment.startLine,
@@ -33,7 +33,7 @@ export class SegmentationService {
     }));
 
     // save new segments to the DB
-    return this.codeSegment.save(segment);
+    return this.segmentRepository.save(segmentEntities);
   }
 
   // segmentize function to find import, function, class segments

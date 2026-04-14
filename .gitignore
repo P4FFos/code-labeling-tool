@@ -50,7 +50,7 @@ env/
 .ipynb_checkpoints/
 
 # If we are storing models locally
-#ml-service/app/model/*.bin
+#llm-service/app/model/*.bin
 #l-service/app/model/*.pth
 
 # --- Docker & Logs ---

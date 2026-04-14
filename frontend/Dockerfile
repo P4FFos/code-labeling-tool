@@ -8,7 +8,9 @@ RUN npm install
 
 COPY . .
 
-RUN npm run build
+ARG VITE_URL=http://localhost:3000
+
+RUN VITE_URL=$VITE_URL npm run build
 
 FROM nginx:stable-alpine
 
