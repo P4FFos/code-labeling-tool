@@ -40,8 +40,8 @@ export class RepositoryParsingService {
     repo = await this.repository.save(repo);
 
     // create temp folder for cloning
-    const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-parse-'));
-    const cloneFolder = await path.join(folder, repositoryName);
+    const tempFolder = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-parse-'));
+    const cloneFolder = await path.join(tempFolder, repositoryName);
 
     try {
       // clone the repo to the temp folder
@@ -51,18 +51,20 @@ export class RepositoryParsingService {
       const files = await this.getAllFiles(cloneFolder);
 
       // save each file in the DB
-      for (const file of files) {
-        const content = await fs.readFile(file.fullPath, 'utf-8');
+      await Promise.all(
+        files.map(async (file) => {
+          const content = await fs.readFile(file.fullPath, 'utf-8');
 
-        const fileEntity = this.fileRepository.create({
-          repositoryId: repo.id,
-          path: file.relativePath,
-          filename: file.filename,
-          content: content,
-        });
+          const fileEntity = this.fileRepository.create({
+            repositoryId: repo.id,
+            path: file.relativePath,
+            filename: file.filename,
+            content: content,
+          });
 
-        await this.fileRepository.save(fileEntity);
-      }
+          return this.fileRepository.save(fileEntity);
+        }),
+      );
 
       // update status
       repo.status = 'parsed';
@@ -80,7 +82,7 @@ export class RepositoryParsingService {
       await this.repository.save(repo);
       throw new InternalServerErrorException('Failed to parse repository');
     } finally {
-      await fs.rm(folder, { recursive: true, force: true });
+      await fs.rm(tempFolder, { recursive: true, force: true });
     }
   }
 
@@ -100,7 +102,7 @@ export class RepositoryParsingService {
         if (code === 0) {
           resolve();
         } else {
-          reject(new Error('Clone failed'));
+          reject(new Error(`Clone failed with code ${code}`));
         }
       });
     });

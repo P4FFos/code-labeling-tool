@@ -19,7 +19,7 @@ export class UsersService {
     const userName = dto.userName?.trim();
     const password = dto.password?.trim();
     if (!userName || !password) {
-      throw new BadRequestException('Username and password are required')
+      throw new BadRequestException('Username and password are required');
     }
 
     // Check if a user with the provided userName already exists
@@ -54,11 +54,11 @@ export class UsersService {
     const userName = dto.userName?.trim();
     const password = dto.password?.trim();
     if (!userName || !password) {
-      throw new BadRequestException('Username and password are required')
+      throw new BadRequestException('Username and password are required');
     }
 
     const user = await this.userRepository.findOne({ where: { userName } });
-    if (!user || user.password !== password) { throw new UnauthorizedException('Invalid username/password'); }
+    if (!user || user.password !== password) { throw new UnauthorizedException('Invalid username or password'); }
     return { id: user.id, userName: user.userName };
   }
 }

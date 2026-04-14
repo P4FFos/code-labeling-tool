@@ -46,7 +46,7 @@ export class LlmIntegrationService {
         segments = await this.userSelectedSegment(file, dto);
       }
 
-      // send everthing to the llm and get the async/await response
+      // send everything to the llm and get the async/await response
       const llmResponse = await this.send({ fileId: dto.fileId, context, segments: segments, });
 
       // save the labels into the DB
@@ -67,11 +67,11 @@ export class LlmIntegrationService {
     }
   }
 
-  // fucntion to create segment for user selected lines
+  // function to create segment for user selected lines
   private async userSelectedSegment(file: FileEntity, dto: LlmAnalyzeDto): Promise<SegmentEntity[]> {
     // split the file into lines and get the selected lines
     const lines = file.content.split('\n');
-    const selected = lines.slice(dto.startLine! - 1, dto.endLine).join('\n');
+    const selectedContent = lines.slice(dto.startLine! - 1, dto.endLine).join('\n');
 
     // create an entity for segment
     const segment = this.segmentRepository.create({
@@ -79,7 +79,7 @@ export class LlmIntegrationService {
       type: 'userSelected',
       startLine: dto.startLine,
       endLine: dto.endLine,
-      content: selected,
+      content: selectedContent,
       humanCreated: false,
     });
 
@@ -93,7 +93,7 @@ export class LlmIntegrationService {
   // send the request to the llm and wait for the response
   private async send(payload: { fileId: string, context: string[], segments: SegmentEntity[] }) {
     // form the request body
-    const request = {
+    const requestBody = {
       fileId: payload.fileId,
       context: payload.context,
       segments: payload.segments.map((segment) => ({
@@ -109,14 +109,14 @@ export class LlmIntegrationService {
     const response = await fetch(`${mlServiceUrl}/api/llm/analyze`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request),
+      body: JSON.stringify(requestBody),
     });
 
     // return the response
     return await response.json();
   }
 
-  // funcition to save labels to the DB
+  // function to save labels to the DB
   private async saveLabels(llmResponse: any, segments: SegmentEntity[]) {
     const savedLabels = [];
 
@@ -130,9 +130,9 @@ export class LlmIntegrationService {
         segment: matching,
         label: response.label,
         description: response.description,
-        created: 'llm',
-        approved: false,
-      });
+          created: 'llm',
+          approved: false,
+        });
 
       // push label to the return array
       savedLabels.push(savedLabel);

@@ -23,7 +23,7 @@ export class SegmentationService {
     const segments = this.segmentize(file.content);
 
     // create code segments
-    const segment = segments.map((segment) => this.segmentRepository.create({
+    const segmentEntities = segments.map((segment) => this.segmentRepository.create({
       fileId: file.id,
       type: segment.type,
       startLine: segment.startLine,
@@ -33,7 +33,7 @@ export class SegmentationService {
     }));
 
     // save new segments to the DB
-    return this.segmentRepository.save(segment);
+    return this.segmentRepository.save(segmentEntities);
   }
 
   // segmentize function to find import, function, class segments
