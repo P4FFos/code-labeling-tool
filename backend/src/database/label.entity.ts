@@ -14,7 +14,7 @@ export class LabelEntity {
   description!: string | null;
 
   @Column({ type: 'varchar' })
-  created!: 'llm' | 'human';
+  created!: 'llm' | 'llm-predefined' | 'user-predefined' | 'human';
 
   @Column({ type: 'boolean', default: false })
   approved!: boolean;

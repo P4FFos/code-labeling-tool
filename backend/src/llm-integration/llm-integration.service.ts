@@ -5,8 +5,10 @@ import { Repository } from 'typeorm';
 import { FileEntity } from '../database/file.entity';
 import { SegmentationService } from '../segmentation/segmentation.service';
 import { StaticAnalysisService } from '../static-analysis/static-analysis.service';
+import { LabelsService } from '../labels/labels.service';
 import { SegmentEntity } from '../database/segment.entity';
 import { LabelEntity } from '../database/label.entity';
+import { SystemPredefinedLabelsEnum } from '../labels/constants/system-predefined-labels.enum';
 
 // service for LLM integration
 @Injectable()
@@ -20,6 +22,7 @@ export class LlmIntegrationService {
     private labelRepository: Repository<LabelEntity>,
     private readonly segmentationService: SegmentationService,
     private readonly staticAnalysisService: StaticAnalysisService,
+    private readonly labelsService: LabelsService,
   ) { }
 
   // main function which we use to analyze the whole file/segment with LLM
@@ -47,10 +50,16 @@ export class LlmIntegrationService {
       }
 
       // send everything to the llm and get the async/await response
-      const llmResponse = await this.send({ fileId: dto.fileId, context, segments: segments, });
+      const llmResponse = await this.send({
+        fileId: dto.fileId,
+        context,
+        segments: segments,
+        labelType: dto.labelType,
+        userId: dto.userId,
+      });
 
       // save the labels into the DB
-      const labels = await this.saveLabels(llmResponse, segments);
+      const labels = await this.saveLabels(llmResponse, segments, dto.labelType);
 
       // Set status: Processed
       file.status = 'processed';
@@ -91,9 +100,15 @@ export class LlmIntegrationService {
   }
 
   // send the request to the llm and wait for the response
-  private async send(payload: { fileId: string, context: string[], segments: SegmentEntity[] }) {
-    // form the request body
-    const requestBody = {
+  private async send(payload: {
+    fileId: string,
+    context: string[],
+    segments: SegmentEntity[],
+    labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined',
+    userId?: string,
+  }) {
+    // form the base request body
+    const requestBody: any = {
       fileId: payload.fileId,
       context: payload.context,
       segments: payload.segments.map((segment) => ({
@@ -103,6 +118,16 @@ export class LlmIntegrationService {
         content: segment.content,
       })),
     };
+
+    // Handle different label types
+    if (payload.labelType === 'llm-predefined') {
+      // Add system predefined labels to the request
+      requestBody.predefinedLabels = Object.values(SystemPredefinedLabelsEnum);
+    } else if (payload.labelType === 'user-predefined') {
+      // Fetch user predefined labels from database
+      const userLabels = await this.labelsService.findAllUserPredefinedLabels();
+      requestBody.predefinedLabels = userLabels.filter((label) => label.userId === payload.userId).map((label) => label.label);
+    }
 
     // send the request, get the response
     const mlServiceUrl = process.env.ML_SERVICE_URL ?? 'http://localhost:8001'
@@ -117,8 +142,18 @@ export class LlmIntegrationService {
   }
 
   // function to save labels to the DB
-  private async saveLabels(llmResponse: any, segments: SegmentEntity[]) {
+  private async saveLabels(llmResponse: any, segments: SegmentEntity[], labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined', ) {
     const savedLabels = [];
+
+    // Set the 'created' value based on labelType
+    let createdValue: 'llm' | 'llm-predefined' | 'user-predefined';
+    if (labelType === 'llm-defined') {
+      createdValue = 'llm';
+    } else if (labelType === 'llm-predefined') {
+      createdValue = 'llm-predefined';
+    } else {
+      createdValue = 'user-predefined';
+    }
 
     // loop through response and save each label in the DB
     for (const response of llmResponse.labels) {
@@ -130,9 +165,9 @@ export class LlmIntegrationService {
         segment: matching,
         label: response.label,
         description: response.description,
-          created: 'llm',
-          approved: false,
-        });
+        created: createdValue,
+        approved: false,
+      });
 
       // push label to the return array
       savedLabels.push(savedLabel);

@@ -11,9 +11,10 @@ import { LabelsModule } from './labels/labels.module';
 import { SegmentationModule } from './segmentation/segmentation.module';
 import { LlmIntegrationModule } from './llm-integration/llm-integration.module';
 import { LabelEntity } from './database/label.entity.js';
+import { UserPredefinedLabelEntity } from './database/user-predefined-label.entity';
 import { UsersModule } from './users/users.module';
 
-// app module used to import all modules 
+// app module used to import all modules
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -31,6 +32,7 @@ import { UsersModule } from './users/users.module';
         SegmentEntity,
         StaticAnalysisEntity,
         LabelEntity,
+        UserPredefinedLabelEntity,
         UserEntity,
       ],
     }),
