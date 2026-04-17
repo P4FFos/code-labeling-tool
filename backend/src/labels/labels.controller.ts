@@ -118,7 +118,7 @@ export class LabelsController {
   }
 
   // DELETE api/labels/user-predefined/label/:id endpoint to delete a specific user-defined predefined label
-  @Delete(':id')
+  @Delete('user-predefined/label/:id')
   removeUserPredefinedLabel(@Param('id') id: string) {
     return this.labelsService.removeUserPredefinedLabel(id);
   }

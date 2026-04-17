@@ -12,23 +12,32 @@ export function useLLM() {
   // Handle whole file LLM analysis
   const handleLabelCreation = async (
     selectedFile: any,
-    onLabelsAdd: (labels: any[]) => void
+    onLabelsAdd: (labels: any[]) => void,
+    labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined' = 'llm-defined',
+    userId?: string
   ) => {
     if (!selectedFile) {
       alert('No file selected')
-      return
-    }
-    if (!confirm(`Do you want to start the whole file analysis?`)) {
       return
     }
 
     setLoadingWholeFile(true)
 
     try {
+      const requestBody: any = {
+        fileId: selectedFile.id,
+        analyzeWholeFile: true,
+        labelType
+      }
+
+      if (labelType === 'user-predefined' && userId) {
+        requestBody.userId = userId
+      }
+
       const response = await fetch(`${URL}/api/llm/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileId: selectedFile.id, analyzeWholeFile: true }),
+        body: JSON.stringify(requestBody),
       })
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ message: 'Unknown error' }))
@@ -55,7 +64,9 @@ export function useLLM() {
     selectedFile: any,
     selectedLines: number[],
     onLabelsAdd: (labels: any[]) => void,
-    onDeselectAll: () => void
+    onDeselectAll: () => void,
+    labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined' = 'llm-defined',
+    userId?: string
   ) => {
     if (!selectedFile) {
       alert('No file selected')
@@ -65,33 +76,36 @@ export function useLLM() {
       alert('Please select lines first')
       return
     }
-    
+
     // Calculate selection range
     const startLine = Math.min(...selectedLines)
     const endLine = Math.max(...selectedLines)
-    
+
     // Check if lines are consecutive
     if (endLine - startLine + 1 !== selectedLines.length) {
       alert('Please select consecutive lines only')
-      return
-    }
-    
-    if (!confirm(`Do you want to start the segment analysis?`)) {
       return
     }
 
     setLoadingSegmentFile(true)
 
     try {
+      const requestBody: any = {
+        fileId: selectedFile.id,
+        analyzeWholeFile: false,
+        startLine,
+        endLine,
+        labelType
+      }
+
+      if (labelType === 'user-predefined' && userId) {
+        requestBody.userId = userId
+      }
+
       const response = await fetch(`${URL}/api/llm/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fileId: selectedFile.id,
-          analyzeWholeFile: false,
-          startLine,
-          endLine
-        }),
+        body: JSON.stringify(requestBody),
       })
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ message: 'Unknown error' }))

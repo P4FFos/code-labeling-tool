@@ -1,10 +1,12 @@
 import './App.css'
+import { useState } from 'react'
 import RepositoryInput from './components/Pages/RepositoryInputPage'
 import FileExplorer from './components/Panels/FileExplorerPanel'
 import CodeViewer from './components/Panels/CodeViewerPanel'
 import LabelInfo from './components/Panels/LabelInfoPanel'
 import Header from './components/Panels/HeaderPanel'
 import ManualLabelModal from './components/Panels/ManualLabelCreationPanel'
+import LLMAnalyzeModal from './components/Panels/LLMAnalyzeModal'
 import LoginPage from './components/Pages/LoginPage'
 import { useAuth } from './hooks/useAuth'
 import { useRepository } from './hooks/useRepository'
@@ -21,21 +23,25 @@ function App() {
   const llm = useLLM()
   const lineSelection = useLineSelection()
 
+  // LLM analyze modal state
+  const [showLLMModal, setShowLLMModal] = useState(false)
+  const [llmAnalysisType, setLLMAnalysisType] = useState<'whole' | 'segment'>('whole')
+
   // Adapter handlers that connect hooks together
   const handleLogout = () => {
     auth.handleLogout()
     repository.resetRepository()
     labels.clearLabels()
   }
-
+  // Handle repository submission
   const handleSubmit = async (e: any) => {
     await repository.handleSubmit(e, auth.userId)
   }
-
+  // Load file
   const loadFile = (fileId: string) => {
     repository.loadFile(fileId, labels.loadLabelsForFile)
   }
-
+  // Handle manual label click
   const handleManualLabelClick = () => {
     labels.handleManualLabelClick(
       repository.selectedFile,
@@ -43,7 +49,7 @@ function App() {
       labels.labels
     )
   }
-
+  // Handle manual label submit
   const handleManualLabelSubmit = (name: string, description: string) => {
     labels.handleManualLabelSubmit(
       name,
@@ -53,18 +59,35 @@ function App() {
       lineSelection.handleDeselectAll
     )
   }
-
+  // Handle LLM label creation
   const handleLabelCreation = () => {
-    llm.handleLabelCreation(repository.selectedFile, labels.addLabels)
+    setLLMAnalysisType('whole')
+    setShowLLMModal(true)
   }
-
+  // Handle segment label creation
   const handleSegmentLabelCreation = () => {
-    llm.handleSegmentLabelCreation(
-      repository.selectedFile,
-      lineSelection.selectedLines,
-      labels.addLabels,
-      lineSelection.handleDeselectAll
-    )
+    setLLMAnalysisType('segment')
+    setShowLLMModal(true)
+  }
+  // Handle LLM analyze
+  const handleLLMAnalyze = (labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined') => {
+    if (llmAnalysisType === 'whole') {
+      llm.handleLabelCreation(
+        repository.selectedFile,
+        labels.addLabels,
+        labelType,
+        auth.userId
+      )
+    } else {
+      llm.handleSegmentLabelCreation(
+        repository.selectedFile,
+        lineSelection.selectedLines,
+        labels.addLabels,
+        lineSelection.handleDeselectAll,
+        labelType,
+        auth.userId
+      )
+    }
   }
 
   // Show login page if user not authenticated
@@ -107,6 +130,7 @@ function App() {
         repoName={repository.repoName}
         setRepositoryId={repository.setRepositoryId}
         onLogout={handleLogout}
+        userId={auth.userId}
       />
       <div className={`workspace ${labels.showLabelPanel ? '' : 'workspace-no-panel'}`}>
         {/* File explorer */}
@@ -149,6 +173,13 @@ function App() {
         startLine={lineSelection.selectedLines.length > 0 ? Math.min(...lineSelection.selectedLines) : 0}
         endLine={lineSelection.selectedLines.length > 0 ? Math.max(...lineSelection.selectedLines) : 0}
         isLoading={labels.isCreatingManualLabel}
+      />
+      {/* LLM analyze modal */}
+      <LLMAnalyzeModal
+        isOpen={showLLMModal}
+        onClose={() => setShowLLMModal(false)}
+        onAnalyze={handleLLMAnalyze}
+        analysisType={llmAnalysisType}
       />
     </div>
   )
