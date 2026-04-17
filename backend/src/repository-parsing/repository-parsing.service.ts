@@ -6,15 +6,15 @@ import * as os from 'os';
 import * as path from 'path';
 import { Repository } from 'typeorm';
 
-import { RepositoryFile } from '../common/database/file.entity';
-import { RepositoryEntity } from '../common/database/repository.entity';
+import { FileEntity } from '../database/file.entity';
+import { RepositoryEntity } from '../database/repository.entity';
 
 // service for repository parsing
 @Injectable()
 export class RepositoryParsingService {
   constructor(
-    @InjectRepository(RepositoryFile)
-    private readonly repositoryFile: Repository<RepositoryFile>,
+    @InjectRepository(FileEntity)
+    private readonly fileRepository: Repository<FileEntity>,
     @InjectRepository(RepositoryEntity)
     private readonly repository: Repository<RepositoryEntity>,
   ) { }
@@ -36,12 +36,12 @@ export class RepositoryParsingService {
       status: 'parsing', // starting status while parsing
     });
 
-    // save the repo 
+    // save the repo
     repo = await this.repository.save(repo);
 
     // create temp folder for cloning
-    const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-parse-'));
-    const cloneFolder = await path.join(folder, repositoryName);
+    const tempFolder = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-parse-'));
+    const cloneFolder = await path.join(tempFolder, repositoryName);
 
     try {
       // clone the repo to the temp folder
@@ -51,18 +51,20 @@ export class RepositoryParsingService {
       const files = await this.getAllFiles(cloneFolder);
 
       // save each file in the DB
-      for (const file of files) {
-        const content = await fs.readFile(file.fullPath, 'utf-8');
+      await Promise.all(
+        files.map(async (file) => {
+          const content = await fs.readFile(file.fullPath, 'utf-8');
 
-        const fileEntity = this.repositoryFile.create({
-          repositoryId: repo.id,
-          path: file.relativePath,
-          filename: file.filename,
-          content: content,
-        });
+          const fileEntity = this.fileRepository.create({
+            repositoryId: repo.id,
+            path: file.relativePath,
+            filename: file.filename,
+            content: content,
+          });
 
-        await this.repositoryFile.save(fileEntity);
-      }
+          return this.fileRepository.save(fileEntity);
+        }),
+      );
 
       // update status
       repo.status = 'parsed';
@@ -80,7 +82,7 @@ export class RepositoryParsingService {
       await this.repository.save(repo);
       throw new InternalServerErrorException('Failed to parse repository');
     } finally {
-      await fs.rm(folder, { recursive: true, force: true });
+      await fs.rm(tempFolder, { recursive: true, force: true });
     }
   }
 
@@ -100,7 +102,7 @@ export class RepositoryParsingService {
         if (code === 0) {
           resolve();
         } else {
-          reject(new Error('Clone failed'));
+          reject(new Error(`Clone failed with code ${code}`));
         }
       });
     });
@@ -154,7 +156,7 @@ export class RepositoryParsingService {
 
   // get all files for a repository
   async getRepositoryFiles(repositoryId: string) {
-    const files = await this.repositoryFile.find({
+    const files = await this.fileRepository.find({
       where: { repositoryId },
       select: ['id', 'path', 'filename'],
       order: { path: 'ASC' },
@@ -169,7 +171,7 @@ export class RepositoryParsingService {
 
   // get a specific file by ID with content
   async getFileById(fileId: string) {
-    const file = await this.repositoryFile.findOne({
+    const file = await this.fileRepository.findOne({
       where: { id: fileId },
     });
 
@@ -178,5 +180,35 @@ export class RepositoryParsingService {
     }
 
     return file;
+  }
+
+  // delete a specific file by ID
+  async deleteFile(fileId: string) {
+    const file = await this.fileRepository.findOne({
+      where: { id: fileId },
+    });
+
+    if (!file) {
+      throw new NotFoundException('File not found');
+    }
+
+    await this.fileRepository.remove(file);
+
+    return { message: 'File deleted successfully', fileId };
+  }
+
+  // delete a repository and all its associated files by repository ID
+  async deleteRepository(repositoryId: string) {
+    const repo = await this.repository.findOne({
+      where: { id: repositoryId },
+    });
+
+    if (!repo) {
+      throw new NotFoundException('Repository not found');
+    }
+
+    await this.repository.remove(repo);
+
+    return { message: 'Repository deleted successfully', repositoryId };
   }
 }

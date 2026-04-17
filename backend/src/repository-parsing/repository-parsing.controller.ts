@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Param } from '@nestjs/common';
+import { Body, Controller, Post, Get, Delete, Param } from '@nestjs/common';
 import { RepositoryParsingService } from './repository-parsing.service';
 import { BadRequestException } from '@nestjs/common';
 import { ParseRepositoryDto } from './dto/reporitory-parsing.dto';
@@ -13,9 +13,7 @@ export class RepositoryParsingController {
   // POST /repository-parsing/parse endpoint to parse a repository with a URL
   @Post('parse')
   async parseRepository(@Body() body: ParseRepositoryDto) {
-    const {url, userId} = body;
-    
-
+    const { url, userId } = body;
 
     if (!url) {
       throw new BadRequestException('URL is required');
@@ -35,5 +33,17 @@ export class RepositoryParsingController {
   @Get('files/:fileId')
   async getFileById(@Param('fileId') fileId: string) {
     return this.repositoryParsingService.getFileById(fileId);
+  }
+
+  // DELETE /repository-parsing/files/:fileId endpoint to delete a file by ID
+  @Delete('files/:fileId')
+  async deleteFile(@Param('fileId') fileId: string) {
+    return this.repositoryParsingService.deleteFile(fileId);
+  }
+
+  // DELETE /repository-parsing/:repositoryId endpoint to delete a repository and all its files
+  @Delete(':repositoryId')
+  async deleteRepository(@Param('repositoryId') repositoryId: string) {
+    return this.repositoryParsingService.deleteRepository(repositoryId);
   }
 }

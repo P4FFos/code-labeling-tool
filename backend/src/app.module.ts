@@ -1,19 +1,20 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { RepositoryEntity } from './common/database/repository.entity';
-import { RepositoryFile } from './common/database/file.entity';
-import { CodeSegment } from './common/database/segment.entity';
-import { StaticAnalysis } from './common/database/static-analysis.entity';
-import { User } from './common/database/user.entity';
+import { RepositoryEntity } from './database/repository.entity';
+import { FileEntity } from './database/file.entity';
+import { SegmentEntity } from './database/segment.entity';
+import { StaticAnalysisEntity } from './database/static-analysis.entity';
+import { UserEntity } from './database/user.entity';
 import { RepositoryParsingModule } from './repository-parsing/repository-parsing.module';
 import { StaticAnalysisModule } from './static-analysis/static-analysis.module';
 import { LabelsModule } from './labels/labels.module';
 import { SegmentationModule } from './segmentation/segmentation.module';
 import { LlmIntegrationModule } from './llm-integration/llm-integration.module';
-import { Label } from './common/database/label.entity.js';
+import { LabelEntity } from './database/label.entity.js';
+import { UserPredefinedLabelEntity } from './database/user-predefined-label.entity';
 import { UsersModule } from './users/users.module';
 
-// app module used to import all modules 
+// app module used to import all modules
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -27,11 +28,12 @@ import { UsersModule } from './users/users.module';
       logging: false,
       entities: [
         RepositoryEntity,
-        RepositoryFile,
-        CodeSegment,
-        StaticAnalysis,
-        Label,
-        User,
+        FileEntity,
+        SegmentEntity,
+        StaticAnalysisEntity,
+        LabelEntity,
+        UserPredefinedLabelEntity,
+        UserEntity,
       ],
     }),
     RepositoryParsingModule,

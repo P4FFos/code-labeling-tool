@@ -2,33 +2,124 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { LabelsService } from './labels.service';
 import { CreateLabelDto } from './dto/labels-create.dto';
 import { UpdateLabelDto } from './dto/labels-update.dto';
+import { CreateUserPredefinedLabelDto } from './dto/user-predefined-labels-create.dto';
 
+// labels controller /api/labels
 @Controller('labels')
 export class LabelsController {
-  constructor(private readonly labelsService: LabelsService) {}
+  constructor(private readonly labelsService: LabelsService) { }
 
-  @Post() // Create a label
+  // POST api/labels/create endpoint to create a human label
+  @Post('create')
   create(@Body() dto: CreateLabelDto) {
     return this.labelsService.create(dto);
   }
 
-  @Get() // List all labels
-  findAll() {
-    return this.labelsService.findAll();
+  // POST api/labels/user-predefined/create endpoint to create a user predefined label
+  @Post('user-predefined/create')
+  createUserPredefinedLabel(@Body() dto: CreateUserPredefinedLabelDto) {
+    return this.labelsService.createUserPredefinedLabel(dto);
   }
 
-  @Get(':id') // Get one label by ID
+  // GET /api/labels/suggested endpoint to get all suggested labels from the LLM
+  @Get('suggested')
+  findAllSuggested() {
+    return this.labelsService.findAllSuggested();
+  }
+
+  // GET /api/labels/suggested/:id endpoint to get a specific suggested label by id
+  @Get('suggested/:id')
+  findOneSuggested(@Param('id') id: string) {
+    return this.labelsService.findOneSuggested(id);
+  }
+
+  // GET /api/labels/llm-predefined/list endpoint to get all predefined labels
+  @Get('llm-predefined/list')
+  getSystemPredefinedLabels() {
+    return this.labelsService.getSystemPredefinedLabels();
+  }
+
+  // GET /api/labels/llm-predefined/suggested endpoint to get all predefined label suggestions from LLM
+  @Get('llm-predefined/suggested')
+  findAllSystemPredefinedSuggested() {
+    return this.labelsService.findAllSystemPredefinedSuggested();
+  }
+
+  // GET /api/labels/llm-predefined/suggested/:id endpoint to get a specific system predefined label suggestion from LLM
+  @Get('llm-predefined/suggested/:id')
+  findOneSystemPredefinedSuggested(@Param('id') id: string) {
+    return this.labelsService.findOneSystemPredefinedSuggested(id);
+  }
+
+  // GET /api/labels/user-predefined/list endpoint to get all user-defined predefined labels
+  @Get('user-predefined/list')
+  findAllUserPredefinedLabels() {
+    return this.labelsService.findAllUserPredefinedLabels();
+  }
+
+  // GET /api/labels/user-predefined/label/:id endpoint to get a specific user-defined predefined label
+  @Get('user-predefined/label/:id')
+  findOneUserPredefinedLabel(@Param('id') id: string) {
+    return this.labelsService.findOneUserPredefinedLabel(id);
+  }
+
+  // GET /api/labels/user-predefined/suggested endpoint to get all user-defined predefined label suggestions from LLM
+  @Get('user-predefined/suggested')
+  findAllUserPredefinedSuggested() {
+    return this.labelsService.findAllUserPredefinedSuggested();
+  }
+
+  // GET /api/labels/user-predefined/suggested/:id endpoint to get a specific user-defined predefined label suggestions from LLM
+  @Get('user-predefined/suggested/:id')
+  findOneUserPredefinedSuggested(@Param('id') id: string) {
+    return this.labelsService.findOneUserPredefinedSuggested(id);
+  }
+
+  // GET /api/labels/file/:fileId endpoint to get labels for a specific file
+  @Get('file/:fileId')
+  findByFile(@Param('fileId') fileId: string) {
+    return this.labelsService.findByFile(fileId);
+  }
+
+  // GET /api/labels/:id endpoint to get a specific label by id
+  @Get(':id')
   findOne(@Param('id') id: string) {
     return this.labelsService.findOne(id);
   }
 
-  @Patch(':id') // Update a label
+  // PATCH api/labels/:id endpoint to update a specific label
+  @Patch(':id')
   update(@Param('id') id: string, @Body() dto: UpdateLabelDto) {
     return this.labelsService.update(id, dto);
   }
 
-  @Delete(':id') // Delete a label
+  // PATCH /api/labels/suggested/:id endpoint to edit a suggested label
+  @Patch('suggested/:id')
+  updateSuggestedLabel(@Param('id') id: string, @Body() dto: UpdateLabelDto) {
+    return this.labelsService.update(id, dto);
+  }
+
+  // PATCH api/labels/suggested/:id/accept endpoint to accept a suggested by LLM label by updating 'approved' attribute
+  @Patch('suggested/:id/accept')
+  acceptSuggestedLabel(@Param('id') id: string, @Body() dto: UpdateLabelDto) {
+    return this.labelsService.update(id, { ...dto, approved: true });
+  }
+
+  // DELETE api/labels/suggested/:id/reject endpoint to reject a suggested by LLM label by deleting that label
+  @Delete('suggested/:id/reject')
+  rejectSuggestedLabel(@Param('id') id: string) {
+    return this.labelsService.remove(id);
+  }
+
+  // DELETE api/labels/:id endpoint to delete a specific label
+  @Delete(':id')
   remove(@Param('id') id: string) {
     return this.labelsService.remove(id);
+  }
+
+  // DELETE api/labels/user-predefined/label/:id endpoint to delete a specific user-defined predefined label
+  @Delete(':id')
+  removeUserPredefinedLabel(@Param('id') id: string) {
+    return this.labelsService.removeUserPredefinedLabel(id);
   }
 }

@@ -220,14 +220,51 @@
   position: relative;
 }
 
-/* Segment labeled line highlighting - different color */
-.code-line.segment-labeled {
-  background-color: #d1ecf1;
+/* Manual label background - blue */
+.code-line.manual-label {
+  background-color: #cce5ff;
 }
 
-/* Border between different labeled segments */
-.code-line.label-boundary {
-  border-top: 2px solid #6c757d;
+/* LLM label background - yellowish */
+.code-line.llm-label {
+  background-color: #fff3cd;
+}
+
+/* Overlapping labels background - green */
+.code-line.overlapping-label {
+  background-color: #d4edda;
+}
+
+/* Label borders - each label type gets its own color */
+/* Borders overlap to avoid double thickness when labels are adjacent */
+
+/* Manual label borders - blue */
+.code-line.manual-label-start {
+  border-top: 2px solid #007bff;
+  margin-top: -2px;
+  padding-top: 2px;
+}
+
+.code-line.manual-label-end {
+  border-bottom: 2px solid #007bff;
+}
+
+/* LLM label borders - yellow */
+.code-line.llm-label-start {
+  border-top: 2px solid #ffc107;
+  margin-top: -2px;
+  padding-top: 2px;
+}
+
+.code-line.llm-label-end {
+  border-bottom: 2px solid #ffc107;
+}
+
+.code-line.selected.manual-label,
+.code-line.selected.llm-label,
+.code-line.selected.overlapping-label,
+.code-line.selected.labeled {
+  background-color: #cce5ff !important;
 }
 
 /* Line number */
@@ -249,36 +286,48 @@
   flex: 1;
 }
 
-/* Label container and button */
-.label {
+/* Labels container for multiple overlapping labels */
+.labels-container {
   margin-left: auto;
   padding-right: 15px;
   display: flex;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Label container and button */
+.label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   font-size: 14px;
   font-weight: 700;
   color: #0056b3;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-.label-button {
-  padding: 6px 14px;
-  background-color: #007bff;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: all 0.2s;
-  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+/* Manual label tag - blue text */
+.label.manual-label-tag {
+  color: #004085;
 }
 
-.label-button:hover {
-  background-color: #0056b3;
-  box-shadow: 0 3px 6px rgba(0, 123, 255, 0.4);
-  transform: translateY(-1px);
+/* LLM label tag - darker yellow/orange text */
+.label.llm-label-tag {
+  color: #856404;
+}
+
+/* Label type indicators (emoji icons) */
+.label-type-indicator {
+  font-size: 12px;
+  margin-left: 3px;
+}
+
+/* Overlap indicator */
+.overlap-indicator {
+  font-size: 12px;
+  margin-left: 3px;
+  color: #155724;
 }
 
 /* Label Panel - Right Panel */
@@ -286,7 +335,6 @@
   border-left: 1px solid #ccc;
   padding: 15px;
   overflow-y: auto;
-  background-color: #fafafa;
 }
 
 .label-panel h3 {
@@ -338,15 +386,6 @@
   font-size: 14px;
 }
 
-.confidence-badge {
-  background-color: #007bff;
-  color: white;
-  padding: 2px 8px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
 .label-item-lines {
   font-size: 12px;
   color: #666;
@@ -370,15 +409,6 @@
 
 .label-header strong {
   font-size: 16px;
-}
-
-.confidence {
-  background-color: #28a745;
-  color: white;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .label-description {
@@ -411,30 +441,30 @@
   font-weight: 600;
 }
 
-.btn-confirm {
+.button-confirm {
   background-color: #28a745;
   color: white;
 }
 
-.btn-confirm:hover {
+.button-confirm:hover {
   background-color: #218838;
 }
 
-.btn-reject {
+.button-reject {
   background-color: #dc3545;
   color: white;
 }
 
-.btn-reject:hover {
+.button-reject:hover {
   background-color: #c82333;
 }
 
-.btn-edit {
+.button-edit {
   background-color: #ffc107;
   color: #333;
 }
 
-.btn-edit:hover {
+.button-edit:hover {
   background-color: #e0a800;
 }
 
@@ -516,8 +546,8 @@
   margin-top: 25px;
 }
 
-.btn-cancel,
-.btn-submit {
+.button-cancel,
+.button-submit {
   padding: 10px 20px;
   border: none;
   border-radius: 4px;
@@ -526,21 +556,21 @@
   font-weight: 500;
 }
 
-.btn-cancel {
+.button-cancel {
   background-color: #e0e0e0;
   color: #333;
 }
 
-.btn-cancel:hover {
+.button-cancel:hover {
   background-color: #d0d0d0;
 }
 
-.btn-submit {
+.button-submit {
   background-color: #007bff;
   color: white;
 }
 
-.btn-submit:hover {
+.button-submit:hover {
   background-color: #0056b3;
 }
 
