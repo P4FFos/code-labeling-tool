@@ -2,10 +2,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateLabelDto } from './dto/labels-create.dto';
 import { UpdateLabelDto } from './dto/labels-update.dto';
+import { CreateUserPredefinedLabelDto } from './dto/user-predefined-labels-create.dto';
 import { Repository } from 'typeorm';
 import { SegmentEntity } from '../database/segment.entity';
 import { FileEntity } from '../database/file.entity';
 import { LabelEntity } from '../database/label.entity';
+import { UserPredefinedLabelEntity } from '../database/user-predefined-label.entity';
+import { SystemPredefinedLabelsEnum } from './constants/system-predefined-labels.enum';
 
 // labels service
 @Injectable()
@@ -17,6 +20,8 @@ export class LabelsService {
     private readonly fileRepository: Repository<FileEntity>,
     @InjectRepository(SegmentEntity)
     private readonly segmentRepository: Repository<SegmentEntity>,
+    @InjectRepository(UserPredefinedLabelEntity)
+    private readonly userPredefinedLabelRepository: Repository<UserPredefinedLabelEntity>,
   ) { }
 
   // Handles the creation of a human-generated label and its associated code segment
@@ -55,6 +60,18 @@ export class LabelsService {
     return this.labelRepository.save(label);
   }
 
+  // Handles the creation of a user-defined predefined label
+  async createUserPredefinedLabel(dto: CreateUserPredefinedLabelDto): Promise<UserPredefinedLabelEntity> {
+    // Create a new user predefined label entity
+    const userPredefinedLabel = this.userPredefinedLabelRepository.create({
+      label: dto.label,
+      user: { id: dto.userId },
+    });
+
+    // Save and return the label
+    return this.userPredefinedLabelRepository.save(userPredefinedLabel);
+  }
+
   // Returns all labels for a specific file
   async findByFile(fileId: string): Promise<LabelEntity[]> {
     return await this.labelRepository.find({
@@ -78,6 +95,34 @@ export class LabelsService {
     });
   }
 
+  // Returns all system predefined labels
+  getSystemPredefinedLabels(): string[] {
+    return Object.values(SystemPredefinedLabelsEnum);
+  }
+
+  // Returns all user-defined predefined labels
+  async findAllUserPredefinedLabels(): Promise<UserPredefinedLabelEntity[]> {
+  return await this.userPredefinedLabelRepository.find({
+      relations: ['user'],
+  });
+  }
+
+  // Returns all system predefined label suggestions from LLM
+  async findAllSystemPredefinedSuggested(): Promise<LabelEntity[]> {
+    return await this.labelRepository.find({
+      where: { created: 'llm-predefined' },
+      relations: ['segment'],
+    });
+  }
+
+  // Returns all user-defined predefined label suggestions from LLM
+  async findAllUserPredefinedSuggested(): Promise<LabelEntity[]> {
+    return await this.labelRepository.find({
+      where: { created: 'user-predefined' },
+      relations: ['segment'],
+    });
+  }
+
   // Find a specific suggested label by ID
   async findOneSuggested(id: string): Promise<LabelEntity> {
     const label = await this.labelRepository.findOne({
@@ -85,6 +130,36 @@ export class LabelsService {
       relations: ['segment'],
     });
     if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
+    return label;
+  }
+
+  // Find a specific system predefined suggested label by ID
+  async findOneSystemPredefinedSuggested(id: string): Promise<LabelEntity> {
+    const label = await this.labelRepository.findOne({
+      where: { id, created: 'llm-predefined' },
+      relations: ['segment'],
+    });
+    if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
+    return label;
+  }
+
+  // Find a specific user-defined predefined suggested label by ID
+  async findOneUserPredefinedSuggested(id: string): Promise<LabelEntity> {
+    const label = await this.labelRepository.findOne({
+      where: { id, created: 'user-predefined' },
+      relations: ['segment'],
+    });
+    if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
+    return label;
+  }
+
+  // Find a specific user-defined predefined label
+  async findOneUserPredefinedLabel(id: string): Promise<UserPredefinedLabelEntity> {
+  const label = await this.userPredefinedLabelRepository.findOne({
+    where: { id },
+    relations: ['user'],
+  });
+    if (!label) throw new NotFoundException(`User predefined label ${id} not found!`);
     return label;
   }
 
@@ -98,5 +173,11 @@ export class LabelsService {
   async remove(id: string): Promise<void> {
     const result = await this.labelRepository.delete(id);
     if (result.affected === 0) throw new NotFoundException(`LabelEntity ${id} not found!`);
+  }
+
+  // Remove a user-defined predefined label from the database
+  async removeUserPredefinedLabel(id: string): Promise<void> {
+    const result = await this.userPredefinedLabelRepository.delete(id);
+    if (result.affected === 0) throw new NotFoundException(`User predefined label ${id} not found!`);
   }
 }

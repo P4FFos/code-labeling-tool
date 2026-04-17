@@ -2,18 +2,23 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { LabelsService } from './labels.service';
 import { CreateLabelDto } from './dto/labels-create.dto';
 import { UpdateLabelDto } from './dto/labels-update.dto';
+import { CreateUserPredefinedLabelDto } from './dto/user-predefined-labels-create.dto';
 
 // labels controller /api/labels
 @Controller('labels')
 export class LabelsController {
   constructor(private readonly labelsService: LabelsService) { }
 
-  //TODO: fix human-created labels' pathes to avoid route shadowing problem
-
   // POST api/labels/create endpoint to create a human label
   @Post('create')
   create(@Body() dto: CreateLabelDto) {
     return this.labelsService.create(dto);
+  }
+
+  // POST api/labels/user-predefined/create endpoint to create a user predefined label
+  @Post('user-predefined/create')
+  createUserPredefinedLabel(@Body() dto: CreateUserPredefinedLabelDto) {
+    return this.labelsService.createUserPredefinedLabel(dto);
   }
 
   // GET /api/labels/suggested endpoint to get all suggested labels from the LLM
@@ -26,6 +31,48 @@ export class LabelsController {
   @Get('suggested/:id')
   findOneSuggested(@Param('id') id: string) {
     return this.labelsService.findOneSuggested(id);
+  }
+
+  // GET /api/labels/llm-predefined/list endpoint to get all predefined labels
+  @Get('llm-predefined/list')
+  getSystemPredefinedLabels() {
+    return this.labelsService.getSystemPredefinedLabels();
+  }
+
+  // GET /api/labels/llm-predefined/suggested endpoint to get all predefined label suggestions from LLM
+  @Get('llm-predefined/suggested')
+  findAllSystemPredefinedSuggested() {
+    return this.labelsService.findAllSystemPredefinedSuggested();
+  }
+
+  // GET /api/labels/llm-predefined/suggested/:id endpoint to get a specific system predefined label suggestion from LLM
+  @Get('llm-predefined/suggested/:id')
+  findOneSystemPredefinedSuggested(@Param('id') id: string) {
+    return this.labelsService.findOneSystemPredefinedSuggested(id);
+  }
+
+  // GET /api/labels/user-predefined/list endpoint to get all user-defined predefined labels
+  @Get('user-predefined/list')
+  findAllUserPredefinedLabels() {
+    return this.labelsService.findAllUserPredefinedLabels();
+  }
+
+  // GET /api/labels/user-predefined/label/:id endpoint to get a specific user-defined predefined label
+  @Get('user-predefined/label/:id')
+  findOneUserPredefinedLabel(@Param('id') id: string) {
+    return this.labelsService.findOneUserPredefinedLabel(id);
+  }
+
+  // GET /api/labels/user-predefined/suggested endpoint to get all user-defined predefined label suggestions from LLM
+  @Get('user-predefined/suggested')
+  findAllUserPredefinedSuggested() {
+    return this.labelsService.findAllUserPredefinedSuggested();
+  }
+
+  // GET /api/labels/user-predefined/suggested/:id endpoint to get a specific user-defined predefined label suggestions from LLM
+  @Get('user-predefined/suggested/:id')
+  findOneUserPredefinedSuggested(@Param('id') id: string) {
+    return this.labelsService.findOneUserPredefinedSuggested(id);
   }
 
   // GET /api/labels/file/:fileId endpoint to get labels for a specific file
@@ -68,5 +115,11 @@ export class LabelsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.labelsService.remove(id);
+  }
+
+  // DELETE api/labels/user-predefined/label/:id endpoint to delete a specific user-defined predefined label
+  @Delete(':id')
+  removeUserPredefinedLabel(@Param('id') id: string) {
+    return this.labelsService.removeUserPredefinedLabel(id);
   }
 }

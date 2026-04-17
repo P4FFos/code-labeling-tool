@@ -4,4 +4,6 @@ export class LlmAnalyzeDto {
   analyzeWholeFile!: boolean;
   startLine?: number;
   endLine?: number;
+  labelType!: 'llm-defined' | 'llm-predefined' | 'user-predefined';
+  userId?: string;
 }
