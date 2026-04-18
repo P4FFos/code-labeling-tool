@@ -1,0 +1,826 @@
+/* Repository Input View */
+.repo-input-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+}
+
+.repo-input-container form {
+  display: flex;
+  gap: 10px;
+  width: 600px;
+}
+
+.repo-input-container input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+}
+
+.repo-input-container button {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+/* Main App Container */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: 1px solid #ccc;
+  background-color: #f5f5f5;
+  height: 50px;
+}
+
+.app-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.app-header button {
+  padding: 6px 12px;
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.header-right {
+  display: flex;
+  gap: 10px;
+}
+
+/* Predefined Labels Dropdown */
+.predefined-user-labels {
+  position: relative;
+  margin-left: 20px;
+  margin-right: auto;
+}
+
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  min-width: 250px;
+}
+.form-group{
+  margin-bottom: 20px;
+}
+.dropdown-trigger:hover {
+  border-color: #999;
+}
+.label-name-input {
+  display: flex;
+  gap: 8px;
+}
+.dropdown-trigger input {
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 4px;
+  font-size: 14px;
+  background: transparent;
+}
+
+.dropdown-trigger button {
+  padding: 2px 8px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.dropdown-trigger button:hover {
+  background-color: #218838;
+}
+
+.dropdown-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.dropdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover {
+  background-color: #f5f5f5;
+}
+
+.dropdown-item span {
+  flex: 1;
+  font-size: 14px;
+}
+
+.dropdown-item button {
+  padding: 2px 6px;
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.dropdown-item button:hover {
+  background-color: #c82333;
+}
+
+.empty-message {
+  padding: 12px;
+  text-align: center;
+  color: #999;
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Workspace - 3 Panel Layout */
+.workspace {
+  display: grid;
+  grid-template-columns: 200px 1fr 250px;
+  height: calc(100vh - 50px);
+  overflow: hidden;
+}
+
+/* File Explorer - Left Panel */
+.file-explorer {
+  border-right: 1px solid #ccc;
+  padding: 15px;
+  overflow-y: auto;
+  background-color: #fafafa;
+}
+
+.file-explorer h3 {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+}
+
+.file-explorer ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.file-explorer li {
+  padding: 6px 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.file-explorer li:hover {
+  background-color: #e0e0e0;
+}
+
+.file-explorer li.selected {
+  background-color: #007bff;
+  color: white;
+}
+
+.file-explorer li.active {
+  background-color: #007bff;
+  color: white;
+}
+
+.error {
+  color: #dc3545;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+/* Code Viewer - Center Panel */
+.code-viewer {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: white;
+}
+
+.code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 15px;
+  border-bottom: 1px solid #ccc;
+  background-color: #f9f9f9;
+  height: 40px;
+  gap: 10px;
+}
+
+.code-header span {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.code-header button {
+  padding: 6px 12px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background-color 0.2s;
+}
+
+.code-header button:hover {
+  background-color: #218838;
+}
+
+.code-header button:nth-child(3) {
+  background-color: #007bff;
+}
+
+.code-header button:nth-child(3):hover {
+  background-color: #0056b3;
+}
+
+.code-header button:nth-child(4) {
+  background-color: #6c757d;
+}
+
+.code-header button:nth-child(4):hover {
+  background-color: #5a6268;
+}
+
+/* Toggle panel button - positioned on the right */
+.toggle-panel-btn {
+  margin-left: auto;
+}
+
+.workspace-no-panel {
+  grid-template-columns: 200px 1fr;
+}
+
+.code-content {
+  flex: 1;
+  overflow: auto;
+  padding: 0;
+  margin: 0;
+  background-color: white;
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+/* Code lines container */
+.code-lines {
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Individual line */
+.code-line {
+  display: flex;
+  min-height: 19.5px;
+  cursor: pointer;
+}
+
+.code-line:hover {
+  background-color: #f0f0f0;
+}
+
+/* Selected line highlighting */
+.code-line.selected {
+  background-color: #cce5ff !important;
+}
+
+/* Labeled line highlighting */
+.code-line.labeled {
+  background-color: #fff3cd;
+  position: relative;
+}
+
+/* Manual/Human label background - blue */
+.code-line.manual-label,
+.code-line.human-label {
+  background-color: #cce5ff;
+}
+
+/* LLM / llm-defined label background - yellow */
+.code-line.llm-label,
+.code-line.llm-defined-label {
+  background-color: #fff3cd;
+}
+
+/* LLM-Predefined label background - green */
+.code-line.llm-predefined-label {
+  background-color: #d1e7dd;
+}
+
+/* User-Predefined label background - purple */
+.code-line.user-predefined-label {
+  background-color: #e0cffc;
+}
+
+/* Label borders*/
+/* Manual/Human label borders - blue */
+.code-line.manual-label-start,
+.code-line.human-label-start {
+  border-top: 1px solid #007bff;
+}
+
+.code-line.manual-label-end,
+.code-line.human-label-end {
+  border-bottom: 1px solid #007bff;
+}
+
+/* LLM / llm-defined label borders - yellow */
+.code-line.llm-label-start,
+.code-line.llm-defined-label-start {
+  border-top: 1px solid #ffc107;
+}
+
+.code-line.llm-label-end,
+.code-line.llm-defined-label-end {
+  border-bottom: 1px solid #ffc107;
+}
+
+/* LLM-Predefined label borders - green */
+.code-line.llm-predefined-label-start {
+  border-top: 1px solid #28a745;
+}
+
+.code-line.llm-predefined-label-end {
+  border-bottom: 1px solid #28a745;
+}
+
+/* User-Predefined label borders - purple */
+.code-line.user-predefined-label-start {
+  border-top: 1px solid #9b59b6;
+}
+
+.code-line.user-predefined-label-end {
+  border-bottom: 1px solid #9b59b6;
+}
+
+
+.code-line.selected.manual-label,
+.code-line.selected.human-label,
+.code-line.selected.llm-label,
+.code-line.selected.llm-defined-label,
+.code-line.selected.llm-predefined-label,
+.code-line.selected.user-predefined-label,
+.code-line.selected.overlapping-label,
+.code-line.selected.labeled {
+  background-color: #cce5ff !important;
+}
+
+/* Line number */
+.line-number {
+  display: inline-block;
+  width: 50px;
+  padding-right: 15px;
+  text-align: right;
+  color: #858585;
+  user-select: none;
+  flex-shrink: 0;
+  border-right: 1px solid #e0e0e0;
+  margin-right: 15px;
+}
+
+/* Line content */
+.line-content {
+  white-space: pre;
+  flex: 1;
+}
+
+/* Labels container for multiple overlapping labels */
+.labels-container {
+  margin-left: auto;
+  padding-right: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Label container and button */
+.label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: normal;
+  color: #333;
+}
+
+/* Label type indicators (emoji icons) */
+.label-type-indicator {
+  font-size: 12px;
+  margin-left: 3px;
+}
+
+/* Overlap indicator */
+.overlap-indicator {
+  font-size: 12px;
+  margin-left: 3px;
+  color: #155724;
+}
+
+/* Label Panel - Right Panel */
+.label-panel {
+  border-left: 1px solid #ccc;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.label-panel h3 {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+}
+
+.label-panel p {
+  font-size: 13px;
+}
+
+/* Label List */
+.labels-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.labels-list .hint {
+  color: #666;
+  margin-bottom: 5px;
+}
+
+/* User Predefined Labels Modal Specific Styles */
+.modal-content .labels-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #fafafa;
+}
+
+.modal-content .labels-list .empty-message {
+  text-align: center;
+  color: #999;
+  font-style: italic;
+  padding: 20px;
+}
+
+.modal-content .labels-list .label-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: white;
+}
+
+.modal-content .labels-list .label-item span {
+  flex: 1;
+  font-size: 14px;
+}
+
+.modal-content .labels-list .label-item .button-delete {
+  padding: 4px 8px;
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.modal-content .labels-list .label-item .button-delete:hover {
+  background-color: #c82333;
+}
+
+.label-item {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.label-item:hover {
+  background-color: #f0f0f0;
+}
+
+.label-item.selected {
+  background-color: #e3f2fd;
+  border-color: #007bff;
+}
+
+.label-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.label-item-header strong {
+  font-size: 14px;
+}
+
+/* Label type badges */
+.label-badge {
+  font-size: 14px;
+  font-weight: normal;
+  color: #333;
+}
+
+.label-item-lines {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+}
+
+/* Label Details */
+.label-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.label-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.label-header strong {
+  font-size: 16px;
+}
+
+.label-description {
+  font-size: 13px;
+  color: #333;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.label-lines {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+}
+
+/* Label Actions */
+.label-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.label-actions button {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.button-confirm {
+  background-color: #28a745;
+  color: white;
+}
+
+.button-confirm:hover {
+  background-color: #218838;
+}
+
+.button-reject {
+  background-color: #dc3545;
+  color: white;
+}
+
+.button-reject:hover {
+  background-color: #c82333;
+}
+
+.button-edit {
+  background-color: #ffc107;
+  color: #333;
+}
+
+.button-edit:hover {
+  background-color: #e0a800;
+}
+
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  min-width: 500px;
+  max-width: 600px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #555;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.form-group textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.line-range-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.line-range-display input {
+  width: 80px;
+  background-color: #f5f5f5;
+  cursor: not-allowed;
+}
+
+.line-range-display span {
+  color: #666;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.button-cancel,
+.button-submit {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.button-cancel {
+  background-color: #e0e0e0;
+  color: #333;
+}
+
+.button-cancel:hover {
+  background-color: #d0d0d0;
+}
+
+.button-submit {
+  background-color: #007bff;
+  color: white;
+}
+
+.button-submit:hover {
+  background-color: #0056b3;
+}
+
+/* Disabled button styles */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button:disabled:hover {
+  opacity: 0.6;
+}
+
+/* Radio button styling */
+input[type="radio"] {
+  accent-color: black;
+  cursor: pointer;
+}
+
+/* LLM Analyze Modal - Mode Selection Cards */
+.llm-mode-card {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: white;
+  margin-bottom: 12px;
+}
+
+.llm-mode-card.selected {
+  background-color: #f0f8ff;
+}
+
+.llm-mode-card:last-of-type {
+  margin-bottom: 20px;
+}
+
+.llm-mode-card-content {
+  flex: 1;
+}
+
+.llm-mode-card-title {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.llm-mode-card-description {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+}
+
+.llm-mode-card-radio {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-left: 12px;
+}

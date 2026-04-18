@@ -1,14 +1,29 @@
-import express from "express";
+import 'dotenv/config';
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
 
-const app = express();
-const port = Number(process.env.PORT ?? 3000);
+// main function to start the system
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
 
-app.use(express.json());
+  // Enable CORS to allow frontend requests from different origin
+  app.enableCors({
+    origin: /^http:\/\/localhost(:\d+)?$/, // Accept localhost on any port
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    credentials: true,
+  });
 
-app.get("/health", (_request, response) => {
-  response.json({ status: "ok", service: "backend" });
-});
+  // set global api prefix
+  app.setGlobalPrefix('api');
 
-app.listen(port, () => {
+  // configure port and listen
+  const port = Number(process.env.PORT ?? 3000);
+  await app.listen(port);
   console.log(`Backend listening on port ${port}`);
+}
+
+bootstrap().catch((error: unknown) => {
+  console.error('Error: ', error);
+  process.exit(1);
 });

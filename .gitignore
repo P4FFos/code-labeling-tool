@@ -23,6 +23,10 @@ build/
 .cache/
 coverage/
 *.tsbuildinfo
+.next/
+out/
+bin/
+obj/
 
 # Frontend tooling
 frontend/.vite/
@@ -42,3 +46,14 @@ htmlcov/
 .venv/
 venv/
 env/
+*$py.class
+.ipynb_checkpoints/
+
+# If we are storing models locally
+#llm-service/app/model/*.bin
+#l-service/app/model/*.pth
+
+# --- Docker & Logs ---
+*.log
+docker-compose.override.yml
+postgres_data/

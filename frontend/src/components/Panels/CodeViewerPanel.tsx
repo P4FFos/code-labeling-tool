@@ -1,0 +1,165 @@
+// Code viewer props interface
+interface CodeViewerProps {
+  selectedFile: any;
+  selectedLines: number[];
+  handleLineClick: (lineNumber: number, event: React.MouseEvent) => void;
+  handleLabelCreation: () => void;
+  handleSegmentLabelCreation: () => void;
+  handleDeselectAll: () => void;
+  handleManualLabelClick: () => void;
+  labels: any[];
+  setShowLabelPanel: (show: boolean) => void;
+  showLabelPanel: boolean;
+  loadingWholeFile: boolean;
+  loadingSegmentFile: boolean;
+}
+// Code viewer component
+function CodeViewer({
+  selectedFile,
+  selectedLines,
+  handleLineClick,
+  handleLabelCreation,
+  handleSegmentLabelCreation,
+  handleDeselectAll,
+  handleManualLabelClick,
+  labels,
+  setShowLabelPanel,
+  showLabelPanel,
+  loadingWholeFile,
+  loadingSegmentFile,
+}: CodeViewerProps) {
+  // Get all labels for a line
+  const getLabelsForLine = (lineNumber: number) => {
+    return labels.filter(
+      (label) => lineNumber >= label.startLine && lineNumber <= label.endLine
+    );
+  };
+
+  // Map label type to tag class
+  const getTagClass = (created: string) => {
+    const tagMap: Record<string, string> = {
+      human: "human-label-tag",
+      llm: "llm-label-tag",
+      "llm-defined": "llm-label-tag",
+      "llm-predefined": "llm-predefined-label-tag",
+      "user-predefined": "user-predefined-label-tag",
+    };
+    return tagMap[created] || "llm-label-tag";
+  };
+
+  return (
+    // Main container for the code viewer
+    <main className="code-viewer">
+      {/* Code header */}
+      <div className="code-header">
+        <span>{selectedFile?.filename || "Select a file"}</span>
+        {selectedFile && (
+          <button onClick={handleLabelCreation}>
+            {loadingWholeFile ? "Loading..." : "Analyze Whole File (LLM)"}
+          </button>
+        )}
+        {/* Analyze segment button */}
+        <button onClick={handleSegmentLabelCreation}>
+          {loadingSegmentFile ? "Loading..." : "Analyze Segment (LLM)"}
+        </button>
+        {/* Create manual label button */}
+        <button onClick={handleManualLabelClick}>Create Manual Label</button>
+        {/* Toggle label panel button */}
+        <button
+          className="toggle-panel-btn"
+          onClick={() => setShowLabelPanel(!showLabelPanel)}
+        >
+          Toggle Label Panel
+        </button>
+        {/* Deselect all button */}
+        {selectedLines.length > 0 && (
+          <button onClick={handleDeselectAll}>Deselect All</button>
+        )}
+      </div>
+      {/* Code content */}
+      <div className="code-content">
+        {selectedFile ? (
+          <div className="code-lines">
+            {selectedFile.content
+              .split("\n")
+              .map((line: string, index: number) => {
+                const lineNumber = index + 1;
+                const lineLabels = getLabelsForLine(lineNumber);
+                const labelsStartingHere = lineLabels.filter(
+                  (l) => l.startLine === lineNumber
+                );
+                const labelsEndingHere = lineLabels.filter(
+                  (l) => l.endLine === lineNumber
+                );
+
+                // Find which label to use for background color (human first, then any other)
+                let backgroundLabel = null;
+                for (let i = 0; i < lineLabels.length; i++) {
+                  if (lineLabels[i].created === "human") {
+                    backgroundLabel = lineLabels[i];
+                    break;
+                  }
+                }
+                if (!backgroundLabel && lineLabels.length > 0) {
+                  backgroundLabel = lineLabels[0];
+                }
+
+                // Build class name string
+                let className = "code-line";
+                if (selectedLines.includes(lineNumber)) {
+                  className = className + " selected";
+                }
+                if (backgroundLabel) {
+                  className =
+                    className + " " + backgroundLabel.created + "-label";
+                }
+                for (let i = 0; i < labelsStartingHere.length; i++) {
+                  className =
+                    className +
+                    " " +
+                    labelsStartingHere[i].created +
+                    "-label-start";
+                }
+                for (let i = 0; i < labelsEndingHere.length; i++) {
+                  className =
+                    className +
+                    " " +
+                    labelsEndingHere[i].created +
+                    "-label-end";
+                }
+
+                return (
+                  <div
+                    key={index}
+                    className={className}
+                    onClick={(e) => handleLineClick(lineNumber, e)}
+                  >
+                    <span className="line-number">{lineNumber}</span>
+                    <span className="line-content">{line}</span>
+                    {labelsStartingHere.length > 0 && (
+                      <div className="labels-container">
+                        {labelsStartingHere.map((labelItem, labelIndex) => (
+                          <span
+                            key={labelIndex}
+                            className={`label ${getTagClass(
+                              labelItem.created
+                            )}`}
+                          >
+                            {labelItem.label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+        ) : (
+          <p>Select a file to view its content</p>
+        )}
+      </div>
+    </main>
+  );
+}
+
+export default CodeViewer;
