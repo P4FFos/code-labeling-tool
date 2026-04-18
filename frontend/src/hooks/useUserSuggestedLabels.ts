@@ -1,0 +1,73 @@
+import { useState } from "react";
+
+export function useUserSuggestedLabels() {
+  const URL = import.meta.env.VITE_URL;
+  const [userSuggestedLabels, setUserSuggestedLabels] = useState<any[]>([]);
+
+  const loadUserSuggestedLabels = async () => {
+    fetch(`${URL}/api/labels/user-predefined/list`)
+      .then((response) => {
+        if (!response.ok)
+          throw new Error("Failed to fetch user suggested labels");
+        return response.json();
+      })
+      .then((data) => {
+        setUserSuggestedLabels(data);
+      })
+      .catch((error) => {
+        console.error(error);
+        alert("Failed to load user suggested labels");
+      });
+  };
+
+  const createUserPredefinedLabel = async (
+    userId: string,
+    labelName: string
+  ) => {
+    try {
+      const response = await fetch(`${URL}/api/labels/user-predefined/create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: userId,
+          label: labelName,
+        }),
+      });
+
+      if (!response.ok) throw new Error("Failed to create label");
+
+      const newLabel = await response.json();
+
+      setUserSuggestedLabels((prev) => [...prev, newLabel]);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to create predefined label");
+    }
+  };
+  const deleteUserPredefinedLabel = async (labelId: string) => {
+    try {
+      const response = await fetch(
+        `${URL}/api/labels/user-predefined/label/${labelId}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) throw new Error("Failed to delete label");
+
+      setUserSuggestedLabels((prev) =>
+        prev.filter((label) => label.id !== labelId)
+      );
+    } catch (error) {
+      console.error(error);
+      alert("Failed to delete predefined label");
+    }
+  };
+
+  return {
+    userSuggestedLabels,
+    loadUserSuggestedLabels,
+    createUserPredefinedLabel,
+    deleteUserPredefinedLabel,
+  };
+}

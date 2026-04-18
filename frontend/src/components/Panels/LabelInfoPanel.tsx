@@ -38,6 +38,20 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
         setEditedName('')
         setEditedDescription('')
     }
+    // Get badge text for label type
+    const getBadgeText = (created: string) => {
+        if (created === 'llm') return 'LLM'
+        if (created === 'llm-predefined') return 'LLM-def'
+        if (created === 'user-predefined') return 'User-def'
+        if (created === 'human') return 'Human'
+        return ''
+    }
+    // Check if label needs approval
+    const needsApproval = (label: any) => {
+        const isLLMType = label.created === 'llm' || label.created === 'llm-predefined' || label.created === 'user-predefined'
+        const notApproved = label.approved === false
+        return isLLMType && notApproved
+    }
     return (
         // Label panel
         <aside className="label-panel">
@@ -49,7 +63,7 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                     <p className="hint">The are currently no labels for this file.</p>
                 ) : (
                     // Labels list
-                    labels.map((label, index) => (
+                    labels.map((label: any, index: number) => (
                         <div
                             key={index}
                             className="label-item"
@@ -71,7 +85,11 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                     {/* Label header */}
                                     <div className="label-item-header">
                                         <strong>{label.label}</strong>
-                                        {label.created && <span className={`label-badge ${label.created}`}>{label.created === 'llm' ? 'LLM' : 'Human'}</span>}
+                                        {label.created && (
+                                            <span className={`label-badge ${label.created}`}>
+                                                {getBadgeText(label.created)}
+                                            </span>
+                                        )}
                                     </div>
                                     {/* Label lines */}
                                     <p className="label-item-lines">Lines {label.startLine}-{label.endLine}</p>
@@ -82,7 +100,7 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                         </p>
                                     </div>
                                     {/* Label actions */}
-                                    {label.created === 'llm' && label.approved === false ? (
+                                    {needsApproval(label) ? (
                                         <div className="label-actions">
                                             <button className="button-confirm" onClick={(e) => {
                                                 e.stopPropagation();
