@@ -117,6 +117,7 @@ export class LlmIntegrationService {
         endLine: segment.endLine,
         content: segment.content,
       })),
+      labelType: payload.labelType, 
     };
 
     // Handle different label types
@@ -130,7 +131,7 @@ export class LlmIntegrationService {
     }
 
     // send the request, get the response
-    const mlServiceUrl = process.env.ML_SERVICE_URL ?? 'http://localhost:8001'
+    const mlServiceUrl = process.env.ML_SERVICE_URL ?? 'http://localhost:8000'
     const response = await fetch(`${mlServiceUrl}/api/llm/analyze`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

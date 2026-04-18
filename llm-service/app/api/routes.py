@@ -1,34 +1,72 @@
 from datetime import datetime
 
+from app.api.schemas import Label, LabelRequest, LabelResponse, Segment
 from app.llm_client.llm_client import prompt_model
 from app.output_parser.output_parser import parse_output
-from app.prompt_builder.prompt_builder import build_prompt
-from app.api.schemas import Label, LabelRequest, LabelResponse, Segment
-from fastapi import APIRouter
+from app.prompt_builder.prompt_builder import (
+    build_llm_defined_prompt,
+    build_llm_predefined_prompt,
+    build_user_predefined_prompt,
+)
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter()
 
 
+# GET /api/llm/health endpoint to check if service is alive
 @router.get("/api/llm/health", tags=["health"])
 async def health():
     return {"status": "ok", "timestamp": datetime.utcnow().isoformat()}
 
 
+# POST /api/llm/analyze enpoint to analyze file/segment
 @router.post("/api/llm/analyze", response_model=LabelResponse, tags=["analyze"])
 async def label_request(request: LabelRequest):
+    # Validate labelType
+    allowed_label_types = ["llm-defined", "llm-predefined", "user-predefined"]
+    if request.labelType not in allowed_label_types:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid labelType: {request.labelType}.",
+        )
+
+    # Validate predefinedLabels are provided for predefined label types
+    if request.labelType in ["llm-predefined", "user-predefined"]:
+        if not hasattr(request, "predefinedLabels") or not request.predefinedLabels:
+            raise HTTPException(
+                status_code=400,
+                detail="PredefinedLabels are required.",
+            )
+
     response_segments: list[Label] = []
     for segment in request.segments:
-        result = await label_segment(segment, request.context)
+        result = await label_segment(
+            segment, request.context, request.labelType, request.predefinedLabels
+        )
         response_segments.append(result)
     return LabelResponse(labels=response_segments)
 
 
-async def label_segment(segment: Segment, context: list[str]) -> Label:
-    prompt = build_prompt(segment, context)
+# Function to start file/segment analysis pipeline
+async def label_segment(
+    segment: Segment,
+    context: list[str],
+    label_type: str,
+    predefined_labels: list[str] = None,
+) -> Label:
+    # Build prompt based on label_type
+    if label_type == "llm-defined":
+        prompt = build_llm_defined_prompt(segment, context)
+    elif label_type == "llm-predefined":
+        prompt = build_llm_predefined_prompt(segment, context, predefined_labels)
+    elif label_type == "user-predefined":
+        prompt = build_user_predefined_prompt(segment, context, predefined_labels)
+    else:
+        raise ValueError(f"Invalid label_type: {label_type}")
+
     model_response = await prompt_model(prompt)
-    print(f"\nModel Response: {model_response}")
     parsed_label, parsed_description = parse_output(model_response)
-    print(f"\nParsed label: {parsed_label}")
+    # Create final label entity
     return Label(
         startLine=segment.startLine,
         endLine=segment.endLine,
