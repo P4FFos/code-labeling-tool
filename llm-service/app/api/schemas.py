@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Optional
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, model_validator
 
@@ -62,8 +62,11 @@ class Label(BaseModel):
 
 class LabelRequest(BaseModel):
     fileId: str
+    labelType: str
     context: Annotated[list[str], BeforeValidator(context_array)]
     segments: list[Segment] = Field(default_factory=list)
+    userId: Optional[str] = Field(default=None)
+    predefinedLabels: Optional[list[str]] = Field(default=None)
 
     @model_validator(mode="after")
     def segments_must_not_be_empty(self):
