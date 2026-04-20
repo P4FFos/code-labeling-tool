@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadGatewayException, InternalServerErrorException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { LlmAnalyzeDto } from './dto/llm-analyze.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -29,7 +29,7 @@ export class LlmIntegrationService {
   async analyze(dto: LlmAnalyzeDto) {
     // find file by id and run static analysis for llm context
     const file = await this.fileRepository.findOne({ where: { id: dto.fileId } });
-    if (!file) { throw new Error('File not found'); }
+    if (!file) { throw new NotFoundException('File not found'); }
 
     // Set status: Processing
     file.status = 'processing';
@@ -72,7 +72,7 @@ export class LlmIntegrationService {
       // Set status: Failed
       file.status = 'failed';
       await this.fileRepository.save(file);
-      throw new Error(`LLM Analysis failed: ${(error as Error).message}`);
+      throw new InternalServerErrorException(`LLM Analysis failed: ${(error as Error).message}`);
     }
   }
 
@@ -117,7 +117,7 @@ export class LlmIntegrationService {
         endLine: segment.endLine,
         content: segment.content,
       })),
-      labelType: payload.labelType, 
+      labelType: payload.labelType,
     };
 
     // Handle different label types
@@ -132,18 +132,30 @@ export class LlmIntegrationService {
 
     // send the request, get the response
     const mlServiceUrl = process.env.ML_SERVICE_URL ?? 'http://localhost:8000'
-    const response = await fetch(`${mlServiceUrl}/api/llm/analyze`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody),
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${mlServiceUrl}/api/llm/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody),
+      });
+    } catch {
+      throw new ServiceUnavailableException('LLM service was not reached');
+    }
 
     // return the response
-    return await response.json();
+    let responseData: any;
+    try {
+      responseData = await response.json();
+    } catch {
+      throw new BadGatewayException('LLM service sent invalid JSON');
+    }
+
+    return responseData;
   }
 
   // function to save labels to the DB
-  private async saveLabels(llmResponse: any, segments: SegmentEntity[], labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined', ) {
+  private async saveLabels(llmResponse: any, segments: SegmentEntity[], labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined',) {
     const savedLabels = [];
 
     // Set the 'created' value based on labelType
@@ -160,6 +172,10 @@ export class LlmIntegrationService {
     for (const response of llmResponse.labels) {
       // find a specific segment by matching start and end line
       const matching = segments.find((segment) => segment.startLine === response.startLine && segment.endLine === response.endLine);
+
+      if (!matching){
+        throw new BadGatewayException('LLM service returned not matched segment');
+      }
 
       // save the label in the DB
       const savedLabel = await this.labelRepository.save({

@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { MARKERS } from './constants/markers.constants';
 import { Marker } from './interface/markers.interface';
 import { InjectRepository } from "@nestjs/typeorm";
@@ -31,7 +31,7 @@ export class StaticAnalysisService {
   // analyze file funcion which builds the context and saves it in the DB
   async analyzeFile(fileId: string): Promise<string[]> {
     const file = await this.fileRepository.findOne({ where: { id: fileId } });
-    if (!file) { throw new Error('File not found'); }
+    if (!file) { throw new NotFoundException('File not found'); }
     const context = this.buildContext(file.content);
     let analysis = await this.staticAnalysisRepository.findOneBy({ fileId });
 

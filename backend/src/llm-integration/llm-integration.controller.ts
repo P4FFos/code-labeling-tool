@@ -5,7 +5,7 @@ import { LlmAnalyzeDto } from './dto/llm-analyze.dto';
 
 // llm-integration controller /api/llm/
 @Controller('llm')
-export class LllmIntegrationController {
+export class LlmIntegrationController {
   constructor(private readonly llmIntegrationService: LlmIntegrationService) { }
 
   // POST /api/llm/analyze endpoint to analyze file/segment with LLM
