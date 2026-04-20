@@ -1,4 +1,4 @@
-import { Controller, Post, Param } from '@nestjs/common';
+import { Controller, Post, Param, ParseUUIDPipe } from '@nestjs/common';
 import { SegmentationService } from './segmentation.service';
 
 // controller /api/segmentation
@@ -10,7 +10,7 @@ export class SegmentationController {
 
   // POST /segmentation/:id endpoint to segmentize the file
   @Post(':fileId')
-  analyzeFile(@Param('fileId') fileId: string) {
+  analyzeFile(@Param('fileId', new ParseUUIDPipe()) fileId: string) {
     return this.segmentationService.segmentFile(fileId);
   }
 }

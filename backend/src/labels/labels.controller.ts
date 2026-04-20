@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, ParseUUIDPipe } from '@nestjs/common';
 import { LabelsService } from './labels.service';
 import { CreateLabelDto } from './dto/labels-create.dto';
 import { UpdateLabelDto } from './dto/labels-update.dto';
@@ -29,7 +29,7 @@ export class LabelsController {
 
   // GET /api/labels/suggested/:id endpoint to get a specific suggested label by id
   @Get('suggested/:id')
-  findOneSuggested(@Param('id') id: string) {
+  findOneSuggested(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.labelsService.findOneSuggested(id);
   }
 
@@ -47,7 +47,7 @@ export class LabelsController {
 
   // GET /api/labels/llm-predefined/suggested/:id endpoint to get a specific system predefined label suggestion from LLM
   @Get('llm-predefined/suggested/:id')
-  findOneSystemPredefinedSuggested(@Param('id') id: string) {
+  findOneSystemPredefinedSuggested(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.labelsService.findOneSystemPredefinedSuggested(id);
   }
 
@@ -59,7 +59,7 @@ export class LabelsController {
 
   // GET /api/labels/user-predefined/label/:id endpoint to get a specific user-defined predefined label
   @Get('user-predefined/label/:id')
-  findOneUserPredefinedLabel(@Param('id') id: string) {
+  findOneUserPredefinedLabel(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.labelsService.findOneUserPredefinedLabel(id);
   }
 
@@ -71,55 +71,55 @@ export class LabelsController {
 
   // GET /api/labels/user-predefined/suggested/:id endpoint to get a specific user-defined predefined label suggestions from LLM
   @Get('user-predefined/suggested/:id')
-  findOneUserPredefinedSuggested(@Param('id') id: string) {
+  findOneUserPredefinedSuggested(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.labelsService.findOneUserPredefinedSuggested(id);
   }
 
   // GET /api/labels/file/:fileId endpoint to get labels for a specific file
   @Get('file/:fileId')
-  findByFile(@Param('fileId') fileId: string) {
+  findByFile(@Param('fileId', new ParseUUIDPipe()) fileId: string) {
     return this.labelsService.findByFile(fileId);
   }
 
   // GET /api/labels/:id endpoint to get a specific label by id
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.labelsService.findOne(id);
   }
 
   // PATCH api/labels/:id endpoint to update a specific label
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateLabelDto) {
+  update(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: UpdateLabelDto) {
     return this.labelsService.update(id, dto);
   }
 
   // PATCH /api/labels/suggested/:id endpoint to edit a suggested label
   @Patch('suggested/:id')
-  updateSuggestedLabel(@Param('id') id: string, @Body() dto: UpdateLabelDto) {
+  updateSuggestedLabel(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: UpdateLabelDto) {
     return this.labelsService.update(id, dto);
   }
 
   // PATCH api/labels/suggested/:id/accept endpoint to accept a suggested by LLM label by updating 'approved' attribute
   @Patch('suggested/:id/accept')
-  acceptSuggestedLabel(@Param('id') id: string, @Body() dto: UpdateLabelDto) {
+  acceptSuggestedLabel(@Param('id', new ParseUUIDPipe()) id: string, @Body() dto: UpdateLabelDto) {
     return this.labelsService.update(id, { ...dto, approved: true });
   }
 
   // DELETE api/labels/suggested/:id/reject endpoint to reject a suggested by LLM label by deleting that label
   @Delete('suggested/:id/reject')
-  rejectSuggestedLabel(@Param('id') id: string) {
+  rejectSuggestedLabel(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.labelsService.remove(id);
   }
 
   // DELETE api/labels/:id endpoint to delete a specific label
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.labelsService.remove(id);
   }
 
   // DELETE api/labels/user-predefined/label/:id endpoint to delete a specific user-defined predefined label
   @Delete('user-predefined/label/:id')
-  removeUserPredefinedLabel(@Param('id') id: string) {
+  removeUserPredefinedLabel(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.labelsService.removeUserPredefinedLabel(id);
   }
 }

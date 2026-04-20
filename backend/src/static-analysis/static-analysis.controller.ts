@@ -1,4 +1,4 @@
-import { Controller, Post, Param } from '@nestjs/common';
+import { Controller, Post, Param, ParseUUIDPipe } from '@nestjs/common';
 import { StaticAnalysisService } from './static-analysis.service';
 
 // controller /api/static-analysis
@@ -10,7 +10,7 @@ export class StaticAnalysisController {
 
   // POST /static-analysis/:id endpoint to build a context array of the specific file
   @Post(':fileId')
-  analyzeFile(@Param('fileId') fileId: string) {
+  analyzeFile(@Param('fileId', new ParseUUIDPipe()) fileId: string) {
     return this.staticAnalysisService.analyzeFile(fileId);
   }
 }
