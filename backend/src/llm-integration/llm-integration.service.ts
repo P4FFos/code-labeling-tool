@@ -139,8 +139,8 @@ export class LlmIntegrationService {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
       });
-    } catch {
-      throw new ServiceUnavailableException('LLM service was not reached');
+    } catch (error) {
+      throw new ServiceUnavailableException(`LLM service was not reached: ${(error as Error).message}`);
     }
 
     // return the response
