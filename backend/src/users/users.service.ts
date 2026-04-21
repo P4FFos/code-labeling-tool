@@ -17,7 +17,7 @@ export class UsersService {
   // Create user
   async create(dto: CreateUsersDto): Promise<{ id: string, userName: string }> {
     // Check if userName and password are valid
-    const userName = dto.userName?.trim();
+    const userName = dto.userName?.trim().toLowerCase();
     const password = dto.password?.trim();
     if (!userName || !password) {
       throw new BadRequestException('Username and password are required');
@@ -34,8 +34,12 @@ export class UsersService {
     // Create the user
     const newUser = this.userRepository.create({ userName, password: hashedPassword });
     // Save the user
-    const savedUser = await this.userRepository.save(newUser);
-    return { id: savedUser.id, userName: savedUser.userName };
+    try {
+      const savedUser = await this.userRepository.save(newUser);
+      return { id: savedUser.id, userName: savedUser.userName };
+    } catch (error) {
+      throw new ConflictException('A user with this username already exists')
+    }
   }
 
   // Return all users and their repositories
@@ -56,16 +60,16 @@ export class UsersService {
 
   // Login a user by password and username
   async login(dto: LoginUserDto): Promise<{ id: string; userName: string }> {
-    const userName = dto.userName?.trim();
+    const userName = dto.userName?.trim().toLowerCase();
     const password = dto.password?.trim();
     if (!userName || !password) {
       throw new BadRequestException('Username and password are required');
     }
 
     // Find the user by username and select id, username and password in the query
-    const user = await this.userRepository.findOne({ 
-      where: { userName }, 
-      select: { id: true, userName: true, password: true } 
+    const user = await this.userRepository.findOne({
+      where: { userName },
+      select: { id: true, userName: true, password: true }
     });
 
     if (!user || !(await bcrypt.compare(password, user.password))) {

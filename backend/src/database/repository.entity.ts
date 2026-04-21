@@ -1,7 +1,9 @@
-import { Column, Entity, PrimaryGeneratedColumn, UpdateDateColumn, CreateDateColumn, OneToMany, ManyToOne } from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn, UpdateDateColumn, CreateDateColumn, OneToMany, ManyToOne, Unique } from 'typeorm';
 import { FileEntity } from './file.entity.js';
 import { UserEntity } from './user.entity.js';
 
+// unique constrain which makes sure that user cant parse the same repo twice
+@Unique('user_url', ['userId', 'url'])
 // Repository Entity
 @Entity('repositories')
 export class RepositoryEntity {
