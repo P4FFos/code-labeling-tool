@@ -48,14 +48,17 @@ export function useRepository() {
       })
 
       // Handle parsing failure
-      if (!response.ok) throw new Error('Failed to parse repository')
+      if (!response.ok) { 
+        const error = await response.json().catch();
+        throw new Error(error.message || 'Failed to parse repository') 
+      }
 
       // Extract repository data and update state
       const data = await response.json()
       setRepoName(data.name)
       setRepositoryId(data.repositoryId)
     } catch (error) {
-      alert('Failed to load repository')
+      alert(error instanceof Error ? error.message : 'Failed to load repository')
       console.error(error)
     } finally {
       setLoadingRepo(false)

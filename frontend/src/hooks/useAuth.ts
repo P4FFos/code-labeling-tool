@@ -113,7 +113,10 @@ export function useAuth() {
       })
 
       // Handle creation failure
-      if (!response.ok) throw new Error('Cant create account')
+      if (!response.ok) {
+        const error = await response.json().catch();
+        throw new Error(error.message || 'Cant create account')
+      }
 
       // Auto-login after successful account creation
       const res = await response.json()
