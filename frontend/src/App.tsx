@@ -131,6 +131,7 @@ function App() {
         setRepositoryId={repository.setRepositoryId}
         onLogout={handleLogout}
         userId={auth.userId}
+        file={repository.selectedFile}
       />
       <div className={`workspace ${labels.showLabelPanel ? '' : 'workspace-no-panel'}`}>
         {/* File explorer */}
