@@ -180,4 +180,24 @@ export class LabelsService {
     const result = await this.userPredefinedLabelRepository.delete(id);
     if (result.affected === 0) throw new NotFoundException(`User predefined label ${id} not found!`);
   }
+
+  // export labels as CSV file
+  async export(fileId: string) {
+    const file = await this.fileRepository.findOne({ where: { id: fileId }, select: ['filename'] })
+    if (!file) { throw new NotFoundException(`File with ID ${fileId} was not found.`); }
+
+    const segments = await this.segmentRepository.find({ where: { fileId }, relations: ['labels'] })
+
+    // structure of the return JSON 
+    return {
+      file: file.filename,
+      segments: segments.map((segment) => ({
+        content: segment.content,
+        labels: segment.labels.map((label) => ({
+          label: label.label,
+          description: label.description
+        }))
+      }))
+    }
+  }
 }

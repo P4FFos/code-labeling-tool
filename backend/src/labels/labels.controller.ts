@@ -3,6 +3,7 @@ import { LabelsService } from './labels.service';
 import { CreateLabelDto } from './dto/labels-create.dto';
 import { UpdateLabelDto } from './dto/labels-update.dto';
 import { CreateUserPredefinedLabelDto } from './dto/user-predefined-labels-create.dto';
+import { Res } from '@nestjs/common';
 
 // labels controller /api/labels
 @Controller('labels')
@@ -121,5 +122,24 @@ export class LabelsController {
   @Delete('user-predefined/label/:id')
   removeUserPredefinedLabel(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.labelsService.removeUserPredefinedLabel(id);
+  }
+
+  // GET api/file/:fileId/export endpoint to export labels as JSON
+  @Get('file/:fileId/export')
+  async export(
+    @Param('fileId', new ParseUUIDPipe()) fileId: string,
+    @Res({ passthrough: true }) res: any,
+  ) {
+    const result = await this.labelsService.export(fileId);
+    // tell the client the response is a JSON file
+    res.setHeader('Content-Type', 'application/json');
+    // instruction to download the JSON using file name
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${result.file}-labels.json"`,
+    );
+
+    // return the aligned JSON 
+    return JSON.stringify(result, null, 2);
   }
 }
