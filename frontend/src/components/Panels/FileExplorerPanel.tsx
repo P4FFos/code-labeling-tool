@@ -8,7 +8,7 @@ interface FileExplorerProps {
 function FileExplorer({ files, selectedFile, loadFile }: FileExplorerProps) {
   const [searchQuery, setSearchQuery] = useState('')
   
-  const filteredFiles = files.filter(file => file.filename.toLowerCase().includes(searchQuery.toLowerCase()))
+  const filteredFiles = files.filter(file => file.filename.toLowerCase().startsWith(searchQuery.toLowerCase()))
   
   return (
     <aside className="file-explorer">
