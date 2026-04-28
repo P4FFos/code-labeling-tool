@@ -1,3 +1,4 @@
+import { useState } from 'react'
 interface FileExplorerProps {
   files: any[]
   selectedFile: any
@@ -5,12 +6,23 @@ interface FileExplorerProps {
 }
 // File explorer component
 function FileExplorer({ files, selectedFile, loadFile }: FileExplorerProps) {
+  const [searchQuery, setSearchQuery] = useState('')
+  
+  const filteredFiles = files.filter(file => file.filename.toLowerCase().startsWith(searchQuery.toLowerCase()))
+  
   return (
     <aside className="file-explorer">
       <h3>Files</h3>
+    <input 
+      type="text" 
+      placeholder="Enter file name" 
+      value={searchQuery}
+      onChange={(e) => setSearchQuery(e.target.value)}
+      className="search-input"
+    />
       <ul>
         {/* List of files */}
-        {files.map((file) => (
+        {filteredFiles.map((file) => (
           <li
             key={file.id}
             onClick={() => loadFile(file.id)}
