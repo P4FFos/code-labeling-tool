@@ -113,6 +113,7 @@ export class LlmIntegrationService {
       context: payload.context,
       segments: payload.segments.map((segment) => ({
         id: segment.id,
+        type: segment.type,
         startLine: segment.startLine,
         endLine: segment.endLine,
         content: segment.content,
