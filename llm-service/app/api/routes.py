@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.api.schemas import Label, LabelRequest, LabelResponse, Segment
-from app.llm_client.llm_client import prompt_model
+from app.llm_client.llm_client import LLMClient
 from app.output_parser.output_parser import parse_output
 from app.prompt_builder.prompt_builder import (
     build_llm_defined_prompt,
@@ -10,8 +10,10 @@ from app.prompt_builder.prompt_builder import (
 )
 from fastapi import APIRouter, HTTPException
 
+# Instantiate router
 router = APIRouter()
-
+# Instantiate LLM client
+llm_client = LLMClient()
 
 # GET /api/llm/health endpoint to check if service is alive
 @router.get("/api/llm/health", tags=["health"])
@@ -64,7 +66,7 @@ async def label_segment(
     else:
         raise ValueError(f"Invalid label_type: {label_type}")
 
-    model_response = await prompt_model(prompt)
+    model_response = await llm_client.prompt(prompt)
     parsed_label, parsed_description = parse_output(model_response)
     # Create final label entity
     return Label(
