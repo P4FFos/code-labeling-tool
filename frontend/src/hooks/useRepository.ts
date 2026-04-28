@@ -48,9 +48,9 @@ export function useRepository() {
       })
 
       // Handle parsing failure
-      if (!response.ok) { 
-        const error = await response.json().catch();
-        throw new Error(error.message || 'Failed to parse repository') 
+      if (!response.ok) {
+        const error = await response.json().catch()
+        throw new Error(error.message || 'Failed to parse repository')
       }
 
       // Extract repository data and update state
@@ -100,6 +100,25 @@ export function useRepository() {
     setSelectedFile(null)
   }
 
+  // Handle repository deletion
+  const handleDeleteRepository = async (repoId: string, repoName: string) => {
+    if (!confirm(`Are you sure you want to delete "${repoName}"?`)) {
+      return
+    }
+    try {
+      const response = await fetch(`${URL}/api/repository-parsing/${repoId}`, {
+        method: 'DELETE',
+      })
+      if (!response.ok) {
+        throw new Error('Failed to delete repository')
+      }
+      alert(`Repository "${repoName}" deleted successfully!`)
+    } catch (error) {
+      alert(`Failed to delete "${repoName}" repository.`)
+      console.error(error)
+    }
+  }
+
   // Return all state and handlers for use in components
   return {
     repoUrl,
@@ -114,5 +133,6 @@ export function useRepository() {
     loadFile,
     handleOpenRepository,
     resetRepository,
+    handleDeleteRepository,
   }
 }

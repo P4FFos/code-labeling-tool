@@ -33,6 +33,11 @@ function App() {
     repository.resetRepository()
     labels.clearLabels()
   }
+  // Handle repository deletion
+  const handleDeleteRepository = async (repoId: string, repoName: string) => {
+    await repository.handleDeleteRepository(repoId, repoName)
+    auth.handleUserRepositories(auth.userId)
+  }
   // Handle repository submission
   const handleSubmit = async (e: any) => {
     await repository.handleSubmit(e, auth.userId)
@@ -119,6 +124,7 @@ function App() {
         reposLoading={auth.reposLoading}
         reposError={auth.reposError}
         onOpenRepository={repository.handleOpenRepository}
+        onDeleteRepository={handleDeleteRepository}
       />
     )
   }

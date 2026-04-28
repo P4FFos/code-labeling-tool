@@ -168,5 +168,6 @@ export function useAuth() {
     handleLogin,
     handleLogout,
     handleCreateAccount,
+    handleUserRepositories,
   }
 }

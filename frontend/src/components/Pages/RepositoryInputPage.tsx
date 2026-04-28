@@ -9,9 +9,10 @@ interface RepositoryInputProps {
   reposLoading: boolean
   reposError: string
   onOpenRepository: (id: string, name: string) => void
+  onDeleteRepository: (id: string, name: string) => void
 }
 // Repository input page component
-function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, repositories, reposLoading, onOpenRepository }: RepositoryInputProps) {
+function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, repositories, reposLoading, onOpenRepository, onDeleteRepository }: RepositoryInputProps) {
   return (
     // Container for the repository input page
     <div className="repo-input-container">
@@ -47,6 +48,7 @@ function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, r
                   <p>{repo.url}</p>
                 </div>
                 <button type="button" onClick={() => onOpenRepository(repo.id, repo.name)}>Open</button>
+                <button type="button" id="deleteRepoBtn" onClick={() => onDeleteRepository(repo.id, repo.name)}>Delete</button>
               </li>
             ))}
           </ul>

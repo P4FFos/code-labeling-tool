@@ -7,7 +7,13 @@
   height: 100vh;
   width: 100vw;
 }
-
+#deleteRepoBtn {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor:pointer;
+}
 .repo-input-container form {
   display: flex;
   gap: 10px;
@@ -26,6 +32,7 @@
   color: white;
   border: none;
   cursor: pointer;
+  margin-left: 10px;
 }
 
 /* Main App Container */
