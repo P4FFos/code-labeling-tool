@@ -3,7 +3,7 @@ import { Repository } from 'typeorm';
 import { SegmentEntity } from '../database/segment.entity';
 import { FileEntity } from '../database/file.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Segment } from './interface/segment.interface.js';
+import { Segment } from './Interface/segment.interface.js';
 
 // segmentation service
 @Injectable()
