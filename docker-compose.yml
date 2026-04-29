@@ -32,6 +32,18 @@ services:
       - "11434:11434"
     profiles: ["model"]
 
+  llm-model-gpu:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+    profiles: ["model-gpu"]
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
   llm-service:
     build: ./llm-service
     ports:
