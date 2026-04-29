@@ -54,6 +54,11 @@ function App() {
       labels.labels
     )
   }
+  // Handle the repository change 
+  const handleRepositoryChange = () => {
+    repository.resetRepository()
+    auth.handleUserRepositories(auth.userId)
+  }
   // Handle manual label submit
   const handleManualLabelSubmit = (name: string, description: string) => {
     labels.handleManualLabelSubmit(
@@ -134,7 +139,7 @@ function App() {
     <div className="app-container">
       <Header
         repoName={repository.repoName}
-        setRepositoryId={repository.setRepositoryId}
+        onChangeRepository={handleRepositoryChange}
         onLogout={handleLogout}
         userId={auth.userId}
         file={repository.selectedFile}
