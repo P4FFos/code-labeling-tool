@@ -5,6 +5,7 @@ export enum LabelType {
   LLM_PREDEFINED = 'llm-predefined',
   USER_PREDEFINED = 'user-predefined',
 }
+
 // data transfer object for LLM analyze endpoint body
 export class LlmAnalyzeDto {
   @IsUUID()

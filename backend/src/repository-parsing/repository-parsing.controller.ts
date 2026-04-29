@@ -35,12 +35,6 @@ export class RepositoryParsingController {
     return this.repositoryParsingService.getFileById(fileId);
   }
 
-  // DELETE /repository-parsing/files/:fileId endpoint to delete a file by ID
-  @Delete('files/:fileId')
-  async deleteFile(@Param('fileId', new ParseUUIDPipe()) fileId: string) {
-    return this.repositoryParsingService.deleteFile(fileId);
-  }
-
   // DELETE /repository-parsing/:repositoryId endpoint to delete a repository and all its files
   @Delete(':repositoryId')
   async deleteRepository(@Param('repositoryId', new ParseUUIDPipe()) repositoryId: string) {

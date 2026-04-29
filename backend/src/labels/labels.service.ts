@@ -8,7 +8,6 @@ import { SegmentEntity } from '../database/segment.entity';
 import { FileEntity } from '../database/file.entity';
 import { LabelEntity } from '../database/label.entity';
 import { UserPredefinedLabelEntity } from '../database/user-predefined-label.entity';
-import { SystemPredefinedLabelsEnum } from './constants/system-predefined-labels.enum';
 
 // labels service
 @Injectable()
@@ -87,80 +86,11 @@ export class LabelsService {
     return label;
   }
 
-  // Returns all suggested labels including their linked code segments
-  async findAllSuggested(): Promise<LabelEntity[]> {
-    return await this.labelRepository.find({
-      where: { created: 'llm' },
-      relations: ['segment'],
-    });
-  }
-
-  // Returns all system predefined labels
-  getSystemPredefinedLabels(): string[] {
-    return Object.values(SystemPredefinedLabelsEnum);
-  }
-
   // Returns all user-defined predefined labels
   async findAllUserPredefinedLabels(): Promise<UserPredefinedLabelEntity[]> {
-  return await this.userPredefinedLabelRepository.find({
+    return await this.userPredefinedLabelRepository.find({
       relations: ['user'],
-  });
-  }
-
-  // Returns all system predefined label suggestions from LLM
-  async findAllSystemPredefinedSuggested(): Promise<LabelEntity[]> {
-    return await this.labelRepository.find({
-      where: { created: 'llm-predefined' },
-      relations: ['segment'],
     });
-  }
-
-  // Returns all user-defined predefined label suggestions from LLM
-  async findAllUserPredefinedSuggested(): Promise<LabelEntity[]> {
-    return await this.labelRepository.find({
-      where: { created: 'user-predefined' },
-      relations: ['segment'],
-    });
-  }
-
-  // Find a specific suggested label by ID
-  async findOneSuggested(id: string): Promise<LabelEntity> {
-    const label = await this.labelRepository.findOne({
-      where: { id, created: 'llm' },
-      relations: ['segment'],
-    });
-    if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
-    return label;
-  }
-
-  // Find a specific system predefined suggested label by ID
-  async findOneSystemPredefinedSuggested(id: string): Promise<LabelEntity> {
-    const label = await this.labelRepository.findOne({
-      where: { id, created: 'llm-predefined' },
-      relations: ['segment'],
-    });
-    if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
-    return label;
-  }
-
-  // Find a specific user-defined predefined suggested label by ID
-  async findOneUserPredefinedSuggested(id: string): Promise<LabelEntity> {
-    const label = await this.labelRepository.findOne({
-      where: { id, created: 'user-predefined' },
-      relations: ['segment'],
-    });
-    if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
-    return label;
-  }
-
-  // Find a specific user-defined predefined label
-  async findOneUserPredefinedLabel(id: string): Promise<UserPredefinedLabelEntity> {
-  const label = await this.userPredefinedLabelRepository.findOne({
-    where: { id },
-    relations: ['user'],
-  });
-    if (!label) throw new NotFoundException(`User predefined label ${id} not found!`);
-    return label;
   }
 
   // Update label

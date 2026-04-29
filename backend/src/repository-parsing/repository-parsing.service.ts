@@ -184,21 +184,6 @@ export class RepositoryParsingService {
     return file;
   }
 
-  // delete a specific file by ID
-  async deleteFile(fileId: string) {
-    const file = await this.fileRepository.findOne({
-      where: { id: fileId },
-    });
-
-    if (!file) {
-      throw new NotFoundException('File not found');
-    }
-
-    await this.fileRepository.remove(file);
-
-    return { message: 'File deleted successfully', fileId };
-  }
-
   // delete a repository and all its associated files by repository ID
   async deleteRepository(repositoryId: string) {
     const repo = await this.repository.findOne({

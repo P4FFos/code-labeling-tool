@@ -1,5 +1,6 @@
 import { IsBoolean, IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
 
+// Update label data transfer object
 export class UpdateLabelDto {
   @IsString()
   @IsNotEmpty()
