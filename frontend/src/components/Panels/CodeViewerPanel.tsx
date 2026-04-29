@@ -47,23 +47,34 @@ function CodeViewer({
     return tagMap[created] || "llm-label-tag";
   };
 
-  return (
-    // Main container for the code viewer
-    <main className="code-viewer">
-      {/* Code header */}
+  // Checker for markdown file 
+  const isMarkdown = selectedFile?.filename.endsWith(".md") ?? false;
+    
+  function Header ({ disableLabeling }: { disableLabeling: boolean }) {
+    const message = disableLabeling 
+      ? "Unable to label markdown file."
+      : ""
+    return (
       <div className="code-header">
         <span>{selectedFile?.filename || "Select a file"}</span>
-        {selectedFile && (
-          <button onClick={handleLabelCreation}>
-            {loadingWholeFile ? "Loading..." : "Analyze Whole File (LLM)"}
-          </button>
-        )}
+
+        <span title={message}>
+            {selectedFile && (
+            <button className="btn-anlz-whole" disabled={disableLabeling} onClick={handleLabelCreation}>
+                {loadingWholeFile ? "Loading..." : "Analyze Whole File (LLM)"}
+            </button>
+            )}
+        </span>
         {/* Analyze segment button */}
-        <button onClick={handleSegmentLabelCreation}>
-          {loadingSegmentFile ? "Loading..." : "Analyze Segment (LLM)"}
-        </button>
+        <span title={message}>
+            <button className="btn-anlz-segment" disabled={disableLabeling} onClick={handleSegmentLabelCreation}>
+            {loadingSegmentFile ? "Loading..." : "Analyze Segment (LLM)"}
+            </button>
+        </span>
         {/* Create manual label button */}
-        <button onClick={handleManualLabelClick}>Create Manual Label</button>
+        <span title={message}>
+            <button className="btn-manual-label" disabled={disableLabeling} onClick={handleManualLabelClick}>Create Manual Label</button>
+        </span>
         {/* Toggle label panel button */}
         <button
           className="toggle-panel-btn"
@@ -76,6 +87,15 @@ function CodeViewer({
           <button onClick={handleDeselectAll}>Deselect All</button>
         )}
       </div>
+    )
+  }
+
+  return (
+    // Main container for the code viewer
+    <main className="code-viewer">
+      {/* Code header */}
+      <Header disableLabeling={isMarkdown}>
+      </Header>
       {/* Code content */}
       <div className="code-content">
         {selectedFile ? (
