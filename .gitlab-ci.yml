@@ -1,32 +1,45 @@
 stages:
-- test
-- build
-- deploy
+  - build
+  - deploy
 
-image: alpine:latest
-
-run_tests:
-  stage: test
-  script:
-    - echo "Running unit tests..."
-    - echo "All tests passed!"
-
-
-
-build_artifact:
+build_frontend:
   stage: build
+  image: node:20-alpine
+  tags:
+    - docker
   script:
-    - echo "Compiling the code..."
-    - mkdir build
-    - echo "Build successful" > build/app.txt
-  artifacts:
-    paths:
-      - build/
+    - cd frontend
+    - npm install
+    - VITE_URL=http://localhost:3000 npm run build
+    - echo "Frontend built successfully"
 
+build_backend:
+  stage: build
+  image: node:20-alpine
+  tags:
+    - docker
+  script:
+    - apk add --no-cache git
+    - cd backend
+    - npm install
+    - npm run build
+    - echo "Backend compiled successfully"
+
+build_llm:
+  stage: build
+  image: python:3.11-slim
+  tags:
+    - docker
+  variables:
+    PYTHONPATH: /app
+  script:
+    - cd llm-service
+    - pip install --no-cache-dir -r requirements.txt
+    - python -m py_compile scripts/container_setup.py
+    - echo "LLM dependencies installed and scripts are valid"
 
 deploy_to_production:
   stage: deploy
   script:
     - echo "Deploying to the server..."
-    - cat build/app.txt
     - echo "Application is live!"
