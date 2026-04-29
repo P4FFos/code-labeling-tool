@@ -4,14 +4,14 @@ import UserPredefinedLabelsModal from './UserPredefinedLabelsModal'
 
 interface HeaderProps {
   repoName: string
-  setRepositoryId: (id: string) => void
+  onChangeRepository: () => void
   onLogout: () => void
   userId: string
   file: any
 }
 
 // Header component
-function Header({ repoName, setRepositoryId, onLogout, userId, file }: HeaderProps) {
+function Header({ repoName, onChangeRepository, onLogout, userId, file }: HeaderProps) {
   const { userSuggestedLabels, loadUserSuggestedLabels, createUserPredefinedLabel, deleteUserPredefinedLabel } = useUserSuggestedLabels()
   const [showModal, setShowModal] = useState(false)
 
@@ -33,11 +33,6 @@ function Header({ repoName, setRepositoryId, onLogout, userId, file }: HeaderPro
   // Close modal
   const closeModal = () => {
     setShowModal(false)
-  }
-
-  // Handle change repository
-  const handleChangeRepository = () => {
-    setRepositoryId('')
   }
 
   // Load user suggested labels
@@ -72,7 +67,7 @@ function Header({ repoName, setRepositoryId, onLogout, userId, file }: HeaderPro
         </div>
         <div className="header-right">
           {/* Change repository button */}
-          <button onClick={handleChangeRepository}>Change Repository</button>
+          <button onClick={onChangeRepository}>Change Repository</button>
           {/* Logout button */}
           <button onClick={onLogout}>Logout</button>
           <button onClick={handleExport}>Export</button>

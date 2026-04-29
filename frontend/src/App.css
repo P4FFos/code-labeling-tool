@@ -7,7 +7,13 @@
   height: 100vh;
   width: 100vw;
 }
-
+#deleteRepoBtn {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor:pointer;
+}
 .repo-input-container form {
   display: flex;
   gap: 10px;
@@ -26,6 +32,7 @@
   color: white;
   border: none;
   cursor: pointer;
+  margin-left: 10px;
 }
 
 /* Main App Container */
@@ -443,6 +450,9 @@
 .line-content {
   white-space: pre;
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 /* Labels container for multiple overlapping labels */
@@ -464,7 +474,13 @@
   font-weight: normal;
   color: #333;
 }
-
+.label-wrapper {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  max-width: 200px;
+}
 /* Label type indicators (emoji icons) */
 .label-type-indicator {
   font-size: 12px;
@@ -579,6 +595,8 @@
 
 .label-item-header strong {
   font-size: 14px;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 /* Label type badges */
