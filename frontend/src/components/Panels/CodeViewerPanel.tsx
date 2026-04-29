@@ -48,7 +48,7 @@ function CodeViewer({
   };
 
   // Checker for markdown file 
-  const isMarkdown = selectedFile?.filename.endsWith(".md") ?? false;
+  const isLabelingDisabled = selectedFile?.filename.endsWith(".md") ?? true;
     
   function Header ({ disableLabeling }: { disableLabeling: boolean }) {
     const message = disableLabeling 
@@ -59,11 +59,9 @@ function CodeViewer({
         <span>{selectedFile?.filename || "Select a file"}</span>
 
         <span title={message}>
-            {selectedFile && (
             <button className="btn-anlz-whole" disabled={disableLabeling} onClick={handleLabelCreation}>
                 {loadingWholeFile ? "Loading..." : "Analyze Whole File (LLM)"}
             </button>
-            )}
         </span>
         {/* Analyze segment button */}
         <span title={message}>
@@ -94,7 +92,7 @@ function CodeViewer({
     // Main container for the code viewer
     <main className="code-viewer">
       {/* Code header */}
-      <Header disableLabeling={isMarkdown}>
+      <Header disableLabeling={isLabelingDisabled}>
       </Header>
       {/* Code content */}
       <div className="code-content">
