@@ -292,19 +292,19 @@
   background-color: #218838;
 }
 
-.code-header button:nth-child(3) {
+.code-header .btn-manual-label{
   background-color: #007bff;
 }
 
-.code-header button:nth-child(3):hover {
+.code-header .btn-manual-label:hover {
   background-color: #0056b3;
 }
 
-.code-header button:nth-child(4) {
+.code-header .toggle-panel-btn {
   background-color: #6c757d;
 }
 
-.code-header button:nth-child(4):hover {
+.code-header .toggle-panel-btn:hover {
   background-color: #5a6268;
 }
 
