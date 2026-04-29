@@ -139,13 +139,16 @@ function CodeViewer({
                     {labelsStartingHere.length > 0 && (
                       <div className="labels-container">
                         {labelsStartingHere.map((labelItem, labelIndex) => (
+                          
                           <span
                             key={labelIndex}
                             className={`label ${getTagClass(
                               labelItem.created
                             )}`}
                           >
-                            {labelItem.label}
+                            <span className="label-wrapper">
+                              {labelItem.label}
+                            </span>
                           </span>
                         ))}
                       </div>

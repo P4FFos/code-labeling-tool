@@ -450,6 +450,9 @@
 .line-content {
   white-space: pre;
   flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 /* Labels container for multiple overlapping labels */
@@ -471,7 +474,13 @@
   font-weight: normal;
   color: #333;
 }
-
+.label-wrapper {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  max-width: 200px;
+}
 /* Label type indicators (emoji icons) */
 .label-type-indicator {
   font-size: 12px;
@@ -586,6 +595,8 @@
 
 .label-item-header strong {
   font-size: 14px;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 /* Label type badges */
