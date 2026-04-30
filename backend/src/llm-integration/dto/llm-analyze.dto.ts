@@ -18,12 +18,10 @@ export class LlmAnalyzeDto {
   analyzeWholeFile!: boolean;
 
   @IsInt()
-  @Min(1)
   @IsOptional()
   startLine?: number;
 
   @IsInt()
-  @Min(2)
   @IsOptional()
   endLine?: number;
 

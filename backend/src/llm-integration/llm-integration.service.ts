@@ -36,13 +36,14 @@ export class LlmIntegrationService {
     await this.fileRepository.save(file);
 
     try {
+      // call static analysis to gather context for llm
       const context = await this.staticAnalysisService.analyzeFile(dto.fileId);
 
       let segments: SegmentEntity[] = [];
 
       // check if user want to analyze the whole file
       if (dto.analyzeWholeFile) {
-        // call segmentatoin
+        // call segmentation
         segments = await this.segmentationService.segmentFile(dto.fileId);
       } else {
         // create a segment based on which lines user selected
@@ -131,7 +132,7 @@ export class LlmIntegrationService {
       requestBody.predefinedLabels = userLabels.filter((label) => label.userId === payload.userId).map((label) => label.label);
     }
 
-    // send the request, get the response
+    // try to send the request and fetch the response, or catch the error
     const mlServiceUrl = process.env.ML_SERVICE_URL ?? 'http://localhost:8000'
     let response: Response;
     try {
@@ -144,7 +145,7 @@ export class LlmIntegrationService {
       throw new ServiceUnavailableException(`LLM service was not reached: ${(error as Error).message}`);
     }
 
-    // return the response
+    // try to get the response data from the response, or catch the error
     let responseData: any;
     try {
       responseData = await response.json();
@@ -152,6 +153,7 @@ export class LlmIntegrationService {
       throw new BadGatewayException('LLM service sent invalid JSON');
     }
 
+    // return response data
     return responseData;
   }
 
@@ -174,7 +176,8 @@ export class LlmIntegrationService {
       // find a specific segment by matching start and end line
       const matching = segments.find((segment) => segment.startLine === response.startLine && segment.endLine === response.endLine);
 
-      if (!matching){
+      // check if the segment is matching
+      if (!matching) {
         throw new BadGatewayException('LLM service returned not matched segment');
       }
 
