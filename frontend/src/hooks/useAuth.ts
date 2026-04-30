@@ -44,10 +44,9 @@ export function useAuth() {
 
     // Trim whitespace from inputs
     const trimmedUserName = userName.trim()
-    const trimmedPassword = password.trim()
 
     // Validate inputs
-    if (!trimmedPassword || !trimmedUserName) {
+    if (password.trim().length === 0 || !trimmedUserName) {
       setLoginError('Username and password are required')
       return
     }
@@ -59,7 +58,7 @@ export function useAuth() {
       const response = await fetch(`${URL}/api/users/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
+        body: JSON.stringify({ userName: trimmedUserName, password }),
       })
 
       // Handle login failure
@@ -94,10 +93,9 @@ export function useAuth() {
 
     // Trim whitespace from inputs
     const trimmedUserName = userName.trim()
-    const trimmedPassword = password.trim()
 
     // Validate inputs
-    if (!trimmedPassword || !trimmedUserName) {
+    if (password.trim().length === 0 || !trimmedUserName) {
       setLoginError('Username and password are required')
       return
     }
@@ -109,7 +107,7 @@ export function useAuth() {
       const response = await fetch(`${URL}/api/users`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
+        body: JSON.stringify({ userName: trimmedUserName, password }),
       })
 
       // Handle creation failure
