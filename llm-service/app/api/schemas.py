@@ -34,6 +34,7 @@ def context_array(value: list[str]) -> list[str]:
 
 class Segment(BaseModel):
     id: str
+    type: str
     startLine: Annotated[int, BeforeValidator(validate_start_line)]
     endLine: Annotated[int, BeforeValidator(validate_end_line)]
     content: str
