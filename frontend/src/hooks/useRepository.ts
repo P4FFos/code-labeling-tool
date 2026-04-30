@@ -17,6 +17,9 @@ export function useRepository() {
   // Loading state for repository parsing
   const [loadingRepo, setLoadingRepo] = useState(false)
 
+  // Store parsing error message
+  const [parsingError, setParsingError] = useState('')
+
   // Fetch files when repository ID changes
   useEffect(() => {
     if (repositoryId) {
@@ -58,7 +61,7 @@ export function useRepository() {
       setRepoName(data.name)
       setRepositoryId(data.repositoryId)
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Failed to load repository')
+      setParsingError(error instanceof Error ? error.message : 'Failed to load repository')
       console.error(error)
     } finally {
       setLoadingRepo(false)
@@ -129,6 +132,7 @@ export function useRepository() {
     files,
     selectedFile,
     loadingRepo,
+    parsingError,
     handleSubmit,
     loadFile,
     handleOpenRepository,

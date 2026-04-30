@@ -8,11 +8,12 @@ interface RepositoryInputProps {
   repositories: UserRepository[]
   reposLoading: boolean
   reposError: string
+  parsingError: string
   onOpenRepository: (id: string, name: string) => void
   onDeleteRepository: (id: string, name: string) => void
 }
 // Repository input page component
-function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, repositories, reposLoading, onOpenRepository, onDeleteRepository }: RepositoryInputProps) {
+function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, parsingError, repositories, reposLoading, onOpenRepository, onDeleteRepository }: RepositoryInputProps) {
   return (
     // Container for the repository input page
     <div className="repo-input-container">
@@ -32,6 +33,13 @@ function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, r
           {loading ? 'Loading...' : 'Load Repository'}
         </button>
       </form>
+      {/* Repository parsing error */}
+      {parsingError && (
+        <div style={{ color: "red", marginTop: "1rem" }}>
+          {parsingError}
+        </div>
+      )}
+
       {/* Repository history */}
       <div className="repo-history">
         <h3>Your repositories</h3>
