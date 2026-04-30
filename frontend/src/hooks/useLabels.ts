@@ -302,7 +302,7 @@ export function useLabels() {
 
   // Add multiple labels (used after LLM analysis)
   const addLabels = (newLabels: any[]) => {
-    setLabels(previousLabels => [...previousLabels, ...newLabels])
+    setLabels(previousLabels => [...previousLabels.filter(labels => labels.created === 'human'), ...newLabels])
   }
 
   // Clear all labels (used when switching files or repositories)

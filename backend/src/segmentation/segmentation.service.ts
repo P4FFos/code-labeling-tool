@@ -20,6 +20,7 @@ export class SegmentationService {
     // find the file in the DB
     const file = await this.fileRepository.findOne({ where: { id: fileId } });
     if (!file) { throw new NotFoundException(`File with ID ${fileId} was not found.`); }
+    await this.segmentRepository.delete({ fileId, humanCreated: false });
     const segments = this.createSegments(file.content);
 
     // create code segments
