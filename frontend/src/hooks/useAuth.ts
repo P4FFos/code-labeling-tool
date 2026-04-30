@@ -63,7 +63,7 @@ export function useAuth() {
       })
 
       // Handle login failure
-      if (!response.ok) throw new Error('Invalid Username/Password')
+      if (!response.ok) throw new Error('Incorrect Username/Password')
 
       // Extract user ID from response
       const res = await response.json()

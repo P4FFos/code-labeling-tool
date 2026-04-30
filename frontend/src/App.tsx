@@ -128,6 +128,7 @@ function App() {
         repositories={auth.userRepositories}
         reposLoading={auth.reposLoading}
         reposError={auth.reposError}
+        parsingError={repository.parsingError}
         onOpenRepository={repository.handleOpenRepository}
         onDeleteRepository={handleDeleteRepository}
       />

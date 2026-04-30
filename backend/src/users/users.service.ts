@@ -73,7 +73,7 @@ export class UsersService {
     });
 
     if (!user || !(await bcrypt.compare(password, user.password))) {
-      throw new UnauthorizedException('Invalid username or password');
+      throw new UnauthorizedException('Incorrect username or password');
     }
     return { id: user.id, userName: user.userName };
   }
