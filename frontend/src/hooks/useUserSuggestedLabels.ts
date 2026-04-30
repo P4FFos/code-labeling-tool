@@ -4,8 +4,8 @@ export function useUserSuggestedLabels() {
   const URL = import.meta.env.VITE_URL;
   const [userSuggestedLabels, setUserSuggestedLabels] = useState<any[]>([]);
 
-  const loadUserSuggestedLabels = async () => {
-    fetch(`${URL}/api/labels/user-predefined/list`)
+  const loadUserSuggestedLabels = async (userId: string) => {
+    fetch(`${URL}/api/labels/user-predefined/list/${userId}`)
       .then((response) => {
         if (!response.ok)
           throw new Error("Failed to fetch user suggested labels");
@@ -44,10 +44,10 @@ export function useUserSuggestedLabels() {
       alert("Failed to create predefined label");
     }
   };
-  const deleteUserPredefinedLabel = async (labelId: string) => {
+  const deleteUserPredefinedLabel = async (userId: string, labelId: string) => {
     try {
       const response = await fetch(
-        `${URL}/api/labels/user-predefined/label/${labelId}`,
+        `${URL}/api/labels/user-predefined/${userId}/label/${labelId}`,
         {
           method: "DELETE",
         }

@@ -87,9 +87,9 @@ export class LabelsService {
   }
 
   // Returns all user-defined predefined labels
-  async findAllUserPredefinedLabels(): Promise<UserPredefinedLabelEntity[]> {
+  async findAllUserPredefinedLabels(userId: string): Promise<UserPredefinedLabelEntity[]> {
     return await this.userPredefinedLabelRepository.find({
-      relations: ['user'],
+      where: { userId },
     });
   }
 
@@ -106,8 +106,8 @@ export class LabelsService {
   }
 
   // Remove a user-defined predefined label from the database
-  async removeUserPredefinedLabel(id: string): Promise<void> {
-    const result = await this.userPredefinedLabelRepository.delete(id);
+  async removeUserPredefinedLabel(id: string, userId: string): Promise<void> {
+    const result = await this.userPredefinedLabelRepository.delete({ id, userId });
     if (result.affected === 0) throw new NotFoundException(`User predefined label ${id} not found!`);
   }
 

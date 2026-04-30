@@ -22,10 +22,10 @@ export class LabelsController {
     return this.labelsService.createUserPredefinedLabel(dto);
   }
 
-  // GET /api/labels/user-predefined/list endpoint to get all user-defined predefined labels
-  @Get('user-predefined/list')
-  findAllUserPredefinedLabels() {
-    return this.labelsService.findAllUserPredefinedLabels();
+  // GET /api/labels/user-predefined/list/:userId endpoint to get all user-defined predefined labels
+  @Get('user-predefined/list/:userId')
+  findAllUserPredefinedLabels(@Param('userId', new ParseUUIDPipe()) userId: string) {
+    return this.labelsService.findAllUserPredefinedLabels(userId);
   }
 
   // GET /api/labels/file/:fileId endpoint to get labels for a specific file
@@ -70,10 +70,13 @@ export class LabelsController {
     return this.labelsService.remove(id);
   }
 
-  // DELETE api/labels/user-predefined/label/:id endpoint to delete a specific user-defined predefined label
-  @Delete('user-predefined/label/:id')
-  removeUserPredefinedLabel(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.labelsService.removeUserPredefinedLabel(id);
+  // DELETE api/user-predefined/:userId/label/:id endpoint to delete a specific user-defined predefined label
+  @Delete('user-predefined/:userId/label/:id')
+  removeUserPredefinedLabel(
+    @Param('userId', new ParseUUIDPipe()) userId: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.labelsService.removeUserPredefinedLabel(id, userId);
   }
 
   // GET api/file/:fileId/export endpoint to export labels as JSON

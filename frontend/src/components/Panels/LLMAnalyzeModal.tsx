@@ -35,8 +35,8 @@ function LLMAnalyzeModal({
 
   // Load user-suggested labels when modal opens
   useEffect(() => {
-    if (isOpen) loadUserSuggestedLabels();
-  }, [isOpen]);
+    if (isOpen) loadUserSuggestedLabels(userId);
+  }, [isOpen, userId]);
 
   // Check if modal is open
   if (!isOpen) return null;
@@ -151,7 +151,7 @@ function LLMAnalyzeModal({
         onClose={() => setShowLabelsModal(false)}
         labels={userSuggestedLabels}
         onCreateLabel={(name: string) => createUserPredefinedLabel(userId, name)}
-        onDeleteLabel={(id: string) => deleteUserPredefinedLabel(id)}
+        onDeleteLabel={(id: string) => deleteUserPredefinedLabel(userId, id)}
       />
     </div>
   );

@@ -128,8 +128,8 @@ export class LlmIntegrationService {
       requestBody.predefinedLabels = Object.values(SystemPredefinedLabelsEnum);
     } else if (payload.labelType === 'user-predefined') {
       // Fetch user predefined labels from database
-      const userLabels = await this.labelsService.findAllUserPredefinedLabels();
-      requestBody.predefinedLabels = userLabels.filter((label) => label.userId === payload.userId).map((label) => label.label);
+      const userLabels = await this.labelsService.findAllUserPredefinedLabels(payload.userId!);
+      requestBody.predefinedLabels = userLabels.map((label) => label.label);
     }
 
     // try to send the request and fetch the response, or catch the error
