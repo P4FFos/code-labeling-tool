@@ -2,16 +2,16 @@ import json
 import re
 
 
-# Function to clean LLM response from markdown, code blocks
 def clean_string(raw: str) -> str:
+    # Function to clean LLM response from markdown, code blocks
     cleaned = raw.replace("\n", "").strip()
     cleaned = re.sub(r"```[a-z]*", "", cleaned)
     cleaned = cleaned.strip()
     return cleaned
 
 
-# Function to parse JSON from LLM response
 def extract_json(text: str) -> dict:
+    # Function to parse JSON from LLM response
     try:
         return json.loads(text)
     except json.JSONDecodeError:
@@ -29,8 +29,8 @@ def extract_json(text: str) -> dict:
     raise ValueError(f"Could not extract valid JSON from response: {text[:200]}")
 
 
-# Function to start output parsing pipeline
 def parse_output(raw: str) -> tuple[str, str]:
+    # Function to start output parsing pipeline
     cleaned = clean_string(raw)
     try:
         parsed = extract_json(cleaned)
