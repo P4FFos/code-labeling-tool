@@ -79,8 +79,9 @@ export class RepositoryParsingService {
         importedFiles: files.length,
       };
     } catch (error) {
-      repo.status = 'fail';
-      await this.repository.save(repo);
+      // delete repository on fail
+      await this.repository.delete(repo.id)
+
       throw new InternalServerErrorException('Failed to parse repository');
     } finally {
       await fs.rm(tempFolder, { recursive: true, force: true });
