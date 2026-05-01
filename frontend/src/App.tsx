@@ -26,7 +26,12 @@ function App() {
   // LLM analyze modal state
   const [showLLMModal, setShowLLMModal] = useState(false)
   const [llmAnalysisType, setLLMAnalysisType] = useState<'whole' | 'segment'>('whole')
-
+  // Handle label selection
+  const handleLabelBadgeClick = (labelId: string) => {
+  labels.setSelectedLabelId(labelId)
+  labels.setShowLabelPanel(true)
+}
+  
   // Adapter handlers that connect hooks together
   const handleLogout = () => {
     auth.handleLogout()
@@ -69,13 +74,11 @@ function App() {
       lineSelection.handleDeselectAll
     )
   }
-  // Handle LLM label creation
-  const handleLabelCreation = () => {
+  const handleAnalyzeWhole = () => {
     setLLMAnalysisType('whole')
     setShowLLMModal(true)
   }
-  // Handle segment label creation
-  const handleSegmentLabelCreation = () => {
+  const handleAnalyzeSegment = () => {
     setLLMAnalysisType('segment')
     setShowLLMModal(true)
   }
@@ -142,7 +145,6 @@ function App() {
         repoName={repository.repoName}
         onChangeRepository={handleRepositoryChange}
         onLogout={handleLogout}
-        userId={auth.userId}
         file={repository.selectedFile}
       />
       <div className={`workspace ${labels.showLabelPanel ? '' : 'workspace-no-panel'}`}>
@@ -157,15 +159,16 @@ function App() {
           selectedFile={repository.selectedFile}
           selectedLines={lineSelection.selectedLines}
           handleLineClick={lineSelection.handleLineClick}
-          handleLabelCreation={handleLabelCreation}
-          handleSegmentLabelCreation={handleSegmentLabelCreation}
           handleDeselectAll={lineSelection.handleDeselectAll}
-          handleManualLabelClick={handleManualLabelClick}
           labels={labels.labels}
           setShowLabelPanel={labels.setShowLabelPanel}
           showLabelPanel={labels.showLabelPanel}
           loadingWholeFile={llm.loadingWholeFile}
           loadingSegmentFile={llm.loadingSegmentFile}
+          onLabelBadgeClick={handleLabelBadgeClick}
+          handleAnalyzeWhole={handleAnalyzeWhole}
+          handleAnalyzeSegment={handleAnalyzeSegment}
+          handleManualLabel={handleManualLabelClick}
         />
         {/* Label info panel */}
         {labels.showLabelPanel && (
@@ -175,6 +178,7 @@ function App() {
             onDeleteLabel={labels.handleLabelDelete}
             onAcceptLabel={labels.handleLLMLabelAccept}
             onRejectLabel={labels.handleLLMLabelReject}
+            selectedLabelId={labels.selectedLabelId}
           />
         )}
       </div>
@@ -193,9 +197,11 @@ function App() {
         onClose={() => setShowLLMModal(false)}
         onAnalyze={handleLLMAnalyze}
         analysisType={llmAnalysisType}
+        userId={auth.userId}
       />
     </div>
   )
 }
 
 export default App
+

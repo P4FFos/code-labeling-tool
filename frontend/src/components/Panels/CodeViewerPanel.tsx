@@ -1,40 +1,46 @@
+import LoadingLLM from "../llmLoadingComponent";
+import { PanelRightOpen, PanelRightClose, Play } from "lucide-react";
+import { useState } from "react";
 // Code viewer props interface
 interface CodeViewerProps {
   selectedFile: any;
   selectedLines: number[];
   handleLineClick: (lineNumber: number, event: React.MouseEvent) => void;
-  handleLabelCreation: () => void;
-  handleSegmentLabelCreation: () => void;
   handleDeselectAll: () => void;
-  handleManualLabelClick: () => void;
   labels: any[];
   setShowLabelPanel: (show: boolean) => void;
   showLabelPanel: boolean;
   loadingWholeFile: boolean;
   loadingSegmentFile: boolean;
+  onLabelBadgeClick: (labelId: string) => void;
+  handleAnalyzeWhole: () => void;
+  handleAnalyzeSegment: () => void;
+  handleManualLabel: () => void;
 }
 // Code viewer component
 function CodeViewer({
   selectedFile,
   selectedLines,
   handleLineClick,
-  handleLabelCreation,
-  handleSegmentLabelCreation,
   handleDeselectAll,
-  handleManualLabelClick,
   labels,
   setShowLabelPanel,
   showLabelPanel,
   loadingWholeFile,
   loadingSegmentFile,
+  onLabelBadgeClick,
+  handleAnalyzeWhole,
+  handleAnalyzeSegment,
+  handleManualLabel,
 }: CodeViewerProps) {
   // Get all labels for a line
   const getLabelsForLine = (lineNumber: number) => {
     return labels.filter(
-      (label) => lineNumber >= label.startLine && lineNumber <= label.endLine
-    );
-  };
-
+      (label) => lineNumber >= label.startLine && lineNumber <= label.endLine,
+    )
+  }
+  const [menuOpen, setMenuOpen] = useState(false)
+  
   // Map label type to tag class
   const getTagClass = (created: string) => {
     const tagMap: Record<string, string> = {
@@ -43,48 +49,58 @@ function CodeViewer({
       "llm-defined": "llm-label-tag",
       "llm-predefined": "llm-predefined-label-tag",
       "user-predefined": "user-predefined-label-tag",
-    };
-    return tagMap[created] || "llm-label-tag";
-  };
+    }
+    return tagMap[created] || "llm-label-tag"
+  }
 
   // Checker for markdown file 
   const isLabelingDisabled = selectedFile?.filename.endsWith(".md") ?? true;
     
-  function Header ({ disableLabeling }: { disableLabeling: boolean }) {
-    const message = disableLabeling 
-      ? "Unable to label markdown file."
-      : ""
+  function CodeHeader ({ disableLabeling }: { disableLabeling: boolean }) {
     return (
       <div className="code-header">
         <span>{selectedFile?.filename || "Select a file"}</span>
-
-        <span title={message}>
-            <button className="btn-anlz-whole" disabled={disableLabeling} onClick={handleLabelCreation}>
-                {loadingWholeFile ? "Loading..." : "Analyze Whole File (LLM)"}
-            </button>
-        </span>
-        {/* Analyze segment button */}
-        <span title={message}>
-            <button className="btn-anlz-segment" disabled={disableLabeling} onClick={handleSegmentLabelCreation}>
-            {loadingSegmentFile ? "Loading..." : "Analyze Segment (LLM)"}
-            </button>
-        </span>
-        {/* Create manual label button */}
-        <span title={message}>
-            <button className="btn-manual-label" disabled={disableLabeling} onClick={handleManualLabelClick}>Create Manual Label</button>
-        </span>
+        {selectedFile && !disableLabeling && (
+          <>
+            <div className="action-menu-wrapper">
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                title="Run action"
+                className="run-button"
+              >
+                <Play size={18} />
+              </button>
+              {menuOpen && (
+                <div className="action-menu">
+                  <button onClick={() => { handleAnalyzeWhole(); setMenuOpen(false); }}>
+                    Whole File (LLM)
+                  </button>
+                  <button onClick={() => { handleAnalyzeSegment(); setMenuOpen(false); }}>
+                    Segment (LLM)
+                  </button>
+                  <button onClick={() => { handleManualLabel(); setMenuOpen(false); }}>
+                    Manual Label
+                  </button>
+                </div>
+              )}
+            </div>
+              <LoadingLLM isLoading={loadingWholeFile || loadingSegmentFile} />
+          </>
+        )}
         {/* Toggle label panel button */}
         <button
-          className="toggle-panel-btn"
+          className="toggle-panel-button"
           onClick={() => setShowLabelPanel(!showLabelPanel)}
+          title={showLabelPanel ? "Hide Label Panel" : "Show Label Panel"}
         >
-          Toggle Label Panel
+          {showLabelPanel ? <PanelRightClose /> : <PanelRightOpen />}
         </button>
         {/* Deselect all button */}
         {selectedLines.length > 0 && (
           <button onClick={handleDeselectAll}>Deselect All</button>
         )}
       </div>
+      
     )
   }
 
@@ -92,8 +108,8 @@ function CodeViewer({
     // Main container for the code viewer
     <main className="code-viewer">
       {/* Code header */}
-      <Header disableLabeling={isLabelingDisabled}>
-      </Header>
+      <CodeHeader disableLabeling={isLabelingDisabled}>
+      </CodeHeader>
       {/* Code content */}
       <div className="code-content">
         {selectedFile ? (
@@ -104,10 +120,10 @@ function CodeViewer({
                 const lineNumber = index + 1;
                 const lineLabels = getLabelsForLine(lineNumber);
                 const labelsStartingHere = lineLabels.filter(
-                  (l) => l.startLine === lineNumber
+                  (l) => l.startLine === lineNumber,
                 );
                 const labelsEndingHere = lineLabels.filter(
-                  (l) => l.endLine === lineNumber
+                  (l) => l.endLine === lineNumber,
                 );
 
                 // Find which label to use for background color (human first, then any other)
@@ -124,12 +140,20 @@ function CodeViewer({
 
                 // Build class name string
                 let className = "code-line";
+                if (backgroundLabel) {
+                  const isLLMType =
+                    backgroundLabel.created === "llm" ||
+                    backgroundLabel.created === "llm-predefined" ||
+                    backgroundLabel.created === "user-predefined";
+                  if (backgroundLabel.approved === false && isLLMType) {
+                    className = className + " unconfirmed-label";
+                  } else {
+                    className =
+                      className + " " + backgroundLabel.created + "-label";
+                  }
+                }
                 if (selectedLines.includes(lineNumber)) {
                   className = className + " selected";
-                }
-                if (backgroundLabel) {
-                  className =
-                    className + " " + backgroundLabel.created + "-label";
                 }
                 for (let i = 0; i < labelsStartingHere.length; i++) {
                   className =
@@ -157,12 +181,13 @@ function CodeViewer({
                     {labelsStartingHere.length > 0 && (
                       <div className="labels-container">
                         {labelsStartingHere.map((labelItem, labelIndex) => (
-                          
                           <span
                             key={labelIndex}
-                            className={`label ${getTagClass(
-                              labelItem.created
-                            )}`}
+                            className={`label ${getTagClass(labelItem.created)}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onLabelBadgeClick(labelItem.id);
+                            }}
                           >
                             <span className="label-wrapper">
                               {labelItem.label}

@@ -18,33 +18,39 @@ function LoginPage({ onSubmit, loading, userName, setPassword, setUserName, pass
     <div className="repo-input-container" >
       <h1>Login Page</h1>
       {/* Form for the login page */}
-      <form onSubmit={onSubmit}>
-        {/* Username input field */}
-        <input
-          id="userName"
-          type="text"
-          value={userName}
-          onChange={(e) => setUserName(e.target.value)}
-          placeholder="Username"
-          required
-        />
-        {/* Password input field */}
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          required
-        />
-        {/* Login button */}
-        <button type="submit" disabled={loading || !hasInput}>
-          {loading ? 'Logging in' : 'Login'}
-        </button>
-        {/* Create account button */}
-        <button type="button" onClick={onCreateAccount} disabled={loading || creating || !hasInput}>
-          {creating ? 'Creating' : 'Create Account'}
-        </button>
+      <form onSubmit={onSubmit} className="login-form">
+        {/* Input fields */}
+        <div className="login-inputs">
+          {/* Username input field */}
+          <input
+            id="userName"
+            type="text"
+            value={userName}
+            onChange={(e) => setUserName(e.target.value)}
+            placeholder="Username"
+            required
+          />
+          {/* Password input field */}
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            required
+          />
+        </div>
+        {/* Buttons */}
+        <div className="login-buttons">
+          {/* Login button */}
+          <button type="submit" disabled={loading || !hasInput}>
+            {loading ? 'Logging in' : 'Login'}
+          </button>
+          {/* Create account button */}
+          <button type="button" onClick={onCreateAccount} disabled={loading || creating || !hasInput}>
+            {creating ? 'Creating' : 'Create Account'}
+          </button>
+        </div>
       </form>
       {/* Error message */}
       {error ? <p className="error">{error}</p> : null}
