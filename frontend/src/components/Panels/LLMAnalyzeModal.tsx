@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useUserSuggestedLabels } from "../../hooks/useUserSuggestedLabels";
+import UserPredefinedLabelsModal from "./UserPredefinedLabelsModal";
 
 // Modal props interface
 interface LLMAnalyzeModalProps {
@@ -8,6 +10,7 @@ interface LLMAnalyzeModalProps {
     labelType: "llm-defined" | "llm-predefined" | "user-predefined"
   ) => void;
   analysisType: "whole" | "segment";
+  userId: string;
 }
 
 // LLM Analyze modal component
@@ -16,10 +19,24 @@ function LLMAnalyzeModal({
   onClose,
   onAnalyze,
   analysisType,
+  userId,
 }: LLMAnalyzeModalProps) {
   const [selectedMode, setSelectedMode] = useState<
     "llm-defined" | "llm-predefined" | "user-predefined"
   >("llm-defined");
+  const [showLabelsModal, setShowLabelsModal] = useState(false);
+
+  const {
+    userSuggestedLabels,
+    loadUserSuggestedLabels,
+    createUserPredefinedLabel,
+    deleteUserPredefinedLabel,
+  } = useUserSuggestedLabels();
+
+  // Load user-suggested labels when modal opens
+  useEffect(() => {
+    if (isOpen) loadUserSuggestedLabels();
+  }, [isOpen]);
 
   // Check if modal is open
   if (!isOpen) return null;
@@ -102,6 +119,17 @@ function LLMAnalyzeModal({
           />
         </label>
 
+        {/* Manage user-predefined labels (only shown when mode selected) */}
+        {selectedMode === "user-predefined" && (
+          <button
+            type="button"
+            className="manage-labels-button"
+            onClick={() => setShowLabelsModal(true)}
+          >
+            Manage Labels ({userSuggestedLabels.length})
+          </button>
+        )}
+
         {/* Modal actions */}
         <div className="modal-actions">
           <button type="button" onClick={onClose} className="button-cancel">
@@ -116,6 +144,15 @@ function LLMAnalyzeModal({
           </button>
         </div>
       </div>
+
+      {/* Nested modal: manage user-predefined labels */}
+      <UserPredefinedLabelsModal
+        isOpen={showLabelsModal}
+        onClose={() => setShowLabelsModal(false)}
+        labels={userSuggestedLabels}
+        onCreateLabel={(name: string) => createUserPredefinedLabel(userId, name)}
+        onDeleteLabel={(id: string) => deleteUserPredefinedLabel(id)}
+      />
     </div>
   );
 }

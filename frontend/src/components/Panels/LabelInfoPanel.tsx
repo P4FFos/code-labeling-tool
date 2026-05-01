@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 // Label info component
 interface LabelInfoProps {
     labels: any[]
@@ -6,9 +6,10 @@ interface LabelInfoProps {
     onDeleteLabel: (index: number, onComplete?: () => void) => void
     onAcceptLabel: (index: number, onComplete?: () => void) => void
     onRejectLabel: (index: number, onComplete?: () => void) => void
+    selectedLabelId: string | null
 }
 // Label info component
-function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onRejectLabel }: LabelInfoProps) {
+function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onRejectLabel, selectedLabelId }: LabelInfoProps) {
     // States for label editing
     const [editingIndex, setEditingIndex] = useState<number | null>(null)
     const [editedName, setEditedName] = useState('')
@@ -17,6 +18,12 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
     const [savingIndex, setSavingIndex] = useState<number | null>(null)
     const [acceptingIndex, setAcceptingIndex] = useState<number | null>(null)
     const [rejectingIndex, setRejectingIndex] = useState<number | null>(null)
+    const selectedLabelRef = useRef<HTMLDivElement>(null)
+    useEffect(() => {
+        if (selectedLabelId && selectedLabelRef.current) {
+            selectedLabelRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        }
+    }, [selectedLabelId])
     // Handle edit button click
     const handleEditClick = (index: number, label: any) => {
         setEditingIndex(index)
@@ -66,7 +73,8 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                     labels.map((label: any, index: number) => (
                         <div
                             key={index}
-                            className="label-item"
+                            ref={label.id === selectedLabelId ? selectedLabelRef : null}
+                            className={`label-item ${label.created ?? ''} ${label.id === selectedLabelId ? 'selected' : ''}`}
                         >
                             {/* Edit label */}
                             {editingIndex === index ? (
@@ -121,6 +129,11 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                     ) : (
                                         // Label actions
                                         <div className="label-actions">
+                                            <button className="button-edit" onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleEditClick(index, label);
+                                            }} disabled={deletingIndex === index}>Edit
+                                            </button>
                                             <button className="button-reject" onClick={(e) => {
                                                 e.stopPropagation();
                                                 setDeletingIndex(index);
@@ -128,11 +141,7 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                             }} disabled={deletingIndex === index}>
                                                 {deletingIndex === index ? 'Deleting...' : 'Delete'}
                                             </button>
-                                            <button className="button-edit" onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleEditClick(index, label);
-                                            }} disabled={deletingIndex === index}>Edit
-                                            </button>
+                                            
                                         </div>
                                     )}
                                 </>

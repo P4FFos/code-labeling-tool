@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { X } from "lucide-react";
 
 // Modal props interface
 interface UserPredefinedLabelsModalProps {
@@ -85,9 +86,10 @@ function UserPredefinedLabelsModal({
                   <button
                     type="button"
                     onClick={() => onDeleteLabel(label.id)}
-                    className="button-delete"
+                    className="icon-button"
+                    title="Delete label"
                   >
-                    ×
+                    <X size={16} />
                   </button>
                 </div>
               ))
