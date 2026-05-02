@@ -101,8 +101,13 @@ export class LabelsService {
 
   // Remove a label from the database
   async remove(id: string): Promise<void> {
-    const result = await this.labelRepository.delete(id);
-    if (result.affected === 0) throw new NotFoundException(`LabelEntity ${id} not found!`);
+    // find the label by id and segment relation
+    const label = await this.labelRepository.findOne({ where: { id }, relations:['segment'] })
+    if (!label){ throw new NotFoundException(`LabelEntity ${id} not found!`); }
+    
+    // delete the segment, because it our case there is a cascade on segment for labels, 
+    // if we just delete the label it will not delete the segment, and in export json there is still a segment left
+    await this.segmentRepository.delete(label.segment.id);
   }
 
   // Remove a user-defined predefined label from the database
