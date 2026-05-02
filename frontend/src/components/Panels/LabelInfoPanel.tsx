@@ -62,7 +62,7 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
     return (
         // Label panel
         <aside className="label-panel">
-            <h3>Label Information</h3>
+            <h3 id="label-info-panel-title">Label Information</h3>
             {/* Labels list */}
             <div className="labels-list">
                 {/* No labels message */}

@@ -1,5 +1,5 @@
 import './App.css'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import RepositoryInput from './components/Pages/RepositoryInputPage'
 import FileExplorer from './components/Panels/FileExplorerPanel'
 import CodeViewer from './components/Panels/CodeViewerPanel'
@@ -13,6 +13,8 @@ import { useRepository } from './hooks/useRepository'
 import { useLabels } from './hooks/useLabels'
 import { useLLM } from './hooks/useLLM'
 import { useLineSelection } from './hooks/useLineSelection'
+import { useFileExplorer } from './hooks/useFileExplorer'
+import { useUserSuggestedLabels } from './hooks/useUserSuggestedLabels'
 
 // Main application component for the code labeling tool
 function App() {
@@ -22,7 +24,8 @@ function App() {
   const labels = useLabels()
   const llm = useLLM()
   const lineSelection = useLineSelection()
-
+  const fileExplorer = useFileExplorer()
+  const userSuggestedLabels = useUserSuggestedLabels()
   // LLM analyze modal state
   const [showLLMModal, setShowLLMModal] = useState(false)
   const [llmAnalysisType, setLLMAnalysisType] = useState<'whole' | 'segment'>('whole')
@@ -31,6 +34,10 @@ function App() {
   labels.setSelectedLabelId(labelId)
   labels.setShowLabelPanel(true)
 }
+// Clear selected lines when switching file
+  useEffect (() => {
+    lineSelection.handleDeselectAll()
+  }, [repository.selectedFile?.id])
   
   // Adapter handlers that connect hooks together
   const handleLogout = () => {
@@ -146,14 +153,27 @@ function App() {
         onChangeRepository={handleRepositoryChange}
         onLogout={handleLogout}
         file={repository.selectedFile}
+        showFileExplorer={fileExplorer.showFileExplorer}
+        setShowFileExplorer={fileExplorer.setShowFileExplorer}
+        showLabelPanel={labels.showLabelPanel}
+        setShowLabelPanel={labels.setShowLabelPanel}
+        closeLabelPanel={labels.closeLabelPanel}
       />
-      <div className={`workspace ${labels.showLabelPanel ? '' : 'workspace-no-panel'}`}>
+        <div className={(() => {
+        let className = 'workspace'
+        if (!fileExplorer.showFileExplorer) className += ' workspace-no-explorer'
+        if (!labels.showLabelPanel) className += ' workspace-no-panel'
+        if (!fileExplorer.showFileExplorer && !labels.showLabelPanel) className = 'workspace workspace-no-both'
+        return className
+      })()}>
         {/* File explorer */}
+        {fileExplorer.showFileExplorer && (
         <FileExplorer
           files={repository.files}
           selectedFile={repository.selectedFile}
           loadFile={loadFile}
         />
+        )}
         {/* Code viewer */}
         <CodeViewer
           selectedFile={repository.selectedFile}
@@ -161,14 +181,19 @@ function App() {
           handleLineClick={lineSelection.handleLineClick}
           handleDeselectAll={lineSelection.handleDeselectAll}
           labels={labels.labels}
-          setShowLabelPanel={labels.setShowLabelPanel}
-          showLabelPanel={labels.showLabelPanel}
           loadingWholeFile={llm.loadingWholeFile}
           loadingSegmentFile={llm.loadingSegmentFile}
           onLabelBadgeClick={handleLabelBadgeClick}
           handleAnalyzeWhole={handleAnalyzeWhole}
           handleAnalyzeSegment={handleAnalyzeSegment}
           handleManualLabel={handleManualLabelClick}
+          userId={auth.userId}
+          userSuggestedLabels={userSuggestedLabels.userSuggestedLabels}
+          systemPredefinedLabels={userSuggestedLabels.systemPredefinedLabels}
+          loadUserSuggestedLabels={userSuggestedLabels.loadUserSuggestedLabels}
+          loadSystemPredefinedLabels={userSuggestedLabels.loadSystemPredefinedLabels}
+          createUserPredefinedLabel={userSuggestedLabels.createUserPredefinedLabel}
+          deleteUserPredefinedLabel={userSuggestedLabels.deleteUserPredefinedLabel}
         />
         {/* Label info panel */}
         {labels.showLabelPanel && (
@@ -197,7 +222,6 @@ function App() {
         onClose={() => setShowLLMModal(false)}
         onAnalyze={handleLLMAnalyze}
         analysisType={llmAnalysisType}
-        userId={auth.userId}
       />
     </div>
   )

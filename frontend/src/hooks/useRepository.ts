@@ -101,6 +101,8 @@ export function useRepository() {
     setRepoName('')
     setFiles([])
     setSelectedFile(null)
+    setRepoUrl('')
+    setParsingError('')
   }
 
   // Handle repository deletion

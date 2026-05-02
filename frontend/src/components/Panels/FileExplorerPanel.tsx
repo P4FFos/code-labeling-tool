@@ -13,14 +13,14 @@ function FileExplorer({ files, selectedFile, loadFile }: FileExplorerProps) {
   return (
     <aside className="file-explorer">
       <h3>Files</h3>
-    <input 
+    <input className="search-input"
       type="text" 
       placeholder="Enter file name" 
       value={searchQuery}
       onChange={(e) => setSearchQuery(e.target.value)}
-      className="search-input"
+      
     />
-      <ul>
+      <ul id="file-list">
         {/* List of files */}
         {filteredFiles.map((file) => (
           <li

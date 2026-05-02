@@ -1,6 +1,8 @@
 import LoadingLLM from "../llmLoadingComponent";
-import { PanelRightOpen, PanelRightClose, Play } from "lucide-react";
-import { useState } from "react";
+import { Play, Plus, MousePointer2, Tags } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import SystemPredefinedLabelsModal from "./SystemPredefinedLabelsModal";
+import UserPredefinedLabelsModal from "./UserPredefinedLabelsModal";
 // Code viewer props interface
 interface CodeViewerProps {
   selectedFile: any;
@@ -8,14 +10,19 @@ interface CodeViewerProps {
   handleLineClick: (lineNumber: number, event: React.MouseEvent) => void;
   handleDeselectAll: () => void;
   labels: any[];
-  setShowLabelPanel: (show: boolean) => void;
-  showLabelPanel: boolean;
   loadingWholeFile: boolean;
   loadingSegmentFile: boolean;
   onLabelBadgeClick: (labelId: string) => void;
   handleAnalyzeWhole: () => void;
   handleAnalyzeSegment: () => void;
   handleManualLabel: () => void;
+  userId: string;
+  userSuggestedLabels: any[];
+  systemPredefinedLabels: string[];
+  loadUserSuggestedLabels: (userId: string) => void;
+  loadSystemPredefinedLabels: () => void;
+  createUserPredefinedLabel: (userId: string, labelName: string) => void;
+  deleteUserPredefinedLabel: (userId: string, labelId: string) => void;
 }
 // Code viewer component
 function CodeViewer({
@@ -24,14 +31,19 @@ function CodeViewer({
   handleLineClick,
   handleDeselectAll,
   labels,
-  setShowLabelPanel,
-  showLabelPanel,
   loadingWholeFile,
   loadingSegmentFile,
   onLabelBadgeClick,
   handleAnalyzeWhole,
   handleAnalyzeSegment,
   handleManualLabel,
+  userId,
+  userSuggestedLabels,
+  systemPredefinedLabels,
+  loadUserSuggestedLabels,
+  loadSystemPredefinedLabels,
+  createUserPredefinedLabel,
+  deleteUserPredefinedLabel,
 }: CodeViewerProps) {
   // Get all labels for a line
   const getLabelsForLine = (lineNumber: number) => {
@@ -40,7 +52,42 @@ function CodeViewer({
     )
   }
   const [menuOpen, setMenuOpen] = useState(false)
-  
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [menuOpen])
+
+  const [labelsMenuOpen, setLabelsMenuOpen] = useState(false)
+  const labelsMenuRef = useRef<HTMLDivElement>(null)
+  const [showSystemModal, setShowSystemModal] = useState(false)
+  const [showUserModal, setShowUserModal] = useState(false)
+
+  useEffect(() => {
+    if (labelsMenuOpen || showSystemModal || showUserModal) {
+      loadSystemPredefinedLabels()
+      loadUserSuggestedLabels(userId)
+    }
+  }, [labelsMenuOpen, showSystemModal, showUserModal])
+
+  useEffect(() => {
+    if (!labelsMenuOpen) return
+    const handleClickOutside = (event: MouseEvent) => {
+      if (labelsMenuRef.current && !labelsMenuRef.current.contains(event.target as Node)) {
+        setLabelsMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [labelsMenuOpen])
+
   // Map label type to tag class
   const getTagClass = (created: string) => {
     const tagMap: Record<string, string> = {
@@ -59,10 +106,18 @@ function CodeViewer({
   function CodeHeader ({ disableLabeling }: { disableLabeling: boolean }) {
     return (
       <div className="code-header">
-        <span>{selectedFile?.filename || "Select a file"}</span>
+        <span>{selectedFile ? <><MousePointer2 size={14} /> {selectedFile.filename}</> : "Select a file"}</span>
         {selectedFile && !disableLabeling && (
           <>
-            <div className="action-menu-wrapper">
+            <LoadingLLM isLoading={loadingWholeFile || loadingSegmentFile} />
+            <div className="action-menu-wrapper" ref={menuRef}>
+              <button
+                onClick={handleManualLabel}
+                title="Manual Label"
+                className="manual-label-btn"
+              >
+                <Plus size={18} />
+              </button>
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
                 title="Run action"
@@ -78,23 +133,42 @@ function CodeViewer({
                   <button onClick={() => { handleAnalyzeSegment(); setMenuOpen(false); }}>
                     Segment (LLM)
                   </button>
-                  <button onClick={() => { handleManualLabel(); setMenuOpen(false); }}>
-                    Manual Label
-                  </button>
                 </div>
               )}
             </div>
-              <LoadingLLM isLoading={loadingWholeFile || loadingSegmentFile} />
+            <div className="action-menu-wrapper" ref={labelsMenuRef}>
+              <button
+                onClick={() => setLabelsMenuOpen(!labelsMenuOpen)}
+                title="Predefined Labels"
+                className="labels-menu-btn"
+              >
+                <Tags size={18} />
+              </button>
+              {labelsMenuOpen && (
+                <div className="labels-dropdown">
+                  <div className="labels-dropdown-section">
+                    <h4>System Predefined</h4>
+                    <button
+                      className="labels-view-btn"
+                      onClick={() => { setShowSystemModal(true); setLabelsMenuOpen(false); }}
+                    >
+                      View All ({systemPredefinedLabels.length})
+                    </button>
+                  </div>
+                  <div className="labels-dropdown-section">
+                    <h4>User Predefined</h4>
+                    <button
+                      className="labels-view-btn"
+                      onClick={() => { setShowUserModal(true); setLabelsMenuOpen(false); }}
+                    >
+                      Manage ({userSuggestedLabels.length})
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </>
         )}
-        {/* Toggle label panel button */}
-        <button
-          className="toggle-panel-button"
-          onClick={() => setShowLabelPanel(!showLabelPanel)}
-          title={showLabelPanel ? "Hide Label Panel" : "Show Label Panel"}
-        >
-          {showLabelPanel ? <PanelRightClose /> : <PanelRightOpen />}
-        </button>
         {/* Deselect all button */}
         {selectedLines.length > 0 && (
           <button onClick={handleDeselectAll}>Deselect All</button>
@@ -146,7 +220,8 @@ function CodeViewer({
                     backgroundLabel.created === "llm-predefined" ||
                     backgroundLabel.created === "user-predefined";
                   if (backgroundLabel.approved === false && isLLMType) {
-                    className = className + " unconfirmed-label";
+                    className =
+                      className + " " + backgroundLabel.created + "-label-unconfirmed";
                   } else {
                     className =
                       className + " " + backgroundLabel.created + "-label";
@@ -200,10 +275,20 @@ function CodeViewer({
                 );
               })}
           </div>
-        ) : (
-          <p>Select a file to view its content</p>
-        )}
+        ) : null}
       </div>
+      <SystemPredefinedLabelsModal
+        isOpen={showSystemModal}
+        onClose={() => setShowSystemModal(false)}
+        labels={systemPredefinedLabels}
+      />
+      <UserPredefinedLabelsModal
+        isOpen={showUserModal}
+        onClose={() => setShowUserModal(false)}
+        labels={userSuggestedLabels}
+        onCreateLabel={(name: string) => createUserPredefinedLabel(userId, name)}
+        onDeleteLabel={(id: string) => deleteUserPredefinedLabel(userId, id)}
+      />
     </main>
   );
 }

@@ -30,9 +30,9 @@ export default function LoadingLLM({ isLoading } : {isLoading : boolean}) {
   if (!isLoading) return null;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="loading-llm">
       <div className="spinner-sm" />
-      <span className="text-sm text-gray-500">{currentMessage}</span>
+      <span>{currentMessage}</span>
     </div>
   );
 }

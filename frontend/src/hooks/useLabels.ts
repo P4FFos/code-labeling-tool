@@ -42,6 +42,12 @@ export function useLabels() {
         alert('Failed to load labels')
       })
   }
+  
+  // Close label panel
+  const closeLabelPanel = () => {
+    setShowLabelPanel(false)
+    setSelectedLabelId(null)
+  }
 
   // Validate selection and open manual label creation modal
   const handleManualLabelClick = (
@@ -57,7 +63,7 @@ export function useLabels() {
 
     // Validate line selection
     if (selectedLines.length === 0) {
-      alert('Please select lines first')
+      alert('Please select lines to create a manual label')
       return
     }
 
@@ -329,5 +335,6 @@ export function useLabels() {
     clearLabels,
     setSelectedLabelId,
     selectedLabelId,
+    closeLabelPanel,
   }
 }

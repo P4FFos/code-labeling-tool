@@ -42,6 +42,7 @@ function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, p
             {parsingError}
           </div>
         )}
+        <hr className="repo-divider" />
         {/* Repository history */}
         <div className="repo-history">
         <h3>Your repositories</h3>

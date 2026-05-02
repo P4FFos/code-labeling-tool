@@ -3,6 +3,7 @@ import { useState } from "react";
 export function useUserSuggestedLabels() {
   const URL = import.meta.env.VITE_URL;
   const [userSuggestedLabels, setUserSuggestedLabels] = useState<any[]>([]);
+  const [systemPredefinedLabels, setSystemPredefinedLabels] = useState<string[]>([]);
 
   const loadUserSuggestedLabels = async (userId: string) => {
     fetch(`${URL}/api/labels/user-predefined/list/${userId}`)
@@ -17,6 +18,22 @@ export function useUserSuggestedLabels() {
       .catch((error) => {
         console.error(error);
         alert("Failed to load user suggested labels");
+      });
+  };
+
+  const loadSystemPredefinedLabels = async () => {
+    fetch(`${URL}/api/labels/predefined/system`)
+      .then((response) => {
+        if (!response.ok)
+          throw new Error("Failed to fetch system predefined labels");
+        return response.json();
+      })
+      .then((data) => {
+        setSystemPredefinedLabels(data);
+      })
+      .catch((error) => {
+        console.error(error);
+        alert("Failed to load system predefined labels");
       });
   };
 
@@ -66,7 +83,9 @@ export function useUserSuggestedLabels() {
 
   return {
     userSuggestedLabels,
+    systemPredefinedLabels,
     loadUserSuggestedLabels,
+    loadSystemPredefinedLabels,
     createUserPredefinedLabel,
     deleteUserPredefinedLabel,
   };
