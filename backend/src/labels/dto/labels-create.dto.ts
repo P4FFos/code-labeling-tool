@@ -12,7 +12,7 @@ export class CreateLabelDto {
   startLine!: number;
 
   @IsInt()
-  @Min(2)
+  @Min(1)
   endLine!: number;
 
   @IsString()
