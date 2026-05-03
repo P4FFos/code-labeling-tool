@@ -1,4 +1,4 @@
-import { LogOut, Download, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose, GitBranch } from "lucide-react"
+import { LogOut, Download, PanelLeftOpen, PanelLeftClose, PanelRightOpen, PanelRightClose, FolderGit2, GitBranch } from "lucide-react"
 
 interface HeaderProps {
   repoName: string
@@ -45,7 +45,7 @@ function Header({
       {/* Header container */}
       <header className="app-header">
         <div className="header-left">
-          <h2><GitBranch size={18} /> {repoName}</h2>
+          <h2><FolderGit2 size={18} /> {repoName}</h2>
         </div>
         <div className="header-right">
           <div className="panel-toggle-group">
@@ -64,11 +64,9 @@ function Header({
               {showLabelPanel ? <PanelRightClose size={22} /> : <PanelRightOpen size={22} />}
             </button>
           </div>
-          {/* Change repository button */}
           <button onClick={onChangeRepository}><GitBranch size={16} /> Change Repository</button>
-          {/* Logout button */}
-          <button onClick={onLogout}><LogOut size={16} /> Log out</button>
           <button onClick={handleExport}><Download size={16} />Export</button>
+          <button onClick={onLogout}><LogOut size={16} /> Log out</button>
         </div>
       </header>
     </>

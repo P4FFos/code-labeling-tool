@@ -1,5 +1,5 @@
 import LoadingLLM from "../llmLoadingComponent";
-import { Play, Plus, MousePointer2, Tags } from "lucide-react";
+import { Play, Plus, Tags, Eraser} from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import SystemPredefinedLabelsModal from "./SystemPredefinedLabelsModal";
 import UserPredefinedLabelsModal from "./UserPredefinedLabelsModal";
@@ -102,28 +102,34 @@ function CodeViewer({
 
   // Checker for markdown file 
   const isLabelingDisabled = selectedFile?.filename.endsWith(".md") ?? true;
-    
-  function CodeHeader ({ disableLabeling }: { disableLabeling: boolean }) {
-    return (
+
+  return (
+    // Main container for the code viewer
+    <main className="code-viewer">
+      {/* Code header */}
       <div className="code-header">
-        <span>{selectedFile ? <><MousePointer2 size={14} /> {selectedFile.filename}</> : "Select a file"}</span>
-        {selectedFile && !disableLabeling && (
+        <span>{selectedFile ? selectedFile.filename : "Select a file"}</span>
+        {selectedFile && !isLabelingDisabled && (
           <>
             <LoadingLLM isLoading={loadingWholeFile || loadingSegmentFile} />
             <div className="action-menu-wrapper" ref={menuRef}>
+              {/* Deselect all button */}
+              {selectedLines.length > 0 && (
+                <button title="Deselect All" className="deselect-button" onClick={handleDeselectAll}> <Eraser size ={18} /> Deselect Line</button>
+              )}
               <button
                 onClick={handleManualLabel}
                 title="Manual Label"
                 className="manual-label-btn"
               >
-                <Plus size={18} />
+                <Plus size={18} /> Manual label
               </button>
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
                 title="Run action"
                 className="run-button"
               >
-                <Play size={18} />
+                <Play size={18} /> Run analysis
               </button>
               {menuOpen && (
                 <div className="action-menu">
@@ -142,7 +148,7 @@ function CodeViewer({
                 title="Predefined Labels"
                 className="labels-menu-btn"
               >
-                <Tags size={18} />
+                <Tags size={18} /> Predefined Labels
               </button>
               {labelsMenuOpen && (
                 <div className="labels-dropdown">
@@ -161,7 +167,7 @@ function CodeViewer({
                       className="labels-view-btn"
                       onClick={() => { setShowUserModal(true); setLabelsMenuOpen(false); }}
                     >
-                      Manage ({userSuggestedLabels.length})
+                      View All ({userSuggestedLabels.length})
                     </button>
                   </div>
                 </div>
@@ -169,21 +175,7 @@ function CodeViewer({
             </div>
           </>
         )}
-        {/* Deselect all button */}
-        {selectedLines.length > 0 && (
-          <button onClick={handleDeselectAll}>Deselect All</button>
-        )}
       </div>
-      
-    )
-  }
-
-  return (
-    // Main container for the code viewer
-    <main className="code-viewer">
-      {/* Code header */}
-      <CodeHeader disableLabeling={isLabelingDisabled}>
-      </CodeHeader>
       {/* Code content */}
       <div className="code-content">
         {selectedFile ? (

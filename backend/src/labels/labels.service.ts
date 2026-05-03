@@ -8,6 +8,7 @@ import { SegmentEntity } from '../database/segment.entity';
 import { FileEntity } from '../database/file.entity';
 import { LabelEntity } from '../database/label.entity';
 import { UserPredefinedLabelEntity } from '../database/user-predefined-label.entity';
+import { SystemPredefinedLabelsEnum } from './constants/system-predefined-labels.enum';
 
 // labels service
 @Injectable()
@@ -91,6 +92,11 @@ export class LabelsService {
     return await this.userPredefinedLabelRepository.find({
       where: { userId },
     });
+  }
+
+  // Returns all system predefined labels from the enum as a string array
+  getSystemPredefinedLabels(): string[] {
+    return Object.values(SystemPredefinedLabelsEnum);
   }
 
   // Update label

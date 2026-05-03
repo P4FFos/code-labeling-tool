@@ -147,7 +147,7 @@ textarea::placeholder {
 }
 
 .repo-history h3 {
-  margin: 0 0 4px 0;
+  margin: 0 0 0 0;
   font-weight: 600;
   color: white;
   text-transform: uppercase;
@@ -167,7 +167,7 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   gap: var(--gap);
-  padding: 14px 0;
+  padding: 10px 0;
   background-color: transparent;
   border: none;
 }
@@ -462,7 +462,7 @@ textarea::placeholder {
 /* Workspace - 3 Panel Layout */
 .workspace {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 340px;
+  grid-template-columns: 290px minmax(0, 1fr) 340px;
   height: calc(100vh - 50px);
   width: 100vw;
   overflow: hidden;
@@ -474,10 +474,10 @@ textarea::placeholder {
   border-right: 1px solid var(--border-subtle);
   padding: 15px;
   overflow-y: auto;
+  overflow-x: hidden;
   background-color: var(--bg-base);
   min-height: 0;
 }
-
 .file-explorer h3 {
   margin: 0 0 10px 0;
   font-size: 12px;
@@ -534,9 +534,13 @@ textarea::placeholder {
   color: white;
   font-size: 15px;
 }
+
 .error {
   color: var(--accent-red);
   margin-top: 10px;
+  align-items: center;
+  display: flex;
+  justify-content: center;
 }
 
 /* Code Viewer - Center Panel */
@@ -552,7 +556,7 @@ textarea::placeholder {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 15px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--border-subtle);
   background-color: var(--bg-base);
   height: 44px;
@@ -572,7 +576,7 @@ textarea::placeholder {
 
 .code-header button {
   padding: 6px;
-  background-color: transparent;
+  background-color: var(--bg-deepest);
   color: var(--text-secondary);
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
@@ -623,27 +627,25 @@ textarea::placeholder {
   white-space: nowrap;
 }
 
+/* Code-header action buttons: transparent at rest, border appears on hover */
 .code-header button.run-button,
 .code-header button.toggle-panel-button,
-.code-header button.manual-label-btn {
-  border: none;
-  padding: 6px;
-  color: var(--text-secondary);
+.code-header button.manual-label-btn,
+.code-header button.deselect-button,
+.code-header button.labels-menu-btn {
+  padding: 6px 10px;
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid transparent;
 }
 
 .code-header button.run-button:hover,
 .code-header button.toggle-panel-button:hover,
 .code-header button.manual-label-btn:hover,
+.code-header button.deselect-button:hover,
 .code-header button.labels-menu-btn:hover {
   background-color: var(--bg-elevated);
-  color: var(--text-primary);
-  border: none;
-}
-
-.code-header button.labels-menu-btn {
-  border: none;
-  padding: 6px;
-  color: var(--text-secondary);
+  border-color: var(--border-default);
 }
 
 .code-header button.toggle-panel-button {
@@ -658,7 +660,7 @@ textarea::placeholder {
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
-  background-color: var(--bg-elevated);
+  background-color: var(--bg-base);
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
@@ -667,7 +669,6 @@ textarea::placeholder {
   padding: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .labels-dropdown-section h4 {
@@ -696,7 +697,7 @@ textarea::placeholder {
   justify-content: flex-start;
   padding: 6px 12px;
   font-size: 13px;
-  background-color: var(--bg-elevated);
+  background-color: var(--bg-deepest);
   color: #ffffff;
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
@@ -742,7 +743,7 @@ textarea::placeholder {
 }
 
 .workspace-no-panel {
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 290px 1fr;
 }
 
 .workspace-no-explorer {

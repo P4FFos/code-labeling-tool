@@ -4,6 +4,14 @@ interface SystemPredefinedLabelsModalProps {
   labels: string[];
 }
 
+// Convert snake_case enum value to Title Case for display
+function formatLabel(raw: string): string {
+  return raw
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+}
+
 function SystemPredefinedLabelsModal({
   isOpen,
   onClose,
@@ -24,7 +32,7 @@ function SystemPredefinedLabelsModal({
             ) : (
               labels.map((label) => (
                 <div key={label} className="label-item">
-                  <span>{label}</span>
+                  <span>{formatLabel(label)}</span>
                 </div>
               ))
             )}

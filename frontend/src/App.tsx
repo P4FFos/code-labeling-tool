@@ -70,6 +70,7 @@ function App() {
   const handleRepositoryChange = () => {
     repository.resetRepository()
     auth.handleUserRepositories(auth.userId)
+    labels.clearLabels()
   }
   // Handle manual label submit
   const handleManualLabelSubmit = (name: string, description: string) => {

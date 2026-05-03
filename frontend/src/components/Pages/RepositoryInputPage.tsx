@@ -36,12 +36,6 @@ function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, p
             {loading ? 'Loading...' : 'Load Repository'}
           </button>
         </form>
-        {/* Repository parsing error */}
-        {parsingError && (
-          <div style={{ color: "red", marginTop: "1rem" }}>
-            {parsingError}
-          </div>
-        )}
         <hr className="repo-divider" />
         {/* Repository history */}
         <div className="repo-history">
@@ -65,6 +59,12 @@ function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, p
               </li>
             ))}
           </ul>
+        )}
+        {/* Repository parsing error */}
+        {parsingError && (
+          <div className='error'>
+            {parsingError}
+          </div>
         )}
       </div>
       </div>

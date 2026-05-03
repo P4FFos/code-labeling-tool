@@ -28,6 +28,12 @@ export class LabelsController {
     return this.labelsService.findAllUserPredefinedLabels(userId);
   }
 
+  // GET /api/labels/predefined/system endpoint to get all system predefined labels from the enum
+  @Get('predefined/system')
+  getSystemPredefinedLabels(): string[] {
+    return this.labelsService.getSystemPredefinedLabels();
+  }
+
   // GET /api/labels/file/:fileId endpoint to get labels for a specific file
   @Get('file/:fileId')
   findByFile(@Param('fileId', new ParseUUIDPipe()) fileId: string) {
