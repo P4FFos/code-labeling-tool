@@ -559,7 +559,7 @@ textarea::placeholder {
   padding: 8px 10px;
   border-bottom: 1px solid var(--border-subtle);
   background-color: var(--bg-base);
-  height: 44px;
+  min-height: 44px;
   gap: var(--gap);
 }
 
@@ -572,6 +572,10 @@ textarea::placeholder {
   gap: 6px;
   flex: 1;
   font-family: var(--font-mono);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .code-header button {
