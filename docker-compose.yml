@@ -53,6 +53,10 @@ services:
       - PYTHONPATH=/app
       - OLLAMA_URL=http://host.docker.internal:11434
       - MODEL_NAME=${MODEL_NAME:-codellama:7b-instruct}
+      - CACHE_DIR=/app/cache
+      - CACHE_TTL=86400
+    volumes:
+      - llm_cache:/app/cache
 
   llm-service-docker-model:
     build: ./llm-service
@@ -75,3 +79,4 @@ services:
 
 volumes:
   ollama:
+  llm_cache:
