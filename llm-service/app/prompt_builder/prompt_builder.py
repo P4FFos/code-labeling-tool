@@ -1,54 +1,79 @@
 from app.api.schemas import Segment
 
 
+def resolve_type_and_rule(segment_content: str, segment_type: str | None) -> tuple[str, str]:
+    # Function to define rules for LLM model on how to handle code segment types 
+    content = segment_content.strip()
+
+    if segment_type == "import" or (
+        not segment_type and
+        (content.startswith("import ") or content.startswith("from "))
+    ):
+        return "import", 'MANDATORY: label must be exactly "import_library" or "import_libraries". No other value is valid.'
+    elif segment_type == "function" or (
+        not segment_type and content.startswith("def ")
+    ):
+        return "function", "Label what the function does, not that it is a function."
+    elif segment_type == "class" or (
+        not segment_type and content.startswith("class ")
+    ):
+        return "class", "Label what the class represents or its purpose, not that it is a class."
+    elif segment_type == "constant" or (
+        not segment_type and
+        len(content.splitlines()) == 1 and
+        content.split("=")[0].strip().replace("_", "").isupper()
+    ):
+        return "constant", "Label what the constant configures or represents."
+    elif segment_type:
+        return segment_type, "Label the primary action the code performs."
+
+    return "general", "Label the primary action the code performs."
+
+
 def build_llm_defined_prompt(segment: Segment, context: list[str], segment_type: str = None) -> str:
     # Function to build LLM prompt for llm-defined label
     repo_context = ", ".join(context)
-
-    segment_type_block = f"""SEGMENT TYPE GUIDANCE:
-    - For "class" type: label what the class represents or its purpose, not that it is a class
-    - For "function" type: label what the function does, not that it is a function
-    - For "import" type: label should always be "import_library" or "import_libraries"
-    - For "constant" type: label what the constant configures or represents
-    SEGMENT TYPE: {segment_type}""" if segment_type else """SEGMENT TYPE GUIDANCE:
-    - No segment type was provided, infer it from Python syntax rules below
-    - If the segment starts with "import" or "from ... import": treat as import, label should always be "import_library" or "import_libraries"
-    - If the segment starts with "def ": treat as function, label what the function does
-    - If the segment starts with "class ": treat as class, label what the class represents or its purpose
-    - If the segment is an UPPERCASE_NAME = value assignment: treat as constant, label what it configures
-    - Do NOT use inferred type as the label, use it only to guide what dimension to label
-    - If none of the above apply, label the primary action the code performs"""
+    type, type_rule = resolve_type_and_rule(segment.content, segment_type)
 
     return f"""[INST] <<SYS>>
     You are a code labeling assistant. Output ONLY a JSON object. No markdown. No explanation.
     <</SYS>>
-    Label the code segment below with a specific 2-3 word snake_case label.
-    RULES:
-    - Output only: {{"label": "...", "description": "..."}}
-    - Label must be 2-3 words in snake_case
-    - DO NOT use singular words for label, use AT LEAST 2 words
-    - Description is one sentence about what the code does
-    - Base decision only on what the code explicitly does
-    - If code contains multiple actions, choose the primary one
 
-    {segment_type_block}
+    Label this code segment with a 2-3 word snake_case label.
+
+    OUTPUT FORMAT (strictly):
+    {{"label": "word_word", "description": "One sentence."}}
+
+    RULES:
+    - label: exactly 2-3 snake_case words
+    - description: one sentence describing what the code does
+    - Respond with JSON only — no prose, no markdown fences
+
+    SEGMENT TYPE: {type}
+    TYPE RULE: {type_rule}
 
     CONTEXT KEYWORDS: {repo_context}
 
     EXAMPLES:
-    Code: `import pandas as pd` (type: import)
+    Code: `import pandas as pd`
     Output: {{"label": "import_library", "description": "Imports pandas for data manipulation."}}
-    Code: `class DataPreprocessor:` (type: class)
-    Output: {{"label": "data_preprocessor", "description": "Defines a class responsible for preprocessing input data."}}
-    Code: `def train_model(X, y): ...` (type: function)
+
+    Code: `from sklearn.preprocessing import StandardScaler`
+    Output: {{"label": "import_library", "description": "Imports StandardScaler for feature normalization."}}
+
+    Code: `import os, sys`
+    Output: {{"label": "import_libraries", "description": "Imports standard library modules for system interaction."}}
+
+    Code: `def train_model(X, y): ...`
     Output: {{"label": "train_model", "description": "Trains a machine learning model on provided data."}}
-    Code: `MAX_EPOCHS = 100` (type: constant)
+
+    Code: `class DataPreprocessor:`
+    Output: {{"label": "data_preprocessor", "description": "Defines a class responsible for preprocessing input data."}}
+
+    Code: `MAX_EPOCHS = 100`
     Output: {{"label": "training_epoch_limit", "description": "Sets the maximum number of training epochs."}}
-    Code: `model.fit(X_train, y_train)` (type: model_training)
-    Output: {{"label": "fit_model", "description": "Trains the model on training data."}}
 
-    CODE TO CLASSIFY: {segment.content}
-
+    CODE: {segment.content}
     Output: [/INST]"""
 
 
@@ -59,20 +84,19 @@ def build_llm_predefined_prompt(
     labels_str = "\n".join(f"- {l}" for l in system_predefined_labels)
     repo_context = ", ".join(context)
 
+    type, _ = resolve_type_and_rule(segment.content, segment_type)
+    type_rules = {
+        "import": 'label should always match "environment_import_modules" if present in the list',
+        "function": "label what the function does, find the closest match in the list",
+        "class": "label what the class represents or its purpose, find the closest match in the list",
+        "constant": "label what the constant configures, find the closest match in the list",
+    }
+    rules = type_rules.get(type, "label the primary action the code performs, find the closest match in the list")
     segment_type_block = f"""SEGMENT TYPE GUIDANCE:
     - Segment type tells you the CODE STRUCTURE, use it to narrow down the correct label from the list
-    - For "import" type: label should always match "environment_import_modules" if present in the list
-    - For "function" type: label what the function does, find the closest match in the list
-    - For "class" type: label what the class represents or its purpose, find the closest match in the list
-    - For "constant" type: label what the constant configures, find the closest match in the list
-    SEGMENT TYPE: {segment_type}""" if segment_type else """SEGMENT TYPE GUIDANCE:
-    - No segment type was provided, infer it from Python syntax rules below
-    - If the segment starts with "import" or "from ... import": treat as import, label should always match "environment_import_modules" if present in the list
-    - If the segment starts with "def ": treat as function, label what the function does, find the closest match in the list
-    - If the segment starts with "class ": treat as class, label what the class represents or its purpose, find the closest match in the list
-    - If the segment is an UPPERCASE_NAME = value assignment: treat as constant, label what it configures, find the closest match in the list
+    - For "{type}" type: {rules}
     - Do NOT use inferred type as the label, use it only to guide which label from the list to pick
-    - If none of the above apply, label the primary action the code performs"""
+    SEGMENT TYPE: {type}"""
 
     return f"""[INST] <<SYS>>
     You are a code classification assistant. Output ONLY a JSON object. No markdown. No explanation.
@@ -111,20 +135,19 @@ def build_user_predefined_prompt(
     labels_str = "\n".join(f"- {l}" for l in user_predefined_labels)
     repo_context = ", ".join(context)
 
+    type, _ = resolve_type_and_rule(segment.content, segment_type)
+    type_rules = {
+        "import": "find the closest import-related match in the list",
+        "function": "label what the function does, find the closest match in the list",
+        "class": "label what the class represents or its purpose, find the closest match in the list",
+        "constant": "label what the constant configures, find the closest match in the list",
+    }
+    rules = type_rules.get(type, "label the primary action the code performs, find the closest match in the list")
     segment_type_block = f"""SEGMENT TYPE GUIDANCE:
     - Segment type tells you the CODE STRUCTURE, use it to narrow down the correct label from the list
-    - For "function" type: label what the function does, find the closest match in the list
-    - For "class" type: label what the class represents or its purpose, find the closest match in the list
-    - For "constant" type: label what the constant configures, find the closest match in the list
-    - For "import" type: find the closest import-related match in the list
-    SEGMENT TYPE: {segment_type}""" if segment_type else """SEGMENT TYPE GUIDANCE:
-    - No segment type was provided, infer it from Python syntax rules below
-    - If the segment starts with "import" or "from ... import": treat as import, find the closest import-related match in the list
-    - If the segment starts with "def ": treat as function, label what the function does, find the closest match in the list
-    - If the segment starts with "class ": treat as class, label what the class represents or its purpose, find the closest match in the list
-    - If the segment is an UPPERCASE_NAME = value assignment: treat as constant, label what it configures, find the closest match in the list
+    - For "{type}" type: {rules}
     - Do NOT use inferred type as the label, use it only to guide which label from the list to pick
-    - If none of the above apply, label the primary action the code performs"""
+    SEGMENT TYPE: {type}"""
 
     return f"""[INST] <<SYS>>
     You are a code classification assistant. Output ONLY a JSON object. No markdown. No explanation.

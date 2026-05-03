@@ -68,11 +68,11 @@ async def label_segment(
 
     # Build prompt based on label_type
     if label_type == "llm-defined":
-        prompt = build_llm_defined_prompt(segment, segment.type, context)
+        prompt = build_llm_defined_prompt(segment, context, segment.type)
     elif label_type == "llm-predefined":
-        prompt = build_llm_predefined_prompt(segment, segment.type, context, predefined_labels)
+        prompt = build_llm_predefined_prompt(segment, context, predefined_labels, segment.type)
     elif label_type == "user-predefined":
-        prompt = build_user_predefined_prompt(segment, segment.type, context, predefined_labels)
+        prompt = build_user_predefined_prompt(segment, context, predefined_labels, segment.type)
     else:
         raise ValueError(f"Invalid label_type: {label_type}")
 
