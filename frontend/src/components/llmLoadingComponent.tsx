@@ -22,7 +22,7 @@ export default function LoadingLLM({ isLoading } : {isLoading : boolean}) {
         } while (next === prev); // avoid repeating same message
         return next;
       });
-    }, 10000); // 10 seconds
+    }, 5000); // 5 seconds
 
     return () => clearInterval(interval);
   }, [isLoading]);
