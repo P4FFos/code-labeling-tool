@@ -78,15 +78,16 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                         >
                             {/* Edit label */}
                             {editingIndex === index ? (
-                                <>
+                                <div className="label-edit-form">
                                     <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} placeholder="Label Name" />
                                     <textarea value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} placeholder="Description" />
-                                    <p className="label-item-lines">Lines {label.startLine}-{label.endLine}</p>
-                                    <button onClick={(e) => { e.stopPropagation(); handleEditSave(index); }} disabled={savingIndex === index}>
-                                        {savingIndex === index ? 'Saving...' : 'Save'}
-                                    </button>
-                                    <button onClick={(e) => { e.stopPropagation(); handleEditCancel(); }} disabled={savingIndex === index}>Cancel</button>
-                                </>
+                                    <div className="label-actions">
+                                        <button onClick={(e) => { e.stopPropagation(); handleEditSave(index); }} disabled={savingIndex === index}>
+                                            {savingIndex === index ? 'Saving...' : 'Save'}
+                                        </button>
+                                        <button onClick={(e) => { e.stopPropagation(); handleEditCancel(); }} disabled={savingIndex === index}>Cancel</button>
+                                    </div>
+                                </div>
                             ) : (
                                 // Label item
                                 <>
@@ -99,8 +100,6 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                             </span>
                                         )}
                                     </div>
-                                    {/* Label lines */}
-                                    <p className="label-item-lines">Lines {label.startLine}-{label.endLine}</p>
                                     {/* Label details */}
                                     <div className="label-details">
                                         <p className="label-description">

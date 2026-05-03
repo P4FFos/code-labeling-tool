@@ -136,13 +136,13 @@ textarea::placeholder {
 /* Repository Input View */
 .repo-history {
   width: 600px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .repo-divider {
   border: none;
   border-top: 1px solid var(--border-default);
-  margin: 20px 0 0 0;
+  margin: 16px 0 0 0;
   width: 100%;
 }
 
@@ -160,14 +160,14 @@ textarea::placeholder {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .repo-history-item {
   display: flex;
   align-items: center;
   gap: var(--gap);
-  padding: 10px 0;
+  padding: 8px 0;
   background-color: transparent;
   border: none;
 }
@@ -232,7 +232,7 @@ textarea::placeholder {
 .repo-input-box {
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
-  padding: 24px;
+  padding: 16px;
   background-color: var(--bg-base);
 }
 
@@ -452,7 +452,7 @@ textarea::placeholder {
 }
 
 .form-group{
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 .label-name-input {
   display: flex;
@@ -678,7 +678,7 @@ textarea::placeholder {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .labels-dropdown-section {
@@ -960,8 +960,9 @@ textarea::placeholder {
 }
 
 .modal-content .labels-list {
-  max-height: 300px;
+  max-height: 200px;
   overflow-y: auto;
+  padding: 0;
 }
 
 .modal-content .labels-list .label-item {
@@ -1026,6 +1027,7 @@ textarea::placeholder {
 
 .label-item-header .label-badge {
   flex-shrink: 0;
+  color: var(--text-primary);
 }
 
 .label-badge {
@@ -1066,6 +1068,20 @@ textarea::placeholder {
   color: var(--text-secondary);
   margin: 0;
   line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.label-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label-edit-form textarea {
+  resize: none;
+  min-height: 60px;
+  font-family: inherit;
 }
 
 .label-lines {
@@ -1140,7 +1156,7 @@ textarea::placeholder {
 .modal-content {
   background: var(--bg-base);
   color: var(--text-primary);
-  padding: 24px;
+  padding: 16px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
   min-width: 500px;
@@ -1150,7 +1166,7 @@ textarea::placeholder {
 
 .modal-content h2 {
   margin-top: 0;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   color: var(--text-primary);
   font-size: 18px;
   font-weight: 600;
@@ -1169,7 +1185,7 @@ textarea::placeholder {
 }
 
 .form-group textarea {
-  resize: vertical;
+  resize: none;
   font-family: inherit;
   min-height: 80px;
 }
@@ -1195,7 +1211,6 @@ textarea::placeholder {
   display: flex;
   justify-content: flex-end;
   gap: var(--gap);
-  margin-top: 24px;
 }
 
 .button-cancel,

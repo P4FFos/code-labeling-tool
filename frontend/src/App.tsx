@@ -215,8 +215,6 @@ function App() {
         isOpen={labels.showManualModal}
         onClose={() => labels.setShowManualModal(false)}
         onSubmit={handleManualLabelSubmit}
-        startLine={lineSelection.selectedLines.length > 0 ? Math.min(...lineSelection.selectedLines) : 0}
-        endLine={lineSelection.selectedLines.length > 0 ? Math.max(...lineSelection.selectedLines) : 0}
         isLoading={labels.isCreatingManualLabel}
       />
       {/* LLM analyze modal */}
