@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { SegmentEntity } from '../database/segment.entity';
 import { FileEntity } from '../database/file.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -20,7 +20,8 @@ export class SegmentationService {
     // find the file in the DB
     const file = await this.fileRepository.findOne({ where: { id: fileId } });
     if (!file) { throw new NotFoundException(`File with ID ${fileId} was not found.`); }
-    await this.segmentRepository.delete({ fileId, humanCreated: false });
+    // before new segmentation remove the old whole file analysis segments
+    await this.segmentRepository.delete({ fileId, type: In(['import', 'function', 'class', 'constant', 'data_loading', 'model_training', 'model_evaluation']) });
     const segments = this.createSegments(file.content);
 
     // create code segments

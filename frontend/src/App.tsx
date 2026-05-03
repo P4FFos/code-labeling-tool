@@ -91,10 +91,12 @@ function App() {
   }
   // Handle LLM analyze
   const handleLLMAnalyze = (labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined') => {
+    // reload all labels, before there were a lot of duplicates in the frontend that didnt exist in the DB
+    const reloadLabels = () => labels.loadLabelsForFile(repository.selectedFile?.id)
     if (llmAnalysisType === 'whole') {
       llm.handleLabelCreation(
         repository.selectedFile,
-        labels.addLabels,
+        reloadLabels,
         labelType,
         auth.userId
       )
@@ -102,7 +104,7 @@ function App() {
       llm.handleSegmentLabelCreation(
         repository.selectedFile,
         lineSelection.selectedLines,
-        labels.addLabels,
+        reloadLabels,
         lineSelection.handleDeselectAll,
         labelType,
         auth.userId

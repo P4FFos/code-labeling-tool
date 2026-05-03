@@ -83,6 +83,14 @@ export class LlmIntegrationService {
     const lines = file.content.split('\n');
     const selectedContent = lines.slice(dto.startLine! - 1, dto.endLine).join('\n');
 
+    // delete the old segment frm the DB not to create duplicates 
+    await this.segmentRepository.delete({
+      fileId: file.id, 
+      type: 'userSelected', 
+      startLine: dto.startLine, 
+      endLine: dto.endLine
+    })
+
     // create an entity for segment
     const segment = this.segmentRepository.create({
       fileId: file.id,
