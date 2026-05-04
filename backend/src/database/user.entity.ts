@@ -11,7 +11,7 @@ export class UserEntity {
   @Column({ type: 'varchar', unique: true })
   userName!: string;
 
-  @Column({ type: 'varchar' })
+  @Column({ type: 'varchar', select: false })
   password!: string;
 
   // 1-to-M relation with repository entity

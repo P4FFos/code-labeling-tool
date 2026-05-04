@@ -23,11 +23,12 @@ export class RepositoryParsingService {
     // URL and Name variables
     const repositoryUrl = url;
     const repositoryName = this.getRepositoryName(repositoryUrl);
-    // const repositoryExists = await this.repository.findOne({ where: { userId, url: repositoryUrl } });
+    const repositoryExists = await this.repository.findOne({ where: { userId, url: repositoryUrl } });
 
-    // if (repositoryExists) {
-    //   throw new BadRequestException('You already parsed this repository');
-    // }
+    if (repositoryExists) {
+      throw new BadRequestException('You already parsed this repository');
+    }
+    
     // create a repo entity and save it to the DB
     let repo = this.repository.create({
       name: repositoryName,
@@ -78,8 +79,9 @@ export class RepositoryParsingService {
         importedFiles: files.length,
       };
     } catch (error) {
-      repo.status = 'fail';
-      await this.repository.save(repo);
+      // delete repository on fail
+      await this.repository.delete(repo.id)
+
       throw new InternalServerErrorException('Failed to parse repository');
     } finally {
       await fs.rm(tempFolder, { recursive: true, force: true });
@@ -96,8 +98,10 @@ export class RepositoryParsingService {
   // clone the git repo
   private async cloneRepository(url: string, folder: string): Promise<void> {
     return new Promise((resolve, reject) => {
+      // spawn git clone process
       const process = spawn('git', ['clone', url, folder]);
 
+      // if process is close code is 0 try to resolve, otherwise throw an error
       process.on('close', (code) => {
         if (code === 0) {
           resolve();
@@ -140,12 +144,13 @@ export class RepositoryParsingService {
       }
 
       const pyFile = file.name.endsWith('.py');
-      const mdFile = file.name.endsWith('.md'); // added .md fiels after feedback from Daniel
+      const mdFile = file.name.endsWith('.md'); // added .md files after feedback from Daniel
 
       if (!pyFile && !mdFile) {
         continue;
       }
 
+      // push the file to the results array
       result.push({
         fullPath,
         relativePath: path.relative(root, fullPath),
@@ -156,58 +161,52 @@ export class RepositoryParsingService {
 
   // get all files for a repository
   async getRepositoryFiles(repositoryId: string) {
+    // find file in the repository
     const files = await this.fileRepository.find({
       where: { repositoryId },
       select: ['id', 'path', 'filename'],
       order: { path: 'ASC' },
     });
 
+    // check if file exists
     if (!files || files.length === 0) {
       throw new NotFoundException('No files found for this repository');
     }
 
+    // return the file
     return files;
   }
 
   // get a specific file by ID with content
   async getFileById(fileId: string) {
+    // get the file by id
     const file = await this.fileRepository.findOne({
       where: { id: fileId },
     });
 
+    // check if file is found
     if (!file) {
       throw new NotFoundException('File not found');
     }
 
+    // return the file
     return file;
-  }
-
-  // delete a specific file by ID
-  async deleteFile(fileId: string) {
-    const file = await this.fileRepository.findOne({
-      where: { id: fileId },
-    });
-
-    if (!file) {
-      throw new NotFoundException('File not found');
-    }
-
-    await this.fileRepository.remove(file);
-
-    return { message: 'File deleted successfully', fileId };
   }
 
   // delete a repository and all its associated files by repository ID
   async deleteRepository(repositoryId: string) {
+    // find the repository by id
     const repo = await this.repository.findOne({
       where: { id: repositoryId },
     });
 
+    // check if repository is found
     if (!repo) {
       throw new NotFoundException('Repository not found');
     }
-
-    await this.repository.remove(repo);
+    
+    // delete the repository
+    await this.repository.delete(repositoryId);
 
     return { message: 'Repository deleted successfully', repositoryId };
   }

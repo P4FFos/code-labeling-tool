@@ -7,7 +7,7 @@ export function useLabels() {
   const [labels, setLabels] = useState<any[]>([])
 
   // UI state for label panel visibility
-  const [showLabelPanel, setShowLabelPanel] = useState(false)
+  const [showLabelPanel, setShowLabelPanel] = useState(true)
 
   // UI state for manual label creation modal
   const [showManualModal, setShowManualModal] = useState(false)
@@ -15,8 +15,12 @@ export function useLabels() {
   // Loading state for manual label creation
   const [isCreatingManualLabel, setIsCreatingManualLabel] = useState(false)
 
+  // State for label selection
+  const [selectedLabelId, setSelectedLabelId] = useState<string | null>(null)
+
   // Load labels for a specific file
   const loadLabelsForFile = async (fileId: string) => {
+    setSelectedLabelId(null)
     // Fetch labels for this specific file only
     fetch(`${URL}/api/labels/file/${fileId}`)
       .then(response => {
@@ -38,6 +42,12 @@ export function useLabels() {
         alert('Failed to load labels')
       })
   }
+  
+  // Close label panel
+  const closeLabelPanel = () => {
+    setShowLabelPanel(false)
+    setSelectedLabelId(null)
+  }
 
   // Validate selection and open manual label creation modal
   const handleManualLabelClick = (
@@ -53,7 +63,7 @@ export function useLabels() {
 
     // Validate line selection
     if (selectedLines.length === 0) {
-      alert('Please select lines first')
+      alert('Please select lines to create a manual label')
       return
     }
 
@@ -323,5 +333,8 @@ export function useLabels() {
     handleLLMLabelReject,
     addLabels,
     clearLabels,
+    setSelectedLabelId,
+    selectedLabelId,
+    closeLabelPanel,
   }
 }

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LlmIntegrationService } from './llm-integration.service';
-import { LllmIntegrationController } from './llm-integration.controller';
+import { LlmIntegrationController } from './llm-integration.controller';
 import { FileEntity } from '../database/file.entity';
 import { StaticAnalysisModule } from '../static-analysis/static-analysis.module';
 import { SegmentationModule } from '../segmentation/segmentation.module';
@@ -18,6 +18,6 @@ import { LabelsModule } from '../labels/labels.module';
     LabelsModule,
   ],
   providers: [LlmIntegrationService],
-  controllers: [LllmIntegrationController],
+  controllers: [LlmIntegrationController],
 })
 export class LlmIntegrationModule { }

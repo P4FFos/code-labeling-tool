@@ -1,32 +1,77 @@
 stages:
-- test
-- build
-- deploy
+  - build
+  - deploy
 
-image: alpine:latest
-
-run_tests:
-  stage: test
-  script:
-    - echo "Running unit tests..."
-    - echo "All tests passed!"
-
-
-
-build_artifact:
+# Build frontend
+build_frontend:
   stage: build
+  image: node:20-alpine
+  tags:
+    - docker
   script:
-    - echo "Compiling the code..."
-    - mkdir build
-    - echo "Build successful" > build/app.txt
+    - cd frontend
+    - npm install
+    - VITE_URL=http://backend-dev-1.eba-dgbdruzd.eu-north-1.elasticbeanstalk.com VITE_LLM_URL=http://llm-dev-1.eba-n9nda5pg.eu-north-1.elasticbeanstalk.com npm run build
+    
   artifacts:
     paths:
-      - build/
+      - frontend/dist/
 
-
-deploy_to_production:
-  stage: deploy
+# Build Backend
+build_backend:
+  stage: build
+  image: node:20-alpine
+  tags:
+    - docker
   script:
-    - echo "Deploying to the server..."
-    - cat build/app.txt
-    - echo "Application is live!"
+    - apk add --no-cache git
+    - cd backend
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - backend/dist/
+      - backend/package.json
+      - backend/package-lock.json
+      - backend/.platform/
+
+# Build llm
+build_llm:
+  stage: build
+  image: python:3.11-slim
+  tags:
+    - docker
+  script:
+    - cd llm-service
+    - pip install -t ./lib -r requirements.txt
+  artifacts:
+    paths:
+      - llm-service/
+
+# Deployment
+deploy_to_aws:
+  stage: deploy
+  image: python:3.11-alpine
+  tags:
+    - docker
+  before_script:
+    - apk add --no-cache zip curl
+    - pip install awscli
+  script:
+    - apk add zip
+    - aws s3 sync frontend/dist/ s3://code-labeling-frontend --delete
+    - cd backend
+    - zip -r ../backend-launch.zip . 
+    - cd ..
+    - aws s3 cp backend-launch.zip s3://elasticbeanstalk-eu-north-1-382243539582/backend-launch.zip
+    - aws elasticbeanstalk create-application-version --application-name code-labeling --version-label "backend-$CI_PIPELINE_IID" --source-bundle S3Bucket="elasticbeanstalk-eu-north-1-382243539582",S3Key="backend-launch.zip"
+    - aws elasticbeanstalk update-environment --environment-name backend-dev-1 --version-label "backend-$CI_PIPELINE_IID"
+    
+    - cd llm-service
+    - zip -r ../llm-launch.zip .
+    - cd ..
+    - aws s3 cp llm-launch.zip s3://elasticbeanstalk-eu-north-1-382243539582/llm-launch.zip
+    - aws elasticbeanstalk create-application-version --application-name llm-dev --version-label "llm-$CI_PIPELINE_IID" --source-bundle S3Bucket="elasticbeanstalk-eu-north-1-382243539582",S3Key="llm-launch.zip"
+    - aws elasticbeanstalk update-environment --environment-name llm-dev-1 --version-label "llm-$CI_PIPELINE_IID"
+  only:
+    - main

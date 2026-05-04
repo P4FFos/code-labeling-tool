@@ -87,80 +87,16 @@ export class LabelsService {
     return label;
   }
 
-  // Returns all suggested labels including their linked code segments
-  async findAllSuggested(): Promise<LabelEntity[]> {
-    return await this.labelRepository.find({
-      where: { created: 'llm' },
-      relations: ['segment'],
+  // Returns all user-defined predefined labels
+  async findAllUserPredefinedLabels(userId: string): Promise<UserPredefinedLabelEntity[]> {
+    return await this.userPredefinedLabelRepository.find({
+      where: { userId },
     });
   }
 
-  // Returns all system predefined labels
+  // Returns all system predefined labels from the enum as a string array
   getSystemPredefinedLabels(): string[] {
     return Object.values(SystemPredefinedLabelsEnum);
-  }
-
-  // Returns all user-defined predefined labels
-  async findAllUserPredefinedLabels(): Promise<UserPredefinedLabelEntity[]> {
-  return await this.userPredefinedLabelRepository.find({
-      relations: ['user'],
-  });
-  }
-
-  // Returns all system predefined label suggestions from LLM
-  async findAllSystemPredefinedSuggested(): Promise<LabelEntity[]> {
-    return await this.labelRepository.find({
-      where: { created: 'llm-predefined' },
-      relations: ['segment'],
-    });
-  }
-
-  // Returns all user-defined predefined label suggestions from LLM
-  async findAllUserPredefinedSuggested(): Promise<LabelEntity[]> {
-    return await this.labelRepository.find({
-      where: { created: 'user-predefined' },
-      relations: ['segment'],
-    });
-  }
-
-  // Find a specific suggested label by ID
-  async findOneSuggested(id: string): Promise<LabelEntity> {
-    const label = await this.labelRepository.findOne({
-      where: { id, created: 'llm' },
-      relations: ['segment'],
-    });
-    if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
-    return label;
-  }
-
-  // Find a specific system predefined suggested label by ID
-  async findOneSystemPredefinedSuggested(id: string): Promise<LabelEntity> {
-    const label = await this.labelRepository.findOne({
-      where: { id, created: 'llm-predefined' },
-      relations: ['segment'],
-    });
-    if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
-    return label;
-  }
-
-  // Find a specific user-defined predefined suggested label by ID
-  async findOneUserPredefinedSuggested(id: string): Promise<LabelEntity> {
-    const label = await this.labelRepository.findOne({
-      where: { id, created: 'user-predefined' },
-      relations: ['segment'],
-    });
-    if (!label) throw new NotFoundException(`Suggested label ${id} not found!`);
-    return label;
-  }
-
-  // Find a specific user-defined predefined label
-  async findOneUserPredefinedLabel(id: string): Promise<UserPredefinedLabelEntity> {
-  const label = await this.userPredefinedLabelRepository.findOne({
-    where: { id },
-    relations: ['user'],
-  });
-    if (!label) throw new NotFoundException(`User predefined label ${id} not found!`);
-    return label;
   }
 
   // Update label
@@ -171,13 +107,38 @@ export class LabelsService {
 
   // Remove a label from the database
   async remove(id: string): Promise<void> {
-    const result = await this.labelRepository.delete(id);
-    if (result.affected === 0) throw new NotFoundException(`LabelEntity ${id} not found!`);
+    // find the label by id and segment relation
+    const label = await this.labelRepository.findOne({ where: { id }, relations:['segment'] })
+    if (!label){ throw new NotFoundException(`LabelEntity ${id} not found!`); }
+    
+    // delete the segment, because it our case there is a cascade on segment for labels, 
+    // if we just delete the label it will not delete the segment, and in export json there is still a segment left
+    await this.segmentRepository.delete(label.segment.id);
   }
 
   // Remove a user-defined predefined label from the database
-  async removeUserPredefinedLabel(id: string): Promise<void> {
-    const result = await this.userPredefinedLabelRepository.delete(id);
+  async removeUserPredefinedLabel(id: string, userId: string): Promise<void> {
+    const result = await this.userPredefinedLabelRepository.delete({ id, userId });
     if (result.affected === 0) throw new NotFoundException(`User predefined label ${id} not found!`);
+  }
+
+  // export labels as CSV file
+  async export(fileId: string) {
+    const file = await this.fileRepository.findOne({ where: { id: fileId }, select: ['filename'] })
+    if (!file) { throw new NotFoundException(`File with ID ${fileId} was not found.`); }
+
+    const segments = await this.segmentRepository.find({ where: { fileId }, relations: ['labels'] })
+
+    // structure of the return JSON 
+    return {
+      file: file.filename,
+      segments: segments.map((segment) => ({
+        content: segment.content,
+        labels: segment.labels.map((label) => ({
+          label: label.label,
+          description: label.description
+        }))
+      }))
+    }
   }
 }

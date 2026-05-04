@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadGatewayException, InternalServerErrorException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { LlmAnalyzeDto } from './dto/llm-analyze.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -29,20 +29,21 @@ export class LlmIntegrationService {
   async analyze(dto: LlmAnalyzeDto) {
     // find file by id and run static analysis for llm context
     const file = await this.fileRepository.findOne({ where: { id: dto.fileId } });
-    if (!file) { throw new Error('File not found'); }
+    if (!file) { throw new NotFoundException('File not found'); }
 
     // Set status: Processing
     file.status = 'processing';
     await this.fileRepository.save(file);
 
     try {
+      // call static analysis to gather context for llm
       const context = await this.staticAnalysisService.analyzeFile(dto.fileId);
 
       let segments: SegmentEntity[] = [];
 
       // check if user want to analyze the whole file
       if (dto.analyzeWholeFile) {
-        // call segmentatoin
+        // call segmentation
         segments = await this.segmentationService.segmentFile(dto.fileId);
       } else {
         // create a segment based on which lines user selected
@@ -72,7 +73,7 @@ export class LlmIntegrationService {
       // Set status: Failed
       file.status = 'failed';
       await this.fileRepository.save(file);
-      throw new Error(`LLM Analysis failed: ${(error as Error).message}`);
+      throw new InternalServerErrorException(`LLM Analysis failed: ${(error as Error).message}`);
     }
   }
 
@@ -81,6 +82,14 @@ export class LlmIntegrationService {
     // split the file into lines and get the selected lines
     const lines = file.content.split('\n');
     const selectedContent = lines.slice(dto.startLine! - 1, dto.endLine).join('\n');
+
+    // delete the old segment frm the DB not to create duplicates 
+    await this.segmentRepository.delete({
+      fileId: file.id, 
+      type: 'userSelected', 
+      startLine: dto.startLine, 
+      endLine: dto.endLine
+    })
 
     // create an entity for segment
     const segment = this.segmentRepository.create({
@@ -113,11 +122,12 @@ export class LlmIntegrationService {
       context: payload.context,
       segments: payload.segments.map((segment) => ({
         id: segment.id,
+        type: segment.type,
         startLine: segment.startLine,
         endLine: segment.endLine,
         content: segment.content,
       })),
-      labelType: payload.labelType, 
+      labelType: payload.labelType,
     };
 
     // Handle different label types
@@ -126,24 +136,37 @@ export class LlmIntegrationService {
       requestBody.predefinedLabels = Object.values(SystemPredefinedLabelsEnum);
     } else if (payload.labelType === 'user-predefined') {
       // Fetch user predefined labels from database
-      const userLabels = await this.labelsService.findAllUserPredefinedLabels();
-      requestBody.predefinedLabels = userLabels.filter((label) => label.userId === payload.userId).map((label) => label.label);
+      const userLabels = await this.labelsService.findAllUserPredefinedLabels(payload.userId!);
+      requestBody.predefinedLabels = userLabels.map((label) => label.label);
     }
 
-    // send the request, get the response
+    // try to send the request and fetch the response, or catch the error
     const mlServiceUrl = process.env.ML_SERVICE_URL ?? 'http://localhost:8000'
-    const response = await fetch(`${mlServiceUrl}/api/llm/analyze`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody),
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${mlServiceUrl}/api/llm/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody),
+      });
+    } catch (error) {
+      throw new ServiceUnavailableException(`LLM service was not reached: ${(error as Error).message}`);
+    }
 
-    // return the response
-    return await response.json();
+    // try to get the response data from the response, or catch the error
+    let responseData: any;
+    try {
+      responseData = await response.json();
+    } catch {
+      throw new BadGatewayException('LLM service sent invalid JSON');
+    }
+
+    // return response data
+    return responseData;
   }
 
   // function to save labels to the DB
-  private async saveLabels(llmResponse: any, segments: SegmentEntity[], labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined', ) {
+  private async saveLabels(llmResponse: any, segments: SegmentEntity[], labelType: 'llm-defined' | 'llm-predefined' | 'user-predefined',) {
     const savedLabels = [];
 
     // Set the 'created' value based on labelType
@@ -160,6 +183,11 @@ export class LlmIntegrationService {
     for (const response of llmResponse.labels) {
       // find a specific segment by matching start and end line
       const matching = segments.find((segment) => segment.startLine === response.startLine && segment.endLine === response.endLine);
+
+      // check if the segment is matching
+      if (!matching) {
+        throw new BadGatewayException('LLM service returned not matched segment');
+      }
 
       // save the label in the DB
       const savedLabel = await this.labelRepository.save({

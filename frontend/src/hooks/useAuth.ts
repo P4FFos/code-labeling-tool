@@ -44,10 +44,9 @@ export function useAuth() {
 
     // Trim whitespace from inputs
     const trimmedUserName = userName.trim()
-    const trimmedPassword = password.trim()
 
     // Validate inputs
-    if (!trimmedPassword || !trimmedUserName) {
+    if (password.trim().length === 0 || !trimmedUserName) {
       setLoginError('Username and password are required')
       return
     }
@@ -59,11 +58,11 @@ export function useAuth() {
       const response = await fetch(`${URL}/api/users/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
+        body: JSON.stringify({ userName: trimmedUserName, password }),
       })
 
       // Handle login failure
-      if (!response.ok) throw new Error('Invalid Username/Password')
+      if (!response.ok) throw new Error('Incorrect Username/Password')
 
       // Extract user ID from response
       const res = await response.json()
@@ -94,10 +93,9 @@ export function useAuth() {
 
     // Trim whitespace from inputs
     const trimmedUserName = userName.trim()
-    const trimmedPassword = password.trim()
 
     // Validate inputs
-    if (!trimmedPassword || !trimmedUserName) {
+    if (password.trim().length === 0 || !trimmedUserName) {
       setLoginError('Username and password are required')
       return
     }
@@ -109,11 +107,14 @@ export function useAuth() {
       const response = await fetch(`${URL}/api/users`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userName: trimmedUserName, password: trimmedPassword }),
+        body: JSON.stringify({ userName: trimmedUserName, password }),
       })
 
       // Handle creation failure
-      if (!response.ok) throw new Error('Cant create account')
+      if (!response.ok) {
+        const error = await response.json().catch();
+        throw new Error(error.message || 'Cant create account')
+      }
 
       // Auto-login after successful account creation
       const res = await response.json()
@@ -141,7 +142,7 @@ export function useAuth() {
 
       // Extract repositories from response
       const res = await response.json()
-      setUserRepositories(res.repositories || [])
+      setUserRepositories((res.repositories || []).sort((a: UserRepository, b: UserRepository) => b.createdAt.localeCompare(a.createdAt)))
     } catch (error) {
       setReposError(error instanceof Error ? error.message : 'Failed to load repositories')
     } finally {
@@ -165,5 +166,6 @@ export function useAuth() {
     handleLogin,
     handleLogout,
     handleCreateAccount,
+    handleUserRepositories,
   }
 }

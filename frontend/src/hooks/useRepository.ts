@@ -17,6 +17,9 @@ export function useRepository() {
   // Loading state for repository parsing
   const [loadingRepo, setLoadingRepo] = useState(false)
 
+  // Store parsing error message
+  const [parsingError, setParsingError] = useState('')
+
   // Fetch files when repository ID changes
   useEffect(() => {
     if (repositoryId) {
@@ -48,14 +51,17 @@ export function useRepository() {
       })
 
       // Handle parsing failure
-      if (!response.ok) throw new Error('Failed to parse repository')
+      if (!response.ok) {
+        const error = await response.json().catch()
+        throw new Error(error.message || 'Failed to parse repository')
+      }
 
       // Extract repository data and update state
       const data = await response.json()
       setRepoName(data.name)
       setRepositoryId(data.repositoryId)
     } catch (error) {
-      alert('Failed to load repository')
+      setParsingError(error instanceof Error ? error.message : 'Failed to load repository')
       console.error(error)
     } finally {
       setLoadingRepo(false)
@@ -95,6 +101,27 @@ export function useRepository() {
     setRepoName('')
     setFiles([])
     setSelectedFile(null)
+    setRepoUrl('')
+    setParsingError('')
+  }
+
+  // Handle repository deletion
+  const handleDeleteRepository = async (repoId: string, repoName: string) => {
+    if (!confirm(`Are you sure you want to delete "${repoName}"?`)) {
+      return
+    }
+    try {
+      const response = await fetch(`${URL}/api/repository-parsing/${repoId}`, {
+        method: 'DELETE',
+      })
+      if (!response.ok) {
+        throw new Error('Failed to delete repository')
+      }
+      alert(`Repository "${repoName}" deleted successfully!`)
+    } catch (error) {
+      alert(`Failed to delete "${repoName}" repository.`)
+      console.error(error)
+    }
   }
 
   // Return all state and handlers for use in components
@@ -107,9 +134,11 @@ export function useRepository() {
     files,
     selectedFile,
     loadingRepo,
+    parsingError,
     handleSubmit,
     loadFile,
     handleOpenRepository,
     resetRepository,
+    handleDeleteRepository,
   }
 }

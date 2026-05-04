@@ -24,11 +24,11 @@ export class FileEntity {
   @Column({ type: 'varchar', default: 'idle' })
   status!: string;
 
-  // 1-to-M realtion with static analysis result entity
+  // 1-to-M relation with static analysis result entity
   @OneToMany(() => StaticAnalysisEntity, (analysis) => analysis.file)
   staticAnalysisResults!: StaticAnalysisEntity[];
 
-  // 1-to-M realtion with code segment entity
+  // 1-to-M relation with code segment entity
   @OneToMany(() => SegmentEntity, (segment) => segment.file)
   segments!: SegmentEntity[];
 

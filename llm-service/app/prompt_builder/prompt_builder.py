@@ -1,167 +1,186 @@
 from app.api.schemas import Segment
 
 
-# Function to build LLM prompt for llm-defined label
-def build_llm_defined_prompt(segment: Segment, context: list[str]) -> str:
-    role = (
-        "You are a code labeling assistant. "
-        "Output rules: "
-        "Your ONLY output is a valid JSON object with exactly two fields: 'label' and 'description'. "
-        "The label should be 2-3 words in snake_case that describes what the code does. "
-        "The description should be a short sentence explaining the label. "
-        "Do NOT include any markdown, code blocks, explanations, or extra text. "
-        "Do NOT repeat the code segment. "
-        "Return ONLY the JSON object, nothing else."
+def resolve_type_and_rule(segment_content: str, segment_type: str | None) -> tuple[str, str]:
+    # Function to define rules for LLM model on how to handle code segment types 
+    content = segment_content.strip() #Strip the code segment of leading and trailing whitespace
 
-        "Critical constraints: "
-        "DO NOT infer behavior that is not present in the code. "
-        "If multiple actions exist, choose the primary one. "
-    )
-    repo_context = ", ".join(context)
-    prompt = f"""{role}
-    Context keywords: {repo_context}
-    Code segment: {segment.content}
-    Example output format:
-    {{"label": "import_statement", "description": "Imports a library or module."}}"""
-    return prompt
+    # If type of the provided code segment is 'import' - provide a neccessary prompt rule for LLM
+    if segment_type == "import" or (
+        not segment_type and
+        (content.startswith("import ") or content.startswith("from "))
+    ):
+        return "import", 'MANDATORY: label must be exactly "import_library" or "import_libraries". No other value is valid.'
+    # If type of the provided code segment is 'function' - provide a neccessary prompt rule for LLM
+    elif segment_type == "function" or (
+        not segment_type and content.startswith("def ")
+    ):
+        return "function", "Label what the function does, not that it is a function."
+    # If type of the provided code segment is 'class' - provide a neccessary prompt rule for LLM
+    elif segment_type == "class" or (
+        not segment_type and content.startswith("class ")
+    ):
+        return "class", "Label what the class represents or its purpose, not that it is a class."
+    # If type of the provided code segment is 'constant' - provide a neccessary prompt rule for LLM
+    elif segment_type == "constant" or (
+        not segment_type and
+        len(content.splitlines()) == 1 and
+        content.split("=")[0].strip().replace("_", "").isupper()
+    ):
+        return "constant", "Label what the constant configures or represents."
+    elif segment_type:
+        # If unidentified code type is provide, then provide a generic rule for LLM
+        return segment_type, "Label the primary action the code performs."
+
+    # If the provided code segment did not match any type, then provide a generic rule for LLM
+    return "general", "Label the primary action the code performs."
 
 
-# Function to build LLM prompt for llm-predefined label
+def build_llm_defined_prompt(segment: Segment, context: list[str], segment_type: str = None) -> str:
+    # Function to build LLM prompt for llm-defined label
+    repo_context = ", ".join(context) # Join context array into a string of context words separated by coma
+    type, type_rule = resolve_type_and_rule(segment.content, segment_type) # Get a rule on how to handle provided code segment type
+
+    # Return full prompt for the LLM, including all the rules for each possible code segment type
+    return f"""[INST] <<SYS>>
+    You are a code labeling assistant. Output ONLY a JSON object. No markdown. No explanation.
+    <</SYS>>
+
+    Label this code segment with a 2-3 word snake_case label.
+
+    OUTPUT FORMAT (strictly):
+    {{"label": "word_word", "description": "One sentence."}}
+
+    RULES:
+    - label: exactly 2-3 snake_case words
+    - description: one sentence describing what the code does
+    - Respond with JSON only — no prose, no markdown fences
+
+    SEGMENT TYPE: {type}
+    TYPE RULE: {type_rule}
+
+    CONTEXT KEYWORDS: {repo_context}
+
+    EXAMPLES:
+    Code: `import pandas as pd`
+    Output: {{"label": "import_library", "description": "Imports pandas for data manipulation."}}
+
+    Code: `from sklearn.preprocessing import StandardScaler`
+    Output: {{"label": "import_library", "description": "Imports StandardScaler for feature normalization."}}
+
+    Code: `import os, sys`
+    Output: {{"label": "import_libraries", "description": "Imports standard library modules for system interaction."}}
+
+    Code: `def train_model(X, y): ...`
+    Output: {{"label": "train_model", "description": "Trains a machine learning model on provided data."}}
+
+    Code: `class DataPreprocessor:`
+    Output: {{"label": "data_preprocessor", "description": "Defines a class responsible for preprocessing input data."}}
+
+    Code: `MAX_EPOCHS = 100`
+    Output: {{"label": "training_epoch_limit", "description": "Sets the maximum number of training epochs."}}
+
+    CODE: {segment.content}
+    Output: [/INST]"""
+
+
 def build_llm_predefined_prompt(
-    segment: Segment, context: list[str], system_predefined_labels: list[str]
+    segment: Segment, context: list[str], system_predefined_labels: list[str], segment_type: str = None
 ) -> str:
-    role = (
-        "You are a strict code classification assistant. "
-        "Your task is to assign exactly ONE label from a predefined list to a code segment.  "
-        "Output rules: "
-        "Output ONLY a valid JSON object with exactly two fields: 'label' and 'description'. "
-        "The label MUST exactly match one from the predefined labels list. "
-        "The description should be a short sentence explaining the code segment. "
-        "Do NOT include any extra text, markdown, or explanations.  "
-        "Do NOT repeat the code segment. "
+    # Function to build LLM prompt for llm-predefined label
 
-        "You do NOT reason in natural language. "
-        "You do NOT explain decisions. "
-        "Return ONLY the JSON object, nothing else."
+    # Convert a list of the system predefined labels into a bulleted, newline-separated string
+    labels_str = "\n".join(f"- {l}" for l in system_predefined_labels) 
+    repo_context = ", ".join(context) # Join context array into a string of context words separated by coma
 
-        "Classification rules: "
-        "Choose the SINGLE most dominant purpose of the code segment. "
-        "Prefer specific labels over generic ones. "
-        "Do NOT guess—base your decision strictly on what the code does.  "
+    type, _ = resolve_type_and_rule(segment.content, segment_type) # Get a type of the code segment
+    type_rules = {
+        "import": 'label should always match "environment_import_modules" if present in the list',
+        "function": "label what the function does, find the closest match in the list",
+        "class": "label what the class represents or its purpose, find the closest match in the list",
+        "constant": "label what the constant configures, find the closest match in the list",
+    }
+    # Apply provided in this prompt builder function rules to the code segment type provided (Also defines default value)
+    rules = type_rules.get(type, "label the primary action the code performs, find the closest match in the list")
+    segment_type_block = f"""SEGMENT TYPE GUIDANCE:
+    - Segment type tells you the CODE STRUCTURE, use it to narrow down the correct label from the list
+    - For "{type}" type: {rules}
+    - Do NOT use inferred type as the label, use it only to guide which label from the list to pick
+    SEGMENT TYPE: {type}"""
 
-        "Critical constraints: "
-        "DO NOT infer behavior that is not present in the code. "
-        "If multiple actions exist, choose the primary one. "
-        "NEVER output explanations. "
-        "NEVER justify the label. "
-        "NEVER analyze the code in natural language. "
-        "description should describe the code segment. "
-        "label must EXACTLY match one in the predefined list.  "
+    # Return full prompt for the LLM, including all the rules for each possible code segment type
+    return f"""[INST] <<SYS>>
+    You are a code classification assistant. Output ONLY a JSON object. No markdown. No explanation.
+    <</SYS>>
+    Classify the code segment below by choosing EXACTLY ONE label from the list.
+    RULES:
+    - Output only: {{"label": "...", "description": "..."}}
+    - Label must exactly match one from the list below
+    - Description is one sentence about what the code does, avoid too simplistic explanation
+    - Base decision only on what the code explicitly does
+    - If code contains multiple actions, choose the primary one
 
-        # "Strict label guidance: "
-        # "IMPORT statements (e.g., import, require) -- environment_import_modules"
-        # "Library installation (pip, conda, system calls) -- environment_install_modules"
-        # "Global config, seeds, display options -- environment_set_options"
+    {segment_type_block}
 
-        # "Data loading from external sources (CSV, SQL, API, disk, zip) -- data_extraction_load_from_* ONLY when actual I/O occurs"
-        # "Data loader / iterator preparation (e.g., PyTorch DataLoader) -- data_extraction_prepare_data_loader"
+    AVAILABLE LABELS: {labels_str}
 
-        # "DataFrame / dataset creation from in-memory objects -- data_transform_create_dataframe"
-        # "Column operations (drop, rename) -- data_transform_drop_column / data_transform_rename_columns"
-        # "Row filtering, sorting, grouping -- data_transform_filter / data_transform_sort_values / data_transform_groupby"
-        # "Merging / concatenation -- data_transform_merge / data_transform_concatenate"
-        # "Train-test split or partitioning -- data_transform_split"
-        # "Feature engineering / transformations -- data_transform_feature_engineering"
-        # "String processing -- data_transform_string_transform"
-        # "Categorical encoding -- data_transform_categorify"
-        # "Normalization / scaling -- data_transform_normalization"
-        # "Type casting -- data_transform_data_type_conversions"
-        # "Handling missing values -- data_transform_correct_missing_values"
-        # "Duplicate removal -- data_transform_remove_duplicates"
-        # "Shuffling / randomization -- data_transform_randomize_order"
-        # "Preparing X/y matrices -- data_transform_prepare_x_and_y"
-        # "Data augmentation -- data_transform_augment"
+    CONTEXT KEYWORDS: {repo_context}
 
-        # "Model class selection / architecture choice -- model_train_choose_model_class"
-        # "Layer construction / architecture definition -- model_train_build_layers"
-        # "Hyperparameter initialization (fixed values) -- model_train_init_hyperparams"
-        # "Training loop / fit call -- model_train_train_model"
-        # "Prediction on training data -- model_train_predict_on_train"
-        # "Training metric computation -- model_train_compute_train_metric"
-        # "Loading pretrained models -- model_train_load_pretrained"
-        # "Saving trained models -- model_train_save_model"
+    EXAMPLES:
+    Code: `import pandas as pd` (type: import)
+    Output: {{"label": "environment_import_modules", "description": "Imports the pandas library for data manipulation."}}
+    Code: `df = df.dropna()` (type: function)
+    Output: {{"label": "data_transform_correct_missing_values", "description": "Removes rows with missing values from the dataframe."}}
+    Code: `model.fit(X_train, y_train)` (type: model_training)
+    Output: {{"label": "model_train_train_model", "description": "Trains the model on training data."}}
+    
+    CODE TO CLASSIFY: {segment.content}
 
-        # "Hyperparameter search space definition -- hyperparam_tuning_define_search_space"
-        # "Search model definition (e.g., GridSearchCV, Optuna study) -- hyperparam_tuning_define_search_model"
-        # "Running search (grid/random/bayes) -- hyperparam_tuning_train_on_grid"
-        # "Selecting best params / model / score -- hyperparam_tuning_find_best_params / hyperparam_tuning_find_best_model_class / hyperparam_tuning_find_best_score"
-
-        # "Prediction on test/validation data -- model_evaluation_predict_on_test"
-        # "Evaluation metrics on test data -- model_evaluation_compute_test_metric"
-        # "Statistical tests / significance analysis -- model_evaluation_statistical_test"
-
-        # "Exploratory counts (missing, unique, types, duplicates, values) -- eda_count_*"
-
-        # "Plots (distribution, relationships, heatmaps, time series, metrics, predictions, images) -- visualization_*"
-        # "Training logs / dashboards (e.g., wandb) -- visualization_wandb"
-
-        # "Inspecting data (head, shape, columns, dtypes, unique values) -- debug_show_*"
-        # "Printing tables or attributes -- debug_show_table / debug_show_table_attributes"
-        # "Listing files, commented-out code -- debug_list_files / debug_commented"
-
-        # "Exporting results to CSV -- data_export_save_to_csv"
-        # "Preparing output structures (submission files, formatted outputs) -- data_export_prepare_output"
-
-        # "Feature selection / importance-based filtering -- model_interpretation_features_selection"
-
-        # "Variable definitions, constants without config intent -- other_define_variables"
-        # "Unclear / unsupported logic -- other_something_strange / other_not_enough_vertices"
-
-        "Fallback rules: "
-        "If logic directly contributes to training pipeline but unclear, prefer 'model_train_'"
-        "If code segment is not related to any of the predefined labels use 'other_'. "
-    )
-    repo_context = ", ".join(context)
-    labels_str = ", ".join(system_predefined_labels)
-    prompt = f"""{role}
-    Predefined labels: {labels_str}
-    Context keywords: {repo_context}
-    Code segment: {segment.content}
-    Example output format:
-    {{"label": "model_train", "description": "Starts model training cycle."}}"""
-    return prompt
+    Output: [/INST]"""
 
 
-# Function to build LLM prompt for user-predefined label
 def build_user_predefined_prompt(
-    segment: Segment, context: list[str], user_predefined_labels: list[str]
+    segment: Segment, context: list[str], user_predefined_labels: list[str], segment_type: str = None
 ) -> str:
-    role = (
-        "You are a strict code classification assistant. "
-        "Your task is to assign exactly ONE label from a predefined list to a code segment.  "
-        "Output rules: "
-        "Output ONLY a valid JSON object with exactly two fields: 'label' and 'description'. "
-        "The label MUST exactly match one from the predefined labels list. "
-        "The description should be a short sentence explaining the code segment. "
-        "Do NOT include any extra text, markdown, or explanations, or extra text.  "
-        "Do NOT repeat the code segment. "
-        "Return ONLY the JSON object, nothing else."
+    # Function to build LLM prompt for user-predefined label
 
-        "Classification rules: "
-        "Choose the SINGLE most dominant purpose of the code segment. "
-        "Prefer specific labels over generic ones. "
-        "Do NOT guess—base your decision strictly on what the code does.  "
+    # Convert a list of the user predefined labels into a bulleted, newline-separated string
+    labels_str = "\n".join(f"- {l}" for l in user_predefined_labels)
+    repo_context = ", ".join(context) #Join context array into a string of context words separated by coma
 
-        "Critical constraints: "
-        "DO NOT infer behavior that is not present in the code. "
-        "If multiple actions exist, choose the primary one. "
-    )
-    repo_context = ", ".join(context)
-    labels_str = ", ".join(user_predefined_labels)
-    prompt = f"""{role}
-    User predefined labels: {labels_str}
-    Context keywords: {repo_context}
-    Code segment: {segment.content}
-    Example output format:
-    {{"label": "custom_label", "description": "A description of what this code does."}}"""
-    return prompt
+    type, _ = resolve_type_and_rule(segment.content, segment_type) # Get a type of the code segment
+    type_rules = {
+        "import": "find the closest import-related match in the list",
+        "function": "label what the function does, find the closest match in the list",
+        "class": "label what the class represents or its purpose, find the closest match in the list",
+        "constant": "label what the constant configures, find the closest match in the list",
+    }
+    # Apply provided in this prompt builder function rules to the code segment type provided (Also defines default value)
+    rules = type_rules.get(type, "label the primary action the code performs, find the closest match in the list")
+    segment_type_block = f"""SEGMENT TYPE GUIDANCE:
+    - Segment type tells you the CODE STRUCTURE, use it to narrow down the correct label from the list
+    - For "{type}" type: {rules}
+    - Do NOT use inferred type as the label, use it only to guide which label from the list to pick
+    SEGMENT TYPE: {type}"""
+
+    # Return full prompt for the LLM, including all the rules for each possible code segment type
+    return f"""[INST] <<SYS>>
+    You are a code classification assistant. Output ONLY a JSON object. No markdown. No explanation.
+    <</SYS>>
+    Classify the code segment below by choosing EXACTLY ONE label from the list.
+    RULES:
+    - Output only: {{"label": "...", "description": "..."}}
+    - Label must exactly match one from the list below
+    - Description is one sentence about what the code does
+    - Base decision only on what the code explicitly does
+    - If code contains multiple actions, choose the primary one
+
+    {segment_type_block}
+
+    AVAILABLE LABELS: {labels_str}
+
+    CONTEXT KEYWORDS: {repo_context}
+
+    CODE TO CLASSIFY: {segment.content}
+
+    Output: [/INST]"""

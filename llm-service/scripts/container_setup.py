@@ -20,7 +20,7 @@ def wait_for_model_service(url=OLLAMA_URL, timeout=60, interval=5):
                 print("Model service reached, proceding.")
                 return True
         except requests.exceptions.RequestException:
-            pass  # service not ready yet
+            pass
 
         print("Waiting for service...")
         time.sleep(interval)

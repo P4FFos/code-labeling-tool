@@ -1,9 +1,36 @@
+import { IsBoolean, IsNotEmpty, IsString, IsUUID, IsInt, Min, IsOptional, IsEnum } from 'class-validator';
+
+export enum LabelType {
+  LLM_DEFINED = 'llm-defined', 
+  LLM_PREDEFINED = 'llm-predefined',
+  USER_PREDEFINED = 'user-predefined',
+}
+
 // data transfer object for LLM analyze endpoint body
 export class LlmAnalyzeDto {
+  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
   fileId!: string;
+
+  @IsBoolean()
+  @IsNotEmpty()
   analyzeWholeFile!: boolean;
+
+  @IsInt()
+  @IsOptional()
   startLine?: number;
+
+  @IsInt()
+  @IsOptional()
   endLine?: number;
-  labelType!: 'llm-defined' | 'llm-predefined' | 'user-predefined';
+
+  @IsEnum(LabelType)
+  labelType!: LabelType;
+
+  @IsUUID()
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
   userId?: string;
 }

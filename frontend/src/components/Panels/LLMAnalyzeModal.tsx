@@ -1,6 +1,5 @@
 import { useState } from "react";
 
-// Modal props interface
 interface LLMAnalyzeModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -10,7 +9,6 @@ interface LLMAnalyzeModalProps {
   analysisType: "whole" | "segment";
 }
 
-// LLM Analyze modal component
 function LLMAnalyzeModal({
   isOpen,
   onClose,
@@ -21,10 +19,8 @@ function LLMAnalyzeModal({
     "llm-defined" | "llm-predefined" | "user-predefined"
   >("llm-defined");
 
-  // Check if modal is open
   if (!isOpen) return null;
 
-  // Handle analyze button click
   const handleAnalyze = () => {
     const modeText =
       selectedMode === "llm-defined"
@@ -102,7 +98,6 @@ function LLMAnalyzeModal({
           />
         </label>
 
-        {/* Modal actions */}
         <div className="modal-actions">
           <button type="button" onClick={onClose} className="button-cancel">
             Cancel
