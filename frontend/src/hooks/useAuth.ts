@@ -142,7 +142,7 @@ export function useAuth() {
 
       // Extract repositories from response
       const res = await response.json()
-      setUserRepositories(res.repositories || [])
+      setUserRepositories((res.repositories || []).sort((a: UserRepository, b: UserRepository) => b.createdAt.localeCompare(a.createdAt)))
     } catch (error) {
       setReposError(error instanceof Error ? error.message : 'Failed to load repositories')
     } finally {

@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X, LogOut } from 'lucide-react'
 
 type UserRepository = { id: string, name: string, url: string, createdAt: string }
 // Repository input page props interface
@@ -13,12 +13,16 @@ interface RepositoryInputProps {
   parsingError: string
   onOpenRepository: (id: string, name: string) => void
   onDeleteRepository: (id: string, name: string) => void
+  onLogout: () => void
 }
 // Repository input page component
-function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, parsingError, repositories, reposLoading, onOpenRepository, onDeleteRepository }: RepositoryInputProps) {
+function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, parsingError, repositories, reposLoading, onOpenRepository, onDeleteRepository, onLogout }: RepositoryInputProps) {
   return (
     // Container for the repository input page
     <div className="repo-input-container">
+      <button className="repo-input-logout" onClick={onLogout}>
+        <LogOut size={16} /> Log out
+      </button>
       <h1>Code Labeling Tool</h1>
       <div className="repo-input-box">
         {/* Form for the repository input page */}
@@ -33,7 +37,7 @@ function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, p
             required
           />
           <button type="submit" disabled={loading}>
-            {loading ? 'Loading...' : 'Load Repository'}
+            {loading ? 'Parsing...' : 'Parse Repository'}
           </button>
         </form>
         <hr className="repo-divider" />

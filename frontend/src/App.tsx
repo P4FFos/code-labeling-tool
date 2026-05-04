@@ -144,6 +144,7 @@ function App() {
         parsingError={repository.parsingError}
         onOpenRepository={repository.handleOpenRepository}
         onDeleteRepository={handleDeleteRepository}
+        onLogout={handleLogout}
       />
     )
   }
