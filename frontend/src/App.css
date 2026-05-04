@@ -522,6 +522,25 @@ textarea::placeholder {
   background-color: var(--accent-blue-muted);
   color: var(--text-primary);
 }
+
+.fileTree {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+  position: relative;
+}
+.fileTree::before {
+  content: "";
+  position: absolute;
+
+  left: 5px;  
+  top: 0;
+  bottom: 0;
+
+  width: 1px;
+  background: #9daab5;
+}
+
 #file-list {
   margin-top: 10px;
 }
