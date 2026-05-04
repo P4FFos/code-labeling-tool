@@ -999,6 +999,16 @@ textarea::placeholder {
   border-color: var(--border-strong);
 }
 
+.label-item.editing,
+.label-item.editing:hover {
+  background-color: transparent;
+  border-color: var(--border-default);
+}
+
+.label-edit-form .form-group label {
+  color: var(--text-primary);
+}
+
 .label-item.selected {
   background-color: var(--bg-elevated);
   border-color: var(--accent-blue);

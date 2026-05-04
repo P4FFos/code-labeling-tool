@@ -5,6 +5,7 @@ import {
   PanelLeftClose,
   PanelRightOpen,
   PanelRightClose,
+  GitBranch,
 } from "lucide-react";
 
 interface HeaderProps {
@@ -89,10 +90,14 @@ function Header({
               )}
             </button>
           </div>
-
+          <button onClick={handleExport}>
+            <Download size={16} /> Export
+          </button>
           {/* Change repository button */}
 
-          <button onClick={onChangeRepository}>Change Repository</button>
+          <button onClick={onChangeRepository}>
+            <GitBranch size={16} /> Change Repository
+          </button>
 
           {/* Logout button */}
 
@@ -100,10 +105,7 @@ function Header({
             <LogOut size={16} /> Log out
           </button>
 
-          <button onClick={handleExport}>
-            <Download size={16} />
-            Export
-          </button>
+          
         </div>
       </header>
     </>

@@ -74,13 +74,19 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                         <div
                             key={index}
                             ref={label.id === selectedLabelId ? selectedLabelRef : null}
-                            className={`label-item ${label.created ?? ''} ${label.id === selectedLabelId ? 'selected' : ''}`}
+                            className={`label-item ${label.created ?? ''} ${label.id === selectedLabelId ? 'selected' : ''} ${editingIndex === index ? 'editing' : ''}`}
                         >
                             {/* Edit label */}
                             {editingIndex === index ? (
                                 <div className="label-edit-form">
-                                    <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} placeholder="Label Name" />
-                                    <textarea value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} placeholder="Description" />
+                                    <div className="form-group">
+                                        <label>Label Name</label>
+                                        <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} placeholder="Label Name" />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Description</label>
+                                        <textarea value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} placeholder="Description" />
+                                    </div>
                                     <div className="label-actions">
                                         <button onClick={(e) => { e.stopPropagation(); handleEditSave(index); }} disabled={savingIndex === index}>
                                             {savingIndex === index ? 'Saving...' : 'Save'}
