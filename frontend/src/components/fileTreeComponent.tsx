@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 type FileItem = {
   id: string;
   filename: string;
@@ -44,12 +46,39 @@ function buildFileTree(files: FileItem[]) {
 }
 
 
-// Component
+// TreeComponent
+
+type folderProps = {
+    name: string;
+    folder: FileTree;
+    loadFile: (fileId: string) => void;
+    selectedFile?: FileItem;
+}
+
+function FolderNode ({ name, folder, loadFile, selectedFile } : folderProps){
+    const [isOpen, setIsOpen] = useState(true)
+
+    return (
+        <li 
+            key={name}
+          >
+            <div onClick={() => {setIsOpen(!isOpen)}}>
+              📁 {name}
+            </div>
+
+            {isOpen && <FileTreeComponent
+              tree={folder}
+              loadFile={loadFile}
+              selectedFile={selectedFile}
+            />}
+          </li>
+    )
+}
+
 type fileTreeProps = {
   tree: FileTree;
   loadFile: (fileId: string) => void;
   selectedFile?: FileItem;
-
 };
 
 function FileTreeComponent({ tree, loadFile, selectedFile} : fileTreeProps) {
@@ -76,14 +105,12 @@ function FileTreeComponent({ tree, loadFile, selectedFile} : fileTreeProps) {
 
         const folder = value as FileTree;
         return (
-          <li key={name}>
-            📁 {name}
-            <FileTreeComponent
-              tree={folder}
-              loadFile={loadFile}
-              selectedFile={selectedFile}
-            />
-          </li>
+          <FolderNode
+            name={name}
+            folder={folder}
+            loadFile={loadFile}
+            selectedFile={selectedFile}
+          />
         );
       })}
     </ul>
