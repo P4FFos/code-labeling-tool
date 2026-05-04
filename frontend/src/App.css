@@ -542,7 +542,7 @@ textarea::placeholder {
   left: 8px;
   width: 1px;
   background: #ccc;
-  z-index: 1;
+  z-index: 100;
 }
 .fileTree ul li {
   position: relative;
@@ -561,11 +561,11 @@ textarea::placeholder {
   content: "";
   position: absolute;
   left: 8px;
-  top: 12px;
+  top: 13px;
   bottom: 0;
   width: 1px;
   background: var(--bg-base);
-  z-index: 2;
+  z-index: 100;
 }
 
 #file-list {
