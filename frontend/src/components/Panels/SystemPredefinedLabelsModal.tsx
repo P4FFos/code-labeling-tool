@@ -1,3 +1,4 @@
+// Props for the system predefined labels modal
 interface SystemPredefinedLabelsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -12,18 +13,23 @@ function formatLabel(raw: string): string {
     .join(' ');
 }
 
+// Modal displaying system predefined labels available for LLM analysis
 function SystemPredefinedLabelsModal({
   isOpen,
   onClose,
   labels,
 }: SystemPredefinedLabelsModalProps) {
+  // Don't render if modal is closed
   if (!isOpen) return null;
 
   return (
+    // Modal overlay - closes modal when clicked
     <div className="modal-overlay" onClick={onClose}>
+      {/* Modal content */}
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <h2>System Predefined Labels</h2>
 
+        {/* Labels list section */}
         <div className="form-group">
           <label>Available Labels ({labels.length})</label>
           <div className="labels-list">
@@ -39,6 +45,7 @@ function SystemPredefinedLabelsModal({
           </div>
         </div>
 
+        {/* Modal actions */}
         <div className="modal-actions">
           <button type="button" onClick={onClose} className="button-cancel">
             Close

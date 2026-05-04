@@ -1,10 +1,16 @@
 import { useState } from "react";
 
+// Custom hook for managing user-defined and system predefined labels
 export function useUserSuggestedLabels() {
   const URL = import.meta.env.VITE_URL;
+
+  // User-created predefined labels
   const [userSuggestedLabels, setUserSuggestedLabels] = useState<any[]>([]);
+
+  // System-level predefined labels
   const [systemPredefinedLabels, setSystemPredefinedLabels] = useState<string[]>([]);
 
+  // Fetch user predefined labels from backend
   const loadUserSuggestedLabels = async (userId: string) => {
     fetch(`${URL}/api/labels/user-predefined/list/${userId}`)
       .then((response) => {
@@ -21,6 +27,7 @@ export function useUserSuggestedLabels() {
       });
   };
 
+  // Fetch system predefined labels from backend
   const loadSystemPredefinedLabels = async () => {
     fetch(`${URL}/api/labels/predefined/system`)
       .then((response) => {
@@ -37,6 +44,7 @@ export function useUserSuggestedLabels() {
       });
   };
 
+  // Create a new user predefined label
   const createUserPredefinedLabel = async (
     userId: string,
     labelName: string
@@ -61,6 +69,7 @@ export function useUserSuggestedLabels() {
       alert("Failed to create predefined label");
     }
   };
+  // Delete a user predefined label
   const deleteUserPredefinedLabel = async (userId: string, labelId: string) => {
     try {
       const response = await fetch(
@@ -81,6 +90,7 @@ export function useUserSuggestedLabels() {
     }
   };
 
+  // Return state and handlers for use in components
   return {
     userSuggestedLabels,
     systemPredefinedLabels,

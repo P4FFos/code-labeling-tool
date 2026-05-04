@@ -88,7 +88,7 @@ function CodeViewer({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [labelsMenuOpen])
 
-  // Map label type to tag class
+  // Map label creation type to CSS tag class for visual styling
   const getTagClass = (created: string) => {
     const tagMap: Record<string, string> = {
       human: "human-label-tag",
@@ -180,19 +180,23 @@ function CodeViewer({
       <div className="code-content">
         {selectedFile ? (
           <div className="code-lines">
+            {/* Render each line of the file with labels and styling */}
             {selectedFile.content
               .split("\n")
               .map((line: string, index: number) => {
                 const lineNumber = index + 1;
+                // Get all labels that span this line
                 const lineLabels = getLabelsForLine(lineNumber);
+                // Labels that start on this line (for border-top styling)
                 const labelsStartingHere = lineLabels.filter(
                   (l) => l.startLine === lineNumber,
                 );
+                // Labels that end on this line (for border-bottom styling)
                 const labelsEndingHere = lineLabels.filter(
                   (l) => l.endLine === lineNumber,
                 );
 
-                // Find which label to use for background color (human first, then any other)
+                // Determine background color priority: human labels first, then any other
                 let backgroundLabel = null;
                 for (let i = 0; i < lineLabels.length; i++) {
                   if (lineLabels[i].created === "human") {
@@ -211,6 +215,7 @@ function CodeViewer({
                     backgroundLabel.created === "llm" ||
                     backgroundLabel.created === "llm-predefined" ||
                     backgroundLabel.created === "user-predefined";
+                  // Unconfirmed LLM labels get a different background style
                   if (backgroundLabel.approved === false && isLLMType) {
                     className =
                       className + " " + backgroundLabel.created + "-label-unconfirmed";
@@ -219,9 +224,11 @@ function CodeViewer({
                       className + " " + backgroundLabel.created + "-label";
                   }
                 }
+                // Add selected state if line is in current selection
                 if (selectedLines.includes(lineNumber)) {
                   className = className + " selected";
                 }
+                // Add start-border classes for labels beginning on this line
                 for (let i = 0; i < labelsStartingHere.length; i++) {
                   className =
                     className +
@@ -229,6 +236,7 @@ function CodeViewer({
                     labelsStartingHere[i].created +
                     "-label-start";
                 }
+                // Add end-border classes for labels ending on this line
                 for (let i = 0; i < labelsEndingHere.length; i++) {
                   className =
                     className +
@@ -237,6 +245,7 @@ function CodeViewer({
                     "-label-end";
                 }
 
+                // Render the line with line number, content, and label badges
                 return (
                   <div
                     key={index}
@@ -245,6 +254,7 @@ function CodeViewer({
                   >
                     <span className="line-number">{lineNumber}</span>
                     <span className="line-content">{line}</span>
+                    {/* Render label badges for labels starting on this line */}
                     {labelsStartingHere.length > 0 && (
                       <div className="labels-container">
                         {labelsStartingHere.map((labelItem, labelIndex) => (

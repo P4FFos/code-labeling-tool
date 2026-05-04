@@ -19,6 +19,8 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
     const [acceptingIndex, setAcceptingIndex] = useState<number | null>(null)
     const [rejectingIndex, setRejectingIndex] = useState<number | null>(null)
     const selectedLabelRef = useRef<HTMLDivElement>(null)
+
+    // Scroll selected label into view when label ID changes
     useEffect(() => {
         if (selectedLabelId && selectedLabelRef.current) {
             selectedLabelRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
