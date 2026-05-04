@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FolderClosed, FolderOpen } from 'lucide-react'
 
 type FileItem = {
   id: string;
@@ -63,7 +64,11 @@ function FolderNode ({ name, folder, loadFile, selectedFile } : folderProps){
             key={name}
           >
             <div onClick={() => {setIsOpen(!isOpen)}}>
-              📁 {name}
+              {/* 📁 */}
+              {isOpen
+                ? <FolderOpen size={13}/>
+                : <FolderClosed size={13}/>}
+                 <span className='folderName'>{name}</span>
             </div>
 
             {isOpen && <FileTreeComponent

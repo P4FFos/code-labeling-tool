@@ -529,6 +529,11 @@ textarea::placeholder {
   padding-left: 0;
   position: relative;
 }
+
+.folderName {
+  padding-left: 3px;
+}
+
 .fileTree ul::before {
   content: "";
   position: absolute;
