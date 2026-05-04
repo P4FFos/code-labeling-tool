@@ -35,6 +35,7 @@ import { UsersModule } from './users/users.module';
         UserPredefinedLabelEntity,
         UserEntity,
       ],
+      ssl: process.env.DB_SSL ? { rejectUnauthorized: false } : false,
     }),
     RepositoryParsingModule,
     StaticAnalysisModule,

@@ -12,7 +12,10 @@ async function bootstrap() {
 
   // Enable CORS to allow frontend requests from different origin
   app.enableCors({
-    origin: /^http:\/\/localhost(:\d+)?$/, // Accept localhost on any port
+    origin: [
+    'http://code-labeling-frontend.s3-website.eu-north-1.amazonaws.com',
+    /^http:\/\/localhost(:\d+)?$/, // Accept localhost on any port
+    ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
@@ -23,6 +26,10 @@ async function bootstrap() {
   // configure port and listen
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);
+  
+  const httpServer = app.getHttpServer();
+  httpServer.timeout = 600000;
+
   console.log(`Backend listening on port ${port}`);
 }
 
