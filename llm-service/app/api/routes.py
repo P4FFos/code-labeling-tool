@@ -27,11 +27,11 @@ async def health():
 async def label_request(request: LabelRequest):
     """POST endpoint to analyze file/segment
     
-    Accepts a request to /api/llm/analyze containing a JSON object with code segments to analyze and all relevant data.
+    Accepts a request to /api/llm/analyze containing a JSON object with code segments to analyze all relevant data.
     As a responce returns an object containing a list of generated labels.
     """
 
-    # Validate labelType
+    # Validate labelType (If labeltype, that is not present in the list, is provided - raise an exception)
     allowed_label_types = ["llm-defined", "llm-predefined", "user-predefined"]
     if request.labelType not in allowed_label_types:
         raise HTTPException(
@@ -39,7 +39,8 @@ async def label_request(request: LabelRequest):
             detail=f"Invalid labelType: {request.labelType}.",
         )
 
-    # Validate predefinedLabels are provided for predefined label types
+    # Validate predefinedLabels are provided for predefined label types of requests 
+    # (If predefinedLabels, that is not present in the list, is provided - raise an exception)
     if request.labelType in ["llm-predefined", "user-predefined"]:
         if not hasattr(request, "predefinedLabels") or not request.predefinedLabels:
             raise HTTPException(
@@ -49,6 +50,7 @@ async def label_request(request: LabelRequest):
 
     # Start pipeline to label the segment
     response_segments: list[Label] = []
+    # The pipeline is used for each code segment provided in the labeling request from the backend
     for segment in request.segments:
         result = await label_segment(
             segment, request.context, request.labelType, request.predefinedLabels
@@ -66,7 +68,7 @@ async def label_segment(
 ) -> Label:
     # Function to start file/segment analysis pipeline
 
-    # Build prompt based on label_type
+    # Build prompt based on the provided label_type
     if label_type == "llm-defined":
         prompt = build_llm_defined_prompt(segment, context, segment.type)
     elif label_type == "llm-predefined":
@@ -74,10 +76,11 @@ async def label_segment(
     elif label_type == "user-predefined":
         prompt = build_user_predefined_prompt(segment, context, predefined_labels, segment.type)
     else:
+        # If invalid label_type is provided - raise an exception
         raise ValueError(f"Invalid label_type: {label_type}")
 
-    model_response = await llm_client.prompt(prompt)
-    parsed_label, parsed_description = parse_output(model_response)
+    model_response = await llm_client.prompt(prompt) # Prompt model for a response
+    parsed_label, parsed_description = parse_output(model_response) # Parse provided LLM response (from JSON) 
 
     return Label(
         startLine=segment.startLine,
