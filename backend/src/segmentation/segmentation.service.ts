@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { SegmentEntity } from '../database/segment.entity';
 import { FileEntity } from '../database/file.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -15,12 +15,14 @@ export class SegmentationService {
     private readonly fileRepository: Repository<FileEntity>,
   ) { }
 
-  // segment file function which segmentizes the file and saves to DB
+  // segment file function which segments the file and saves to DB
   async segmentFile(fileId: string): Promise<SegmentEntity[]> {
     // find the file in the DB
     const file = await this.fileRepository.findOne({ where: { id: fileId } });
     if (!file) { throw new NotFoundException(`File with ID ${fileId} was not found.`); }
-    const segments = this.segmentize(file.content);
+    // before new segmentation remove the old whole file analysis segments
+    await this.segmentRepository.delete({ fileId, type: In(['import', 'function', 'class', 'constant', 'data_loading', 'model_training', 'model_evaluation']) });
+    const segments = this.createSegments(file.content);
 
     // create code segments
     const segmentEntities = segments.map((segment) => this.segmentRepository.create({
@@ -36,8 +38,8 @@ export class SegmentationService {
     return this.segmentRepository.save(segmentEntities);
   }
 
-  // segmentize function to find import, function, class segments
-  private segmentize(fileContent: string): Segment[] {
+  // segment function to find import, function, class segments
+  private createSegments(fileContent: string): Segment[] {
     // split the content into lines
     const lines = fileContent.split('\n');
     const segments: Segment[] = [];
@@ -109,14 +111,16 @@ export class SegmentationService {
           });
         }
 
+        // update start index
         start = i;
+        // update type
         currentType = type;
       }
     }
 
     // if there is a segment at the end of the file, push it to the array as well
     if (start !== null && currentType !== null) {
-      // call helper methd to remove empty lines
+      // call helper method to remove empty lines
       const end = this.removeEmptyLines(lines, start, lines.length);
       segments.push({
         type: currentType,

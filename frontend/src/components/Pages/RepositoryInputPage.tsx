@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X, LogOut } from 'lucide-react'
 
 type UserRepository = { id: string, name: string, url: string, createdAt: string }
 // Repository input page props interface
@@ -13,12 +13,16 @@ interface RepositoryInputProps {
   parsingError: string
   onOpenRepository: (id: string, name: string) => void
   onDeleteRepository: (id: string, name: string) => void
+  onLogout: () => void
 }
 // Repository input page component
-function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, parsingError, repositories, reposLoading, onOpenRepository, onDeleteRepository }: RepositoryInputProps) {
+function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, parsingError, repositories, reposLoading, onOpenRepository, onDeleteRepository, onLogout }: RepositoryInputProps) {
   return (
     // Container for the repository input page
     <div className="repo-input-container">
+      <button className="repo-input-logout" onClick={onLogout}>
+        <LogOut size={16} /> Log out
+      </button>
       <h1>Code Labeling Tool</h1>
       <div className="repo-input-box">
         {/* Form for the repository input page */}
@@ -33,15 +37,10 @@ function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, p
             required
           />
           <button type="submit" disabled={loading}>
-            {loading ? 'Loading...' : 'Load Repository'}
+            {loading ? 'Parsing...' : 'Parse Repository'}
           </button>
         </form>
-        {/* Repository parsing error */}
-        {parsingError && (
-          <div style={{ color: "red", marginTop: "1rem" }}>
-            {parsingError}
-          </div>
-        )}
+        <hr className="repo-divider" />
         {/* Repository history */}
         <div className="repo-history">
         <h3>Your repositories</h3>
@@ -64,6 +63,12 @@ function RepositoryInput({ loading, repoUrl, setRepoUrl, onSubmit, reposError, p
               </li>
             ))}
           </ul>
+        )}
+        {/* Repository parsing error */}
+        {parsingError && (
+          <div className='error'>
+            {parsingError}
+          </div>
         )}
       </div>
       </div>

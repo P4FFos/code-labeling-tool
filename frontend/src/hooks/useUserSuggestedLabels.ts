@@ -1,11 +1,18 @@
 import { useState } from "react";
 
+// Custom hook for managing user-defined and system predefined labels
 export function useUserSuggestedLabels() {
   const URL = import.meta.env.VITE_URL;
+
+  // User-created predefined labels
   const [userSuggestedLabels, setUserSuggestedLabels] = useState<any[]>([]);
 
-  const loadUserSuggestedLabels = async () => {
-    fetch(`${URL}/api/labels/user-predefined/list`)
+  // System-level predefined labels
+  const [systemPredefinedLabels, setSystemPredefinedLabels] = useState<string[]>([]);
+
+  // Fetch user predefined labels from backend
+  const loadUserSuggestedLabels = async (userId: string) => {
+    fetch(`${URL}/api/labels/user-predefined/list/${userId}`)
       .then((response) => {
         if (!response.ok)
           throw new Error("Failed to fetch user suggested labels");
@@ -20,6 +27,24 @@ export function useUserSuggestedLabels() {
       });
   };
 
+  // Fetch system predefined labels from backend
+  const loadSystemPredefinedLabels = async () => {
+    fetch(`${URL}/api/labels/predefined/system`)
+      .then((response) => {
+        if (!response.ok)
+          throw new Error("Failed to fetch system predefined labels");
+        return response.json();
+      })
+      .then((data) => {
+        setSystemPredefinedLabels(data);
+      })
+      .catch((error) => {
+        console.error(error);
+        alert("Failed to load system predefined labels");
+      });
+  };
+
+  // Create a new user predefined label
   const createUserPredefinedLabel = async (
     userId: string,
     labelName: string
@@ -44,10 +69,11 @@ export function useUserSuggestedLabels() {
       alert("Failed to create predefined label");
     }
   };
-  const deleteUserPredefinedLabel = async (labelId: string) => {
+  // Delete a user predefined label
+  const deleteUserPredefinedLabel = async (userId: string, labelId: string) => {
     try {
       const response = await fetch(
-        `${URL}/api/labels/user-predefined/label/${labelId}`,
+        `${URL}/api/labels/user-predefined/${userId}/label/${labelId}`,
         {
           method: "DELETE",
         }
@@ -64,9 +90,12 @@ export function useUserSuggestedLabels() {
     }
   };
 
+  // Return state and handlers for use in components
   return {
     userSuggestedLabels,
+    systemPredefinedLabels,
     loadUserSuggestedLabels,
+    loadSystemPredefinedLabels,
     createUserPredefinedLabel,
     deleteUserPredefinedLabel,
   };

@@ -19,6 +19,8 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
     const [acceptingIndex, setAcceptingIndex] = useState<number | null>(null)
     const [rejectingIndex, setRejectingIndex] = useState<number | null>(null)
     const selectedLabelRef = useRef<HTMLDivElement>(null)
+
+    // Scroll selected label into view when label ID changes
     useEffect(() => {
         if (selectedLabelId && selectedLabelRef.current) {
             selectedLabelRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -62,7 +64,7 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
     return (
         // Label panel
         <aside className="label-panel">
-            <h3>Label Information</h3>
+            <h3 id="label-info-panel-title">Label Information</h3>
             {/* Labels list */}
             <div className="labels-list">
                 {/* No labels message */}
@@ -74,19 +76,26 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                         <div
                             key={index}
                             ref={label.id === selectedLabelId ? selectedLabelRef : null}
-                            className={`label-item ${label.created ?? ''} ${label.id === selectedLabelId ? 'selected' : ''}`}
+                            className={`label-item ${label.created ?? ''} ${label.id === selectedLabelId ? 'selected' : ''} ${editingIndex === index ? 'editing' : ''}`}
                         >
                             {/* Edit label */}
                             {editingIndex === index ? (
-                                <>
-                                    <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} placeholder="Label Name" />
-                                    <textarea value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} placeholder="Description" />
-                                    <p className="label-item-lines">Lines {label.startLine}-{label.endLine}</p>
-                                    <button onClick={(e) => { e.stopPropagation(); handleEditSave(index); }} disabled={savingIndex === index}>
-                                        {savingIndex === index ? 'Saving...' : 'Save'}
-                                    </button>
-                                    <button onClick={(e) => { e.stopPropagation(); handleEditCancel(); }} disabled={savingIndex === index}>Cancel</button>
-                                </>
+                                <div className="label-edit-form">
+                                    <div className="form-group">
+                                        <label>Label Name</label>
+                                        <input type="text" value={editedName} onChange={(e) => setEditedName(e.target.value)} placeholder="Label Name" />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Description</label>
+                                        <textarea value={editedDescription} onChange={(e) => setEditedDescription(e.target.value)} placeholder="Description" />
+                                    </div>
+                                    <div className="label-actions">
+                                        <button onClick={(e) => { e.stopPropagation(); handleEditSave(index); }} disabled={savingIndex === index}>
+                                            {savingIndex === index ? 'Saving...' : 'Save'}
+                                        </button>
+                                        <button onClick={(e) => { e.stopPropagation(); handleEditCancel(); }} disabled={savingIndex === index}>Cancel</button>
+                                    </div>
+                                </div>
                             ) : (
                                 // Label item
                                 <>
@@ -99,8 +108,6 @@ function LabelInfo({ labels, onEditLabelPanel, onDeleteLabel, onAcceptLabel, onR
                                             </span>
                                         )}
                                     </div>
-                                    {/* Label lines */}
-                                    <p className="label-item-lines">Lines {label.startLine}-{label.endLine}</p>
                                     {/* Label details */}
                                     <div className="label-details">
                                         <p className="label-description">

@@ -28,10 +28,13 @@ export class StaticAnalysisService {
     return [...new Set(context)];
   }
 
-  // analyze file funcion which builds the context and saves it in the DB
+  // analyze file function which builds the context and saves it in the DB
   async analyzeFile(fileId: string): Promise<string[]> {
+    // find the file by id
     const file = await this.fileRepository.findOne({ where: { id: fileId } });
+    // check if it was found
     if (!file) { throw new NotFoundException('File not found'); }
+    // build the context array
     const context = this.buildContext(file.content);
     let analysis = await this.staticAnalysisRepository.findOneBy({ fileId });
 
@@ -44,6 +47,7 @@ export class StaticAnalysisService {
     // save context in the DB
     await this.staticAnalysisRepository.save(analysis);
 
+    // return the context array
     return context;
   }
 }

@@ -22,58 +22,16 @@ export class LabelsController {
     return this.labelsService.createUserPredefinedLabel(dto);
   }
 
-  // GET /api/labels/suggested endpoint to get all suggested labels from the LLM
-  @Get('suggested')
-  findAllSuggested() {
-    return this.labelsService.findAllSuggested();
+  // GET /api/labels/user-predefined/list/:userId endpoint to get all user-defined predefined labels
+  @Get('user-predefined/list/:userId')
+  findAllUserPredefinedLabels(@Param('userId', new ParseUUIDPipe()) userId: string) {
+    return this.labelsService.findAllUserPredefinedLabels(userId);
   }
 
-  // GET /api/labels/suggested/:id endpoint to get a specific suggested label by id
-  @Get('suggested/:id')
-  findOneSuggested(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.labelsService.findOneSuggested(id);
-  }
-
-  // GET /api/labels/llm-predefined/list endpoint to get all predefined labels
-  @Get('llm-predefined/list')
-  getSystemPredefinedLabels() {
+  // GET /api/labels/predefined/system endpoint to get all system predefined labels from the enum
+  @Get('predefined/system')
+  getSystemPredefinedLabels(): string[] {
     return this.labelsService.getSystemPredefinedLabels();
-  }
-
-  // GET /api/labels/llm-predefined/suggested endpoint to get all predefined label suggestions from LLM
-  @Get('llm-predefined/suggested')
-  findAllSystemPredefinedSuggested() {
-    return this.labelsService.findAllSystemPredefinedSuggested();
-  }
-
-  // GET /api/labels/llm-predefined/suggested/:id endpoint to get a specific system predefined label suggestion from LLM
-  @Get('llm-predefined/suggested/:id')
-  findOneSystemPredefinedSuggested(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.labelsService.findOneSystemPredefinedSuggested(id);
-  }
-
-  // GET /api/labels/user-predefined/list endpoint to get all user-defined predefined labels
-  @Get('user-predefined/list')
-  findAllUserPredefinedLabels() {
-    return this.labelsService.findAllUserPredefinedLabels();
-  }
-
-  // GET /api/labels/user-predefined/label/:id endpoint to get a specific user-defined predefined label
-  @Get('user-predefined/label/:id')
-  findOneUserPredefinedLabel(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.labelsService.findOneUserPredefinedLabel(id);
-  }
-
-  // GET /api/labels/user-predefined/suggested endpoint to get all user-defined predefined label suggestions from LLM
-  @Get('user-predefined/suggested')
-  findAllUserPredefinedSuggested() {
-    return this.labelsService.findAllUserPredefinedSuggested();
-  }
-
-  // GET /api/labels/user-predefined/suggested/:id endpoint to get a specific user-defined predefined label suggestions from LLM
-  @Get('user-predefined/suggested/:id')
-  findOneUserPredefinedSuggested(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.labelsService.findOneUserPredefinedSuggested(id);
   }
 
   // GET /api/labels/file/:fileId endpoint to get labels for a specific file
@@ -118,10 +76,13 @@ export class LabelsController {
     return this.labelsService.remove(id);
   }
 
-  // DELETE api/labels/user-predefined/label/:id endpoint to delete a specific user-defined predefined label
-  @Delete('user-predefined/label/:id')
-  removeUserPredefinedLabel(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.labelsService.removeUserPredefinedLabel(id);
+  // DELETE api/user-predefined/:userId/label/:id endpoint to delete a specific user-defined predefined label
+  @Delete('user-predefined/:userId/label/:id')
+  removeUserPredefinedLabel(
+    @Param('userId', new ParseUUIDPipe()) userId: string,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.labelsService.removeUserPredefinedLabel(id, userId);
   }
 
   // GET api/file/:fileId/export endpoint to export labels as JSON

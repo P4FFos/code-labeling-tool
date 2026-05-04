@@ -100,6 +100,7 @@ select {
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
   font-family: inherit;
+  font-size: inherit;
   transition: border-color 0.15s;
 }
 
@@ -136,13 +137,20 @@ textarea::placeholder {
 /* Repository Input View */
 .repo-history {
   width: 600px;
-  margin-top: var(--gap-lg);
+  margin-top: 12px;
+}
+
+.repo-divider {
+  border: none;
+  border-top: 1px solid var(--border-default);
+  margin: 16px 0 0 0;
+  width: 100%;
 }
 
 .repo-history h3 {
-  margin: 0 0 12px 0;
+  margin: 0 0 0 0;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: white;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -153,14 +161,14 @@ textarea::placeholder {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .repo-history-item {
   display: flex;
   align-items: center;
   gap: var(--gap);
-  padding: 14px 0;
+  padding: 8px 0;
   background-color: transparent;
   border: none;
 }
@@ -188,9 +196,21 @@ textarea::placeholder {
   background-color: transparent;
   color: #b85450;
   border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
   padding: 6px;
   width: 32px;
   height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.repo-history-item button:not(.icon-button) {
+  height: 32px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .icon-button:hover {
@@ -200,6 +220,7 @@ textarea::placeholder {
 }
 
 .repo-input-container {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -210,20 +231,34 @@ textarea::placeholder {
   gap: var(--gap-lg);
 }
 
+.repo-input-logout {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+}
+
 .repo-input-box {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  padding: 16px;
+  background-color: var(--bg-base);
+}
+
+.login-box {
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
   padding: 24px;
   background-color: var(--bg-base);
+  width: 400px;
 }
 
-.repo-input-container form {
+.repo-input-container .repo-input-box form {
   display: flex;
   gap: var(--gap);
   width: 600px;
 }
 
-.repo-input-container input {
+.repo-input-container .repo-input-box input {
   flex: 1;
 }
 
@@ -231,7 +266,7 @@ textarea::placeholder {
   display: flex;
   flex-direction: column;
   gap: var(--gap-lg);
-  width: 400px;
+  width: 100%;
 }
 
 .login-inputs {
@@ -289,6 +324,33 @@ textarea::placeholder {
 .header-right {
   display: flex;
   gap: var(--gap);
+}
+
+/* VS Code-style panel toggle buttons */
+.panel-toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.panel-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 4px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.panel-toggle-btn:hover {
+  color: #ffffff;
+}
+
+.panel-toggle-btn.active {
+  color: #ffffff;
 }
 
 /* Predefined Labels Dropdown */
@@ -398,7 +460,7 @@ textarea::placeholder {
 }
 
 .form-group{
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 .label-name-input {
   display: flex;
@@ -408,7 +470,7 @@ textarea::placeholder {
 /* Workspace - 3 Panel Layout */
 .workspace {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 340px;
+  grid-template-columns: 290px minmax(0, 1fr) 340px;
   height: calc(100vh - 50px);
   width: 100vw;
   overflow: hidden;
@@ -420,10 +482,10 @@ textarea::placeholder {
   border-right: 1px solid var(--border-subtle);
   padding: 15px;
   overflow-y: auto;
+  overflow-x: hidden;
   background-color: var(--bg-base);
   min-height: 0;
 }
-
 .file-explorer h3 {
   margin: 0 0 10px 0;
   font-size: 12px;
@@ -445,6 +507,9 @@ textarea::placeholder {
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   transition: background-color 0.1s, color 0.1s;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .file-explorer li:hover {
@@ -458,13 +523,81 @@ textarea::placeholder {
   color: var(--text-primary);
 }
 
+.fileTree ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+  position: relative;
+}
+
+.folderName {
+  padding-left: 3px;
+}
+
+.fileTree ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 8px;
+  width: 1px;
+  background: #ccc;
+  z-index: 100;
+}
+.fileTree ul li {
+  position: relative;
+  padding-left: 20px;
+}
+.fileTree ul li::before{
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 8px;
+  width: 10px;
+  height: 1px;
+  background: #ccc
+}
+.fileTree ul li:last-child::after{
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 13px;
+  bottom: 0;
+  width: 1px;
+  background: var(--bg-base);
+  z-index: 100;
+}
+
+#file-list {
+  margin-top: 10px;
+}
 .file-search-input {
-  margin-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.file-explorer h3{
+  font-size: 15px;
+  color: white;
+}
+
+.header-left h2 {
+  color: white;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#label-info-panel-title {
+  color: white;
+  font-size: 15px;
 }
 
 .error {
   color: var(--accent-red);
   margin-top: 10px;
+  align-items: center;
+  display: flex;
+  justify-content: center;
 }
 
 /* Code Viewer - Center Panel */
@@ -480,23 +613,30 @@ textarea::placeholder {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 15px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--border-subtle);
   background-color: var(--bg-base);
-  height: 44px;
+  min-height: 44px;
   gap: var(--gap);
 }
 
 .code-header span {
   font-weight: 500;
+  font-size: 15px;
   color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex: 1;
-  font-family: var(--font-mono);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .code-header button {
   padding: 6px;
-  background-color: transparent;
+  background-color: var(--bg-deepest);
   color: var(--text-secondary);
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
@@ -538,18 +678,34 @@ textarea::placeholder {
   }
 }
 
-.code-header button.run-button,
-.code-header button.toggle-panel-button {
-  border: none;
-  padding: 6px;
+.loading-llm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Code-header action buttons: transparent at rest, border appears on hover */
+.code-header button.run-button,
+.code-header button.toggle-panel-button,
+.code-header button.manual-label-btn,
+.code-header button.deselect-button,
+.code-header button.labels-menu-btn {
+  padding: 6px 10px;
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid transparent;
 }
 
 .code-header button.run-button:hover,
-.code-header button.toggle-panel-button:hover {
+.code-header button.toggle-panel-button:hover,
+.code-header button.manual-label-btn:hover,
+.code-header button.deselect-button:hover,
+.code-header button.labels-menu-btn:hover {
   background-color: var(--bg-elevated);
-  color: var(--text-primary);
-  border: none;
+  border-color: var(--border-default);
 }
 
 .code-header button.toggle-panel-button {
@@ -560,15 +716,70 @@ textarea::placeholder {
   position: relative;
 }
 
+.labels-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  min-width: 200px;
+  z-index: 2000;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.labels-dropdown-section h4 {
+  margin: 0 0 6px 0;
+  padding: 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+}
+
+.labels-dropdown-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.labels-dropdown-section:not(:last-child) {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.labels-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6px 12px;
+  font-size: 13px;
+  background-color: var(--bg-deepest);
+  color: #ffffff;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.labels-view-btn:hover {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
 .action-menu {
   position: absolute;
   top: calc(100% + 4px);
-  left: 0;
+  right: 0;
   background-color: var(--bg-overlay);
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
-  z-index: 1000;
   min-width: 180px;
   display: flex;
   flex-direction: column;
@@ -592,7 +803,15 @@ textarea::placeholder {
 }
 
 .workspace-no-panel {
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: 290px 1fr;
+}
+
+.workspace-no-explorer {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.workspace-no-both {
+  grid-template-columns: 1fr;
 }
 
 .code-content {
@@ -608,6 +827,7 @@ textarea::placeholder {
 }
 
 .code-lines {
+  margin-top: 5px;
   font-family: var(--font-mono);
   line-height: 1.5;
 }
@@ -626,31 +846,30 @@ textarea::placeholder {
   background-color: var(--accent-blue-muted) !important;
 }
 
-.code-line.unconfirmed-label {
-  background-color: var(--bg-elevated);
+/* Unconfirmed — muted */
+.code-line.llm-label-unconfirmed {
+  background-color: #9e6a030d;
+}
+.code-line.llm-predefined-label-unconfirmed {
+  background-color: #2386360d;
+}
+.code-line.user-predefined-label-unconfirmed {
+  background-color: #6e40c90d;
 }
 
-.code-line.labeled {
-  background-color: var(--accent-yellow-muted);
-  position: relative;
+/* Confirmed — bright */
+.code-line.llm-label {
+  background-color: #d299222b;
 }
-
-.code-line.manual-label,
-.code-line.human-label {
-  background-color: var(--accent-blue-muted);
-}
-
-.code-line.llm-label,
-.code-line.llm-defined-label {
-  background-color: var(--accent-yellow-muted);
-}
-
 .code-line.llm-predefined-label {
-  background-color: var(--accent-green-muted);
+  background-color: #3fb9502b;
 }
-
 .code-line.user-predefined-label {
-  background-color: var(--accent-purple-muted);
+  background-color: #bc8cff1b;
+}
+.code-line.human-label,
+.code-line.manual-label {
+  background-color: #388bfd2b;
 }
 
 .code-line.manual-label-start,
@@ -801,8 +1020,9 @@ textarea::placeholder {
 }
 
 .modal-content .labels-list {
-  max-height: 300px;
+  max-height: 200px;
   overflow-y: auto;
+  padding: 0;
 }
 
 .modal-content .labels-list .label-item {
@@ -833,6 +1053,16 @@ textarea::placeholder {
 .label-item:hover {
   background-color: var(--bg-elevated);
   border-color: var(--border-strong);
+}
+
+.label-item.editing,
+.label-item.editing:hover {
+  background-color: transparent;
+  border-color: var(--border-default);
+}
+
+.label-edit-form .form-group label {
+  color: var(--text-primary);
 }
 
 .label-item.selected {
@@ -867,6 +1097,7 @@ textarea::placeholder {
 
 .label-item-header .label-badge {
   flex-shrink: 0;
+  color: var(--text-primary);
 }
 
 .label-badge {
@@ -907,6 +1138,20 @@ textarea::placeholder {
   color: var(--text-secondary);
   margin: 0;
   line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.label-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label-edit-form textarea {
+  resize: none;
+  min-height: 60px;
+  font-family: inherit;
 }
 
 .label-lines {
@@ -981,7 +1226,7 @@ textarea::placeholder {
 .modal-content {
   background: var(--bg-base);
   color: var(--text-primary);
-  padding: 24px;
+  padding: 16px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius);
   min-width: 500px;
@@ -991,7 +1236,7 @@ textarea::placeholder {
 
 .modal-content h2 {
   margin-top: 0;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   color: var(--text-primary);
   font-size: 18px;
   font-weight: 600;
@@ -1010,7 +1255,7 @@ textarea::placeholder {
 }
 
 .form-group textarea {
-  resize: vertical;
+  resize: none;
   font-family: inherit;
   min-height: 80px;
 }
@@ -1036,7 +1281,6 @@ textarea::placeholder {
   display: flex;
   justify-content: flex-end;
   gap: var(--gap);
-  margin-top: 24px;
 }
 
 .button-cancel,

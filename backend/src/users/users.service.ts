@@ -18,8 +18,8 @@ export class UsersService {
   async create(dto: CreateUsersDto): Promise<{ id: string, userName: string }> {
     // Check if userName and password are valid
     const userName = dto.userName?.trim().toLowerCase();
-    const password = dto.password?.trim();
-    if (!userName || !password) {
+    const password = dto.password;
+    if (!userName || password.trim().length === 0) {
       throw new BadRequestException('Username and password are required');
     }
 
@@ -61,8 +61,8 @@ export class UsersService {
   // Login a user by password and username
   async login(dto: LoginUserDto): Promise<{ id: string; userName: string }> {
     const userName = dto.userName?.trim().toLowerCase();
-    const password = dto.password?.trim();
-    if (!userName || !password) {
+    const password = dto.password;
+    if (!userName || password.trim().length === 0) {
       throw new BadRequestException('Username and password are required');
     }
 

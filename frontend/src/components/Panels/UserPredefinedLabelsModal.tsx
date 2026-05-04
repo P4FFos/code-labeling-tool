@@ -46,10 +46,10 @@ function UserPredefinedLabelsModal({
 
   return (
     // Modal overlay
-    <div className="modal-overlay" onClick={handleCancel}>
+    <div className="modal-overlay" onClick={(e) => { e.stopPropagation(); handleCancel(); }}>
       {/* Modal content */}
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <h2>Manage Predefined Labels</h2>
+        <h2>Manage User-Predefined Labels</h2>
 
         {/* Add new label form */}
         <form onSubmit={handleSubmit}>

@@ -5,6 +5,7 @@ export enum LabelType {
   LLM_PREDEFINED = 'llm-predefined',
   USER_PREDEFINED = 'user-predefined',
 }
+
 // data transfer object for LLM analyze endpoint body
 export class LlmAnalyzeDto {
   @IsUUID()
@@ -17,12 +18,10 @@ export class LlmAnalyzeDto {
   analyzeWholeFile!: boolean;
 
   @IsInt()
-  @Min(1)
   @IsOptional()
   startLine?: number;
 
   @IsInt()
-  @Min(2)
   @IsOptional()
   endLine?: number;
 

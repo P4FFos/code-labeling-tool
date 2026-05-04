@@ -4,12 +4,10 @@ interface ManualLabelModalProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (name: string, description: string) => void
-  startLine: number
-  endLine: number
   isLoading?: boolean
 }
 // Manual label modal component
-function ManualLabelModal({ isOpen, onClose, onSubmit, startLine, endLine, isLoading = false }: ManualLabelModalProps) {
+function ManualLabelModal({ isOpen, onClose, onSubmit, isLoading = false }: ManualLabelModalProps) {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   // Check if modal is open
@@ -43,7 +41,7 @@ function ManualLabelModal({ isOpen, onClose, onSubmit, startLine, endLine, isLoa
         <form onSubmit={handleSubmit}>
           {/* Label name */}
           <div className="form-group">
-            <label htmlFor="labelName">Label Name *</label>
+            <label htmlFor="labelName">Label Name</label>
             <input
               id="labelName"
               type="text"
@@ -64,16 +62,6 @@ function ManualLabelModal({ isOpen, onClose, onSubmit, startLine, endLine, isLoa
               placeholder="Enter description (optional)"
               rows={4}
             />
-          </div>
-
-          {/* Line range */}
-          <div className="form-group">
-            <label>Line Range</label>
-            <div className="line-range-display">
-              <input type="number" value={startLine} readOnly />
-              <span>to</span>
-              <input type="number" value={endLine} readOnly />
-            </div>
           </div>
 
           {/* Modal actions */}

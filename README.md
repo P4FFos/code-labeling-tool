@@ -6,39 +6,107 @@
 - LLM Service - Python FastApi microservice
 - LLM Model - Ollama (codellama:7b-instruct)
 
-# Docker
 
-### 1. Run tool fully in Docker environment
+# Clone the repository
 ```bash
 git clone https://git.chalmers.se/stefantr/code-labeling-tool.git
-
 cd code-labeling-tool
+```
 
+# Run with Docker
+
+### Option 1: Run Docker with Ollama on the Host Machine
+
+1. Create .env from .env.example:
+```
 cp .env.example .env
-
-docker compose up --build
 ```
 
-### 2. Run tool with the LLM model on host machine
-```bash
-git clone https://git.chalmers.se/stefantr/code-labeling-tool.git
+2. Leave both COMPOSE_PROFILES disabled in the .env:
+``` 
+# to run model in the docker (with CPU)
+# COMPOSE_PROFILES=model
+
+# to run model in the docker (with GPU)
+# COMPOSE_PROFILES=model-gpu
 ```
-In order to use local LLM model, first download Ollama client at: https://ollama.com/download. After that pull LLM model to the host machine:
+
+3. Install Ollama: 
+```
+https://ollama.com/download
+```
+
+4. Pull the model: 
 ```bash
 cd llm-service/scripts
 python3 pull_model.py
 ```
-Run Docker container:
+
+5. Start the application:
 ```bash
-cd code-labeling-tool
+cd ../..
 docker compose up --build
 ```
 
-Open http://localhost:5173 in your browser.
+6. Open in your browser: 
+```
+http://localhost:5173
+```
 
-# Local
+### Option 2: Run everything in Docker
 
-### 1. Backend
+1. Create .env from .env.example:
+```
+cp .env.example .env
+```
+
+2. Enable COMPOSE_PROFILES=model in the .env:
+``` 
+# to run model in the docker (with CPU)
+COMPOSE_PROFILES=model
+
+# to run model in the docker (with GPU)
+# COMPOSE_PROFILES=model-gpu
+```
+
+3. Start the application:
+```bash
+docker compose up --build
+```
+
+4. Open in your browser: 
+```
+http://localhost:5173
+```
+
+### Option 3: Run Docker with GPU Ollama Model
+1. Create .env from .env.example:
+```
+cp .env.example .env
+```
+
+2. Enable COMPOSE_PROFILES=model-gpu in the .env: 
+```
+# to run model in the docker (with CPU)
+# COMPOSE_PROFILES=model
+
+# to run model in the docker (with GPU)
+COMPOSE_PROFILES=model-gpu
+```
+
+3. Start the application:
+```bash
+docker compose up --build
+```
+
+4. Open in your browser: 
+```
+http://localhost:5173
+```
+
+# Run locally
+
+### Step 1. Start the Backend
 ```bash
 cd backend
 cp .env.example .env
@@ -46,7 +114,7 @@ npm install
 npm run start:dev
 ```
 
-### 2. Frontend
+### Step 2. Start the Frontend
 
 ```bash
 cd frontend
@@ -55,11 +123,14 @@ npm install
 npm run dev
 ```
 
-### 3. LLM Service
+### Step 3. Start Ollama Model
 
-In order to use LLM model, first download Ollama client at: https://ollama.com/download.
+1. Install Ollama: 
+```
+https://ollama.com/download
+```
 
-After that pull the relevant model using provided script:
+2. Pull the model: 
 ```bash
 cd llm-service/scripts
 python3 pull_model.py

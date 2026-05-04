@@ -1,5 +1,6 @@
-import { IsBoolean, IsNotEmpty, IsString, IsUUID, IsInt, Min, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsString, IsUUID, IsInt, Min, IsOptional } from 'class-validator';
 
+// Create label data transfer object
 export class CreateLabelDto {
   @IsUUID()
   @IsString()
@@ -11,7 +12,7 @@ export class CreateLabelDto {
   startLine!: number;
 
   @IsInt()
-  @Min(2)
+  @Min(1)
   endLine!: number;
 
   @IsString()
