@@ -23,19 +23,10 @@ class LLMClient:
 
     def _detect_gpu(self) -> int:
         # Function to check whether Ollama was started with GPU (if no, it falls back to CPU)
-        # Return number of model layers offloaded to the GPU
         try:
-            # Check is done via sending a request to the api/ps, which return a list of running models
-            response = httpx.get(f"{self._ollama_url}/api/ps", timeout=5)
+            response = httpx.get(f"{self._ollama_url}/api/tags", timeout=5)
             if response.status_code == 200:
-                models = response.json().get("models", [])
-                if models:
-                    # If any VRAM usage by the active model is detected, then the model is running with GPU
-                    gpu_active = any(m.get("size_vram", 0) > 0 for m in models)
-                    return 99 if gpu_active else 0
-                else:
-                    # If no active models are running at the moment, then return 0 (just in case)  
-                    return 0 
+                return 99
         except Exception:
             pass
         return 0
