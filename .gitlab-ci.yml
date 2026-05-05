@@ -11,7 +11,7 @@ build_frontend:
   script:
     - cd frontend
     - npm install
-    - VITE_URL=http://backend-dev-1.eba-dgbdruzd.eu-north-1.elasticbeanstalk.com VITE_LLM_URL=http://Llm-dev-2.eba-n9nda5pg.eu-north-1.elasticbeanstalk.com npm run build
+    - VITE_URL=http://backend-dev-1.eba-dgbdruzd.eu-north-1.elasticbeanstalk.com VITE_LLM_URL=http://llm-dev-2.eba-n9nda5pg.eu-north-1.elasticbeanstalk.com npm run build
     
   artifacts:
     paths:
