@@ -11,7 +11,7 @@ build_frontend:
   script:
     - cd frontend
     - npm install
-    - VITE_URL=http://backend-dev-1.eba-dgbdruzd.eu-north-1.elasticbeanstalk.com VITE_LLM_URL=http://llm-dev-2.eba-n9nda5pg.eu-north-1.elasticbeanstalk.com npm run build
+    - VITE_URL=http://backend-dev-1.eba-dgbdruzd.eu-north-1.elasticbeanstalk.com VITE_LLM_URL=http://llm-dev-3.eba-n9nda5pg.eu-north-1.elasticbeanstalk.com npm run build
     
   artifacts:
     paths:
@@ -72,6 +72,6 @@ deploy_to_aws:
     - cd ..
     - aws s3 cp llm-launch.zip s3://elasticbeanstalk-eu-north-1-382243539582/llm-launch.zip
     - aws elasticbeanstalk create-application-version --application-name llm-dev --version-label "llm-$CI_PIPELINE_IID" --source-bundle S3Bucket="elasticbeanstalk-eu-north-1-382243539582",S3Key="llm-launch.zip"
-    - aws elasticbeanstalk update-environment --environment-name Llm-dev-2 --version-label "llm-$CI_PIPELINE_IID"
+    - aws elasticbeanstalk update-environment --environment-name llm-dev-3 --version-label "llm-$CI_PIPELINE_IID"
   only:
     - finalization
