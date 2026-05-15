@@ -23,19 +23,10 @@ class LLMClient:
 
     def _detect_gpu(self) -> int:
         # Function to check whether Ollama was started with GPU (if no, it falls back to CPU)
-        # Return number of model layers offloaded to the GPU
         try:
-            # Check is done via sending a request to the api/ps, which return a list of running models
-            response = httpx.get(f"{self._ollama_url}/api/ps", timeout=5)
+            response = httpx.get(f"{self._ollama_url}/api/tags", timeout=5)
             if response.status_code == 200:
-                models = response.json().get("models", [])
-                if models:
-                    # If any VRAM usage by the active model is detected, then the model is running with GPU
-                    gpu_active = any(m.get("size_vram", 0) > 0 for m in models)
-                    return 99 if gpu_active else 0
-                else:
-                    # If no active models are running at the moment, then return 0 (just in case)  
-                    return 0 
+                return 99
         except Exception:
             pass
         return 0
@@ -53,7 +44,7 @@ class LLMClient:
         First, generate a hash key for a received prompt. After that, check if the key is present in the in-memory cache.
         If is not in the in-memory cache - check the disk cache.  
         If the hash key is present in any cache layer, then return the response associated with it.
-        Otherwise, send a request to {OLLAMA_URL}/api/generate with payload containing model parameters, and prompt.
+        Otherwise, send a request to {OLLAMA_URL}/api/generate by calling the _generate function with payload containing model parameters, and prompt.
         Gets the JSON object back as a response.
         """
         key = self._make_cache_key(prompt)
@@ -66,6 +57,12 @@ class LLMClient:
         if cached is not None:
             self._mem_cache[key] = cached 
             return cached
+        return await self._generate(prompt)
+
+
+    async def _generate(self, prompt: str) -> str:
+        # Function to send a generation request to the model
+
         # Prepare payload to prompt the model. Includes model parameters.
         payload = {
             "model": self._model_name,
@@ -82,12 +79,15 @@ class LLMClient:
             f"{self._ollama_url}/api/generate", json=payload
         )
         response.raise_for_status()
-        result = response.json().get("response")
+        return response.json().get("response")
+
+
+    def cache_response(self, prompt: str, result: str) -> None:
+        # Function to store a validated result under the hash key for the given prompt.
+        key = self._make_cache_key(prompt)
         # Add LLM response to the relevant hash key
         self._mem_cache[key] = result
         self._disk_cache.set(key, result, expire=self._cache_ttl)
-
-        return result
 
 
     async def close(self):

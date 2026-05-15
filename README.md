@@ -4,7 +4,7 @@
 - Backend - NestJS REST API with TypeORM
 - Database - PostgreSQL
 - LLM Service - Python FastApi microservice
-- LLM Model - Ollama (codellama:7b-instruct)
+- LLM Model - Ollama (qwen2.5-coder:7b)
 
 
 # Clone the repository

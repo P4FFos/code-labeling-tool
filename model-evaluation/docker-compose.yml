@@ -1,0 +1,18 @@
+services:
+  llm-service:
+    build: ../llm-service
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - PYTHONPATH=/app
+      - OLLAMA_URL=http://host.docker.internal:11434
+      - MODEL_NAME=${MODEL_NAME:-qwen2.5-coder:7b}
+      - CACHE_DIR=/app/cache
+      - CACHE_TTL=86400
+    volumes:
+      - llm_cache:/app/cache
+
+
+volumes:
+  llm_cache:
