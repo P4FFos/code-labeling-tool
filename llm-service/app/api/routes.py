@@ -13,6 +13,8 @@ from fastapi import APIRouter, HTTPException
 router = APIRouter() # Instantiate router
 llm_client = LLMClient() # Instantiate LLM client
 
+MAX_RETRIES = 2
+
 
 @router.get("/api/llm/health", tags=["health"])
 async def health():
@@ -79,12 +81,19 @@ async def label_segment(
         # If invalid label_type is provided - raise an exception
         raise ValueError(f"Invalid label_type: {label_type}")
 
-    model_response = await llm_client.prompt(prompt) # Prompt model for a response
-    parsed_label, parsed_description = parse_output(model_response) # Parse provided LLM response (from JSON) 
+    for attempt in range(MAX_RETRIES):
+        model_response = await llm_client.prompt(prompt) # Prompt model for a response
+        parsed_label, parsed_description = parse_output(model_response) # Parse provided LLM response (from JSON) 
+        if label_type == "llm-defined" or parsed_label in predefined_labels:
+            llm_client.cache_response(prompt, model_response)  # Cache valid LLM response
+            return Label(
+                startLine=segment.startLine,
+                endLine=segment.endLine,
+                label=parsed_label,
+                description=parsed_description,
+            )
 
-    return Label(
-        startLine=segment.startLine,
-        endLine=segment.endLine,
-        label=parsed_label,
-        description=parsed_description,
+    raise HTTPException(
+        status_code=500,
+        detail="Model failed to produce a valid predefined label.",
     )

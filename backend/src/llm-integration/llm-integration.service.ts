@@ -1,4 +1,4 @@
-import { Injectable, BadGatewayException, InternalServerErrorException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, BadGatewayException, InternalServerErrorException, NotFoundException, ServiceUnavailableException, BadRequestException } from '@nestjs/common';
 import { LlmAnalyzeDto } from './dto/llm-analyze.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -137,6 +137,12 @@ export class LlmIntegrationService {
     } else if (payload.labelType === 'user-predefined') {
       // Fetch user predefined labels from database
       const userLabels = await this.labelsService.findAllUserPredefinedLabels(payload.userId!);
+
+      // throw an error
+      if (userLabels.length === 0){
+        throw new BadRequestException('Cant start analysis without user predefined labels')
+      }
+
       requestBody.predefinedLabels = userLabels.map((label) => label.label);
     }
 
