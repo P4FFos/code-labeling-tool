@@ -21,17 +21,6 @@ class LLMClient:
         self._mem_cache: LRUCache = LRUCache(maxsize=128)
 
 
-    # def _detect_gpu(self) -> int:
-    #     # Function to check whether Ollama was started with GPU (if no, it falls back to CPU)
-    #     try:
-    #         response = httpx.get(f"{self._ollama_url}/api/tags", timeout=5)
-    #         if response.status_code == 200:
-    #             return 99
-    #     except Exception:
-    #         pass
-    #     return 0
-
-
     def _make_cache_key(self, prompt: str) -> str:
         # Function to create a hash key for a prompt, that will be binded to a specific LLM response
         content = f"{self._model_name}:{prompt}"
