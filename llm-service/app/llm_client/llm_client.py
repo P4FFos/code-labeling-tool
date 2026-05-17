@@ -11,7 +11,7 @@ class LLMClient:
         self._ollama_url = os.environ.get("OLLAMA_URL")
         self._model_name = os.environ.get("MODEL_NAME")
         self._client = httpx.AsyncClient(timeout=1000)
-        self._num_gpu = self._detect_gpu() # Parameter to control how many layers of a model are offloaded to the GPU
+        self._num_gpu = 99 # Parameter to control how many layers of a model are offloaded to the GPU
         # Get environment for the disk cache of LLM responses from Docker 
         cache_dir = os.environ.get("CACHE_DIR")
         cache_ttl = int(os.environ.get("CACHE_TTL"))
@@ -21,22 +21,15 @@ class LLMClient:
         self._mem_cache: LRUCache = LRUCache(maxsize=128)
 
 
-    def _detect_gpu(self) -> int:
-        # Function to check whether Ollama was started with GPU (if no, it falls back to CPU)
-        try:
-            response = httpx.get(f"{self._ollama_url}/api/ps", timeout=5)
-            models = response.json().get("models", [])
-            if models:
-                # If any VRAM usage by the active model is detected, then the model is running with GPU
-                gpu_active = any(m.get("size_vram", 0) > 0 for m in models)
-                return 99 if gpu_active else 0
-            else:
-                # If no active models are running at the moment, then return 0 (just in case)  
-                return 0 
-
-        except Exception:
-            pass
-        return 0
+    # def _detect_gpu(self) -> int:
+    #     # Function to check whether Ollama was started with GPU (if no, it falls back to CPU)
+    #     try:
+    #         response = httpx.get(f"{self._ollama_url}/api/tags", timeout=5)
+    #         if response.status_code == 200:
+    #             return 99
+    #     except Exception:
+    #         pass
+    #     return 0
 
 
     def _make_cache_key(self, prompt: str) -> str:
