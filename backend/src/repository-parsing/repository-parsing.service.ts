@@ -143,8 +143,8 @@ export class RepositoryParsingService {
         continue;
       }
 
-      const pyFile = file.name.endsWith('.py');
-      const mdFile = file.name.endsWith('.md'); // added .md files after feedback from Daniel
+      const pyFile = file.name.endsWith('.py'); // add .py files support
+      const mdFile = file.name.endsWith('.md'); // add .md files support
 
       if (!pyFile && !mdFile) {
         continue;
