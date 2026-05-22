@@ -1,16 +1,22 @@
 import os
 import time
-
 import pull_model_docker as puller
 import requests
 import uvicorn
 
+
+# Get environment for the LLM model from Docker
 MODEL = os.environ["MODEL_NAME"]
 OLLAMA_URL = os.environ["OLLAMA_URL"]
 PORT = int(os.environ["PORT"])
 
 
 def wait_for_model_service(url=OLLAMA_URL, timeout=60, interval=5):
+    """Ping Ollama service and wait for response
+
+    Ping the Ollama service until it responds with HTTP 200 or the timeout expires.
+    If the service does not become reachable within `timeout` seconds - raise an exception.
+    """
     start = time.time()
 
     while time.time() - start < timeout:
@@ -29,9 +35,11 @@ def wait_for_model_service(url=OLLAMA_URL, timeout=60, interval=5):
 
 
 if __name__ == "__main__":
+    # Wait until the Ollama service is accepting requests
     print("Checking if the model service is running...")
     wait_for_model_service()
 
+    # Pull the model weights if they are not already pulled
     print("Model service reached.")
     print("")
     print("Checking if model is pulled...")
@@ -41,6 +49,7 @@ if __name__ == "__main__":
     else:
         print("Model is pulled.")
 
+    # Launch the FastAPI application via Uvicorn
     print("Starting the service...")
     uvicorn.run(
         "app.main:app", host="0.0.0.0", port=PORT, reload=False, log_level="info"

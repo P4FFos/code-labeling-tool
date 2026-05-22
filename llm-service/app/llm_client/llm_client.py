@@ -11,7 +11,7 @@ class LLMClient:
         self._ollama_url = os.environ.get("OLLAMA_URL")
         self._model_name = os.environ.get("MODEL_NAME")
         self._client = httpx.AsyncClient(timeout=1000)
-        self._num_gpu = self._detect_gpu() # Parameter to control how many layers of a model are offloaded to the GPU
+        self._num_gpu = 99 # Parameter to control how many layers of a model are offloaded to the GPU
         # Get environment for the disk cache of LLM responses from Docker 
         cache_dir = os.environ.get("CACHE_DIR")
         cache_ttl = int(os.environ.get("CACHE_TTL"))
@@ -19,17 +19,6 @@ class LLMClient:
         self._cache_ttl = cache_ttl # time-to-live (TTL)
         # Initialize in-memory cache with a stack size (the maximum number of unique remembered responses)
         self._mem_cache: LRUCache = LRUCache(maxsize=128)
-
-
-    def _detect_gpu(self) -> int:
-        # Function to check whether Ollama was started with GPU (if no, it falls back to CPU)
-        try:
-            response = httpx.get(f"{self._ollama_url}/api/tags", timeout=5)
-            if response.status_code == 200:
-                return 99
-        except Exception:
-            pass
-        return 0
 
 
     def _make_cache_key(self, prompt: str) -> str:
