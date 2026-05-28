@@ -19,7 +19,9 @@ def extract_json(text: str) -> dict:
     except json.JSONDecodeError:
         pass
 
-    #Use regex to extract JSON objects from the LLM response that may contain extra text or markdown
+    # AI generated regex to match JSON object pattern (OpenAI ChatGPT-5.3)
+    # https://chatgpt.com/share/6a186ab2-0504-83eb-a969-99f1087be615 
+    # Use regex to extract JSON objects from the LLM response that may contain extra text or markdown
     json_pattern = r"\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}" # JSON object characters pattern
     matches = re.findall(json_pattern, text) 
 
